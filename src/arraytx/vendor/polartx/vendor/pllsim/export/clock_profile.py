@@ -1,4 +1,4 @@
-# Vendored from pll_simulator@5564c64: src/pllsim/export/clock_profile.py
+# Vendored from pll_simulator@3d8611f: src/pllsim/export/clock_profile.py
 # Adapted-copy policy: see src/arraytx/vendor/__init__.py
 """Clock phase-noise profile: the one file between pllsim and a SerDes link.
 

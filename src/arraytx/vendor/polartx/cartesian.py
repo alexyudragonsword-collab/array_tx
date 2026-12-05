@@ -1,4 +1,4 @@
-# Vendored from polar_tx@83a02b5: src/polartx/cartesian.py
+# Vendored from polar_tx@48b7f41: src/polartx/cartesian.py
 # Adapted-copy policy: see src/arraytx/vendor/__init__.py
 """Cartesian (digital I/Q) transmitter, the third topology beside polar and
 outphasing.

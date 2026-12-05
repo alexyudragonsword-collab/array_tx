@@ -1,4 +1,4 @@
-# Vendored from polar_tx@83a02b5: src/polartx/polar/split.py
+# Vendored from polar_tx@48b7f41: src/polartx/polar/split.py
 # Adapted-copy policy: see src/arraytx/vendor/__init__.py
 """Polar decomposition: complex baseband -> (envelope, unwrapped phase).
 

@@ -4,6 +4,16 @@
 
 ## 未发布 / Unreleased
 
+### 换 pin 到 polar_tx@48b7f41，嵌套 pllsim 整棵在 pll_simulator 3d8611f；数字不动（2026-12-05）
+
+- 上游 83a02b5..48b7f41 只有一件事：polar_tx 把嵌套的 pllsim 从 5564c64 跟到 3d8611f（其 #27，减性 TDC 抖动，默认关）。`src/polartx` 下动 24 个文件，
+  全在 pllsim 里；有内容变化的是 `arch/adpll.py`、`blocks/tdc.py`、`core/boundaries.py`、`core/engine.py`。PA_DPD 仍是 a9220d6。
+- 事先写下的预期：这四个文件都是 ADPLL / TDC / 事件引擎，本库不建 ADPLL 链（走 `core/colored`、`blocks/oscillator`、`clock_profile`），数字不动，
+  只有来源字符串动。实测一致：指纹 358 项与 main（286609e）逐位相同。
+- 本库嫁接的 `export/clock_profile.py` 同步到 3d8611f（上游 5564c64..3d8611f 没改它，只换头），仍与嵌套 pllsim 同一提交。
+- manifest：`arch/adpll.py`（extended）的 sha 与 body 哈希更新，哈希与 polar_tx 自己的 manifest 相同；`arch/frac.py` 只换 sha。CI 的 polar_tx / pll_simulator ref、
+  `vendor/__init__` 的 Pins 段、四处写死 pin 的测试同步。
+
 ### 换 pin 到 polar_tx@83a02b5，内嵌 padpd 整棵在 PA_DPD a9220d6；数字不动（2026-11-17，array_tx#8）
 
 - polar_tx 83a02b5（其 #25）把自己 vendor 的 padpd 统一 pin 到 PA_DPD a9220d6（原来 44cbcb3，`pa/thermal.py` 与 `gain_modulation.py` 在 08b9725）。

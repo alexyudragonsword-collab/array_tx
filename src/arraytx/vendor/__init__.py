@@ -8,7 +8,7 @@ every CI run.  Code outside this tree imports only through
 
 Pins
 ----
-* ``polartx/`` — polar_tx @ ``83a02b58faa7540c2d36e492d17a791228e2a128`` (polar_tx
+* ``polartx/`` — polar_tx @ ``48b7f41be483591cab219a66e62554a51a875b87`` (polar_tx
   ``main``), ``src/polartx`` minus its GUI surface (``guiutil.py``,
   ``appbridge.py``, ``guispec.py``, ``webhost.py``, ``webui/``) and the
   ``py.typed`` packaging marker (meaningful only at the root of polar_tx's own
@@ -20,7 +20,7 @@ Pins
     one commit for the whole tree since polar_tx 83a02b5 (it was 44cbcb3 with
     ``pa/thermal.py`` and ``gain_modulation.py`` at 08b9725);
     ``pa/presets.py`` is polar_tx's extraction (manifest-pinned);
-  - ``polartx/vendor/pllsim/`` — pll_simulator @ ``5564c64``, the whole tree
+  - ``polartx/vendor/pllsim/`` — pll_simulator @ ``3d8611f``, the whole tree
     (polar_tx's C5: ``arch/adpll.py`` is polar_tx's extension of upstream's
     kernel -- ``mod_freq_dp`` and the ``dp_cal`` step kernel -- and
     ``arch/frac.py`` its extraction of ``FracConfig``; both manifest-pinned,
@@ -28,7 +28,7 @@ Pins
     installed and falls back to plain Python otherwise; arraytx builds no
     ADPLL chain, so neither path runs here.
 * ``polartx/vendor/pllsim/export/clock_profile.py`` — pll_simulator @
-  ``5564c6430279036a78eea6829f4fecb13adac233``, the same commit as the rest of
+  ``3d8611fcbc9ddb5a6528100c8daba36d0288d122``, the same commit as the rest of
   the nested pllsim tree.  polar_tx does not vendor pllsim's ``export``
   package; this one file is taken and placed inside the nested tree so its
   ``..core`` relative imports resolve.  The ``export/__init__.py`` is

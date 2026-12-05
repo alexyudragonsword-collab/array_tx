@@ -33,7 +33,7 @@ ex20 试了每单元回退（`element.pa.backoff_per_element_db`，同一条按�
 
 ### B10. FR2 的 LO 剖面是 sub-6 剖面按 (fout/f0)² 连续放大，不是可实现的倍频链
 `lo.py` 的 `ClockProfileLO` 把剖面当理想倍频 / 分频器的参考，S_φ 乘 (fout/f0)²（如 10 GHz → 28 GHz 是 ×2.8，非整数）。
-pll_simulator@5564c64 的 `export/clock_profile.py`（已随本库 vendor）有整数 ×N 倍频器：`integer_multiplier` 拒绝非整数 N，
+pll_simulator 的 `export/clock_profile.py`（5564c64 起有，已随本库 vendor，现在 3d8611f）有整数 ×N 倍频器：`integer_multiplier` 拒绝非整数 N，
 `multiply_curve` 在 f_in/2 以内给 N²·L_in 加白噪底、以外只剩底，`multiply_spurs` 加 20 log10 N 与 N±1 次谐波泄漏。
 换成"整数 N 的 PLL + 倍频器"（PLL 调到 f_c/N）会动 LO 相关的数字（ex05 / ex07、EVM 底），单独一轮，标 numbers-move。
 
