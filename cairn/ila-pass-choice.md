@@ -74,4 +74,5 @@ Part 6 的均值是 0.1–0.3 dB（8 / 16 符号），范围跨零。结论的�
 ## 报回上游
 
 PA_DPD 的 keep-best 只看 NMSE：ReferencePA drive 0.14 加 0.04 rad 慢相位噪声（NMSE 底 −27.9 dB），1–4 轮 ACLR −47.41 / −47.69 / −46.15 / −43.77，
-NMSE 四轮差 ≤ 0.23 dB，keep-best（上界 4）留第 4 轮，ACLR 差 3.91 dB；无噪声时它正确地停在第 1 轮。issue 由 PA_DPD 决定怎么处理，本库不改它。
+NMSE 四轮差 ≤ 0.23 dB，keep-best（上界 4）留第 4 轮，ACLR 差 3.91 dB；无噪声时它正确地停在第 1 轮；它的默认上界 2 在这个例子里不出问题。
+[PA_DPD#5](https://github.com/alexyudragonsword-collab/PA_DPD/issues/5)，由 PA_DPD 决定怎么处理，本库不改它，也不依赖它的结论。

@@ -13,7 +13,7 @@
   NMSE keep-best 上界 2 时等于固定 2 轮；有噪声底时 NMSE 被钉在 −28 dB，看不见 ACLR2 上 4 dB 的发散。
 - `dpd.train(..., observer=)`：每轮回调观测与拟合出的模型，默认 None，不改数字；两项新测试（observer 不改结果且第 r 轮的模型 = `n_iterations = r` 的训练结果；
   第 3 轮在噪声开 / 关下都比第 2 轮差）。
-- ROADMAP B11 删除。PA_DPD 的 NMSE keep-best 在噪声底下的盲区已在 PA_DPD 单库复现并报回上游，由它决定。
+- ROADMAP B11 删除。PA_DPD 的 NMSE keep-best 在噪声底下的盲区已在 PA_DPD 单库复现并报回上游（PA_DPD#5），由它决定。
 
 ### 换 pin 到 polar_tx@48b7f41，嵌套 pllsim 整棵在 pll_simulator 3d8611f；数字不动（2026-12-05）
 
