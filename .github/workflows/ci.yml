@@ -100,7 +100,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: alexyudragonsword-collab/polar_tx
-          ref: 83a02b58faa7540c2d36e492d17a791228e2a128
+          ref: 48b7f41be483591cab219a66e62554a51a875b87
           fetch-depth: 0
           path: _siblings/polar_tx
       - name: Checkout PA_DPD (pinned)
@@ -114,7 +114,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: alexyudragonsword-collab/pll_simulator
-          ref: 5564c6430279036a78eea6829f4fecb13adac233
+          ref: 3d8611fcbc9ddb5a6528100c8daba36d0288d122
           fetch-depth: 0
           path: _siblings/pll_simulator
       - uses: actions/setup-python@v5

@@ -1,4 +1,4 @@
-# Vendored from polar_tx@83a02b5: src/polartx/chain.py
+# Vendored from polar_tx@48b7f41: src/polartx/chain.py
 # Adapted-copy policy: see src/arraytx/vendor/__init__.py
 """The composable polar TX chain shared by both flavors.
 

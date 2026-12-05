@@ -1,4 +1,4 @@
-# Vendored from polar_tx@83a02b5: src/polartx/metrics/sem.py
+# Vendored from polar_tx@48b7f41: src/polartx/metrics/sem.py
 # Adapted-copy policy: see src/arraytx/vendor/__init__.py
 """Spectrum-emission-mask checking with the conventions instruments use.
 

@@ -2,6 +2,14 @@
 
 本文件按时间倒序记录实质进展——新条目在顶。每条只写摘要与指针（数字写原值）；结论沉淀到 `cairn/<topic>.md`。
 
+## 2026-12-05 · 换 pin：polar_tx 83a02b5 → 48b7f41，嵌套 pllsim 5564c64 → 3d8611f；预期不动，实测不动
+
+- 先看的上游：83a02b5..48b7f41 两个提交（7c5bfc3 + 合并 #27），`src/polartx` 24 个文件全在嵌套 pllsim；内容变化 4 个（adpll / tdc / boundaries / engine，
+  减性 TDC 抖动与锁定判据）。本库路径只碰 `core/colored`、`blocks/oscillator`、`clock_profile`（→ `core/jitter`、`core/results`）。预期写在跟 pin 之前：数字不动。
+- 实测：指纹 358 项与 286609e 逐位相同；vendor_check --strict --fail-on-skip 91 文件（88 verbatim、1 extended、2 extracted、0 skipped）OK；ex00 逐位相等。
+- 反向检查：在 vendored 的 `pllsim/core/engine.py` 末尾加一行 → vendor_check --strict 报 DRIFT 1、退出码 1，还原后 0；把嫁接的 `clock_profile.py`
+  头改回 5564c64 → `test_no_gui_surface_vendored_and_clock_profile_present` 红，还原后绿。
+
 ## 2026-11-17 · array_tx#8：换 pin 到 polar_tx 83a02b5（padpd 整棵 PA_DPD a9220d6），数字不动；联合 ILA 轮数记 B11
 
 - issue 的说法逐条复核：0e7b7ac → 83a02b5 的 `src/polartx` 改动 30 个文件，28 个在内嵌 padpd；会改数的只有 `ILAPredistorter.fit` 的 keep-best，
