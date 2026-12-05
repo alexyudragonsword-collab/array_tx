@@ -37,18 +37,6 @@ pll_simulator 的 `export/clock_profile.py`（5564c64 起有，已随本库 vend
 `multiply_curve` 在 f_in/2 以内给 N²·L_in 加白噪底、以外只剩底，`multiply_spurs` 加 20 log10 N 与 N±1 次谐波泄漏。
 换成"整数 N 的 PLL + 倍频器"（PLL 调到 f_c/N）会动 LO 相关的数字（ex05 / ex07、EVM 底），单独一轮，标 numbers-move。
 
-### B11. 联合 ILA 固定跑 `dpd.n_iterations`（默认 2）轮：选哪一轮的判据待定（array_tx#8 提出；ex23 2026-12-05）
-`dpd._joint_ila` 是固定轮数循环，交付最后一轮；PA_DPD 的 `ILAPredistorter.fit` 默认按训练 NMSE（1 dB 容差）keep-best，本库没跟。
-ex23（1–4 轮 × 每单元 / 阵列 × 负载牵引关 / 开 × 波束 / 旁瓣 × 三个工况，容差事先提交：NMSE 1 dB、频谱 0.3 dB）：
-- A（30°、噪声关）：第 1 轮频谱最好，第 2 轮 ACLR2 差 1.89–2.07 dB、旁瓣 ACLR1 差至多 2.06 dB，换 EVM 0.10–0.14 dB；之后逐轮变差。
-- B（30°、噪声开，即示例实际跑的）：第 2 轮波束 ACLR1 反而好 0.55–1.05 dB（每单元 −44.42 → −45.47，过 −45 的设计目标），ACLR2 差 0.33–0.50 dB，
-  旁瓣 ACLR1 持平（≤ 0.35）；第 3 轮起都变差。
-- C（60°、CFR 6.5、回退 3 dB）：各轮差 ≤ 0.07 dB；开负载牵引时第 2 轮 ACLR1 好 2.17 dB（每单元）/ 0.70 dB（阵列），到第 4 轮不发散。
-- 判据：NMSE keep-best 上界 2 时 12 格全与固定 2 轮相同；上界 4 时在 B 里留第 4 轮（噪声开时 NMSE 四轮都在 −28 dB、差 < 0.3 dB，ACLR2 掉 4.14 dB）。
-  按观测频谱（ACLR1 与 ACLR2 任一差过 0.3 dB 即停）最坏丢 0.93 dB（B 的 ACLR1），固定 2 轮最坏丢 2.07 dB（A 的 ACLR2），固定 1 轮最坏丢 2.17 dB（C 的 ACLR1）。
-  第 3 轮以上没有一格带来超过容差的好处：上界 2 够用。
-没定的：默认用哪种判据、看哪些读数（ACLR1 / ACLR2 / 两者）。定了之后改 `_joint_ila` 的默认行为，旧行为留显式开关；numbers-move。
-
 ### B2. FR2 的 ACLR / 模板数字在 os 4 的网格上偏保守（2026-11-16 按读法 P 重写；原题"事件引擎在 FR2 不可用"作废）
 原写法两半都不成立：polar_tx B1 的根因是 TDC 量程（127 ps 对 513 ps 周期），不是相位推进，已修；本库的 FR2 链里没有 ADPLL
 （nr_dtc(bw > 100 MHz) → wifi_dtc，引擎 dtc_openloop）。event / response 都要 fs_bb ≤ fref 且 fref/fs_bb 为整数，ACLR1 要 os ≥ 3、

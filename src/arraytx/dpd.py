@@ -123,8 +123,10 @@ def _joint_ila(cfg: ArrayConfig, pas: list[Callable[[np.ndarray], np.ndarray]], 
                observer=None) -> ILAPredistorter:
     """ILA over several (PA, input) pairs at once: the same loop as
     ``ILAPredistorter.fit(keep_best=False)``, the fixed ``dpd.n_iterations``
-    passes (PA_DPD a9220d6's ``fit`` keeps the best pass by default; this
-    loop does not -- ROADMAP B11) (target gain from the first pass, post-inverse
+    passes (PA_DPD a9220d6's ``fit`` keeps the best pass by its training
+    NMSE; this loop ships the last one on purpose -- ex23,
+    cairn/ila-pass-choice.md: a third pass is worse on both adjacent
+    channels, and under noise the NMSE cannot see it) (target gain from the first pass, post-inverse
     fitted on y/G -> u, then u = DPD(x)), with the GMP basis matrices of
     all pairs stacked into ONE least-squares problem.  Stacking the bases
     instead of concatenating the signals keeps the memory taps from

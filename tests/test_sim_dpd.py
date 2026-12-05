@@ -110,7 +110,7 @@ def test_make_ila_uses_config_gmp():
 
 @pytest.mark.parametrize("scheme", ["per_element", "array"])
 def test_the_ila_observer_sees_every_pass_and_changes_nothing(scheme):
-    """dpd.train's observer (ex23, ROADMAP B11): called once per pass of every
+    """dpd.train's observer (ex23, cairn/ila-pass-choice.md): called once per pass of every
     predistorter with the model that pass fitted; the trained bank is the
     same bit for bit with or without it, and the model it saw at pass r is
     the bank a plain dpd.n_iterations = r training ships."""
@@ -137,3 +137,20 @@ def test_the_ila_observer_sees_every_pass_and_changes_nothing(scheme):
     for r in (1, 2):
         for lab, d in zip(labels, trained(r)):
             assert np.array_equal(seen[lab][r - 1][1], d.dpd_model.coeffs)
+
+
+@pytest.mark.parametrize("noise", [False, True])
+def test_a_third_ila_pass_costs_spectrum_so_the_default_stays_at_two(noise):
+    """The decision on which ILA pass to ship (ex23, cairn/ila-pass-choice.md): the joint ILA
+    ships the last of dpd.n_iterations passes and the default stays 2.  The
+    one thing every seed, burst length and scheme of ex23 agreed on is that a
+    third pass is worse than the second on both adjacent channels, with the
+    noise on or off; this holds it at the test size."""
+    assert load_config("configs/fr2_4el_survey.yaml").dpd.n_iterations == 2
+    got = {}
+    for n in (2, 3):
+        cfg = load_config("configs/fr2_4el_survey.yaml")
+        cfg.dpd.n_iterations, cfg.sim.noise = n, noise
+        r = ArraySim(cfg, n_symbols=2).run(30.0, "per_element", conducted_diagnostics=False)
+        got[n] = (r.beam.aclr1_db, r.beam.aclr2_db)
+    assert got[3][0] > got[2][0] + 0.3 and got[3][1] > got[2][1] + 0.3, got

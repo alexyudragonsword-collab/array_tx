@@ -1,4 +1,4 @@
-"""ex23 — which ILA pass should the joint DPD keep? (ROADMAP B11, array_tx#8)
+"""ex23 — which ILA pass should the joint DPD keep? (array_tx#8; cairn/ila-pass-choice.md)
 
 ``dpd._joint_ila`` runs a fixed ``dpd.n_iterations`` passes (default 2) and
 ships the last one.  On 2026-11-17 the FR2 4 x 1 case at 30 deg showed pass 2
@@ -13,7 +13,7 @@ The table: pass 1 .. 4 (every predistorter on the same pass) x scheme
 sidelobe) x case; each cell EVM, ACLR1, ACLR2, all OTA.
 
 Cases
-  A  beam 30 deg, the config as it is, noise off: B11's own case.
+  A  beam 30 deg, the config as it is, noise off: the 2026-11-17 case.
   B  the same with noise on -- what every example actually runs (sim.noise
      defaults on), and the NMSE's floor is then the noise.
   C  the case picked as most likely to say the OPPOSITE (a later pass is
@@ -37,16 +37,16 @@ newest pass is kept; upper bound 4 passes, and 2 shown beside it):
               walks on its own, so elements may keep different passes.
   spectrum,   the same walk on ACLR1 and ACLR2 of that same observation --
   observed    what ``_joint_ila`` could compute from what it already has.
-  spectrum,   the walk on the OTA beam ACLR2 and sidelobe ACLR1 (B11's own
+  spectrum,   the walk on the OTA beam ACLR2 and sidelobe ACLR1 (the issue's own
   OTA         wording): one pass for the whole array; it needs the far field
               at the sidelobe too, which no scheme observes in training.
 
 Pre-registered, written into this file and committed before its first run
 (2026-12-05).  Seen before that: case A, passes 1-3, beam ACLR1 / ACLR2 /
-EVM and sidelobe ACLR1 (ROADMAP B11).  Nothing else.
+EVM and sidelobe ACLR1 (the then ROADMAP B11).  Nothing else.
   - NMSE tolerance 1.0 dB: PA_DPD's ``keep_best_tol_db``, taken as it is.
   - spectrum tolerance 0.3 dB on each watched ACLR: the ACLR tolerance ex22
-    fixed on 2026-11-13, before B11 existed.
+    fixed on 2026-11-13, before this question existed.
   - a choice "gives up" a reading when the pass it keeps is worse than the
     best of passes 1-4 for that reading by more than 0.3 dB (ACLR) or
     0.1 dB (EVM) -- ex22's tolerances again.
@@ -59,6 +59,14 @@ with the noise on, so WHICH reading the spectrum walk watches decides
 what it keeps.  Part 5 walks the same observation watching ACLR1 alone,
 ACLR2 alone, and the worse of the two, same 0.3 dB.  It is there to show
 what the choice of reading does, not to pick a winner on these 12 cells.
+
+POST HOC (Part 6; added after case B's pass-2 ACLR1 gain failed to show at
+the 2-symbol test size): seeds 1-4 x burst length x noise, passes 1-3, beam
+ACLR1 / ACLR2 -- how much of cases A and B is the one seed and burst the
+tables above ran.
+
+Outcome (2026-12-05, the user's call): the default stays at the fixed two
+passes; cairn/ila-pass-choice.md has the reasons and the numbers.
 """
 import copy
 
@@ -210,7 +218,7 @@ def study(case, theta, noise, tweak, scheme, load_pull):
 
 
 s0 = ArraySim(load_config(CFG), n_symbols=N_SYMBOLS)
-t0 = banner("ex23  which ILA pass should the joint DPD keep? fixed 2, NMSE keep-best, spectrum keep-best (ROADMAP B11)", s0)
+t0 = banner("ex23  which ILA pass should the joint DPD keep? fixed 2, NMSE keep-best, spectrum keep-best (cairn/ila-pass-choice.md)", s0)
 print(f"  passes {PASSES[0]}-{PASSES[-1]}; tolerances (pre-registered): NMSE {TOL_NMSE_DB} dB, spectrum {TOL_SPECTRUM_DB} dB; "
       "gives up: " + ", ".join(f"{m} > {v}" for m, v in GIVES_UP.items()) + " dB worse than the best pass")
 
@@ -257,6 +265,38 @@ for bound in sorted({2, last}):
             rec[f"worst d {m}"] = max(r[f"d {m}"] for r in rr)
         summary5.append(rec)
 print(table(summary5))
+
+print("\nPart 6 — POST HOC: pass 2 - pass 1 and pass 3 - pass 2 at the beam, over seeds and burst lengths (30 deg)")
+SEEDS = (1,) if smoke() else (1, 2, 3, 4)
+BURSTS = (2,) if smoke() else (4, 8, 16)
+rows6 = []
+for noise in (False, True):
+    for nsym in BURSTS:
+        for scheme in ("per_element", "array")[:1 if smoke() else 2]:
+            d = {"ACLR1 2-1": [], "ACLR2 2-1": [], "ACLR1 3-2": [], "ACLR2 3-2": [], "ACLR1 pass 1": [], "ACLR1 pass 2": []}
+            for seed in SEEDS:
+                got = []
+                for n in (1, 2, 3):
+                    cfg = load_config(CFG)
+                    cfg.seed, cfg.sim.noise, cfg.dpd.n_iterations = seed, noise, n
+                    r = ArraySim(cfg, n_symbols=nsym).run(30.0, scheme, conducted_diagnostics=False)
+                    got.append((r.beam.aclr1_db, r.beam.aclr2_db))
+                d["ACLR1 2-1"].append(got[1][0] - got[0][0])
+                d["ACLR2 2-1"].append(got[1][1] - got[0][1])
+                d["ACLR1 3-2"].append(got[2][0] - got[1][0])
+                d["ACLR2 3-2"].append(got[2][1] - got[1][1])
+                d["ACLR1 pass 1"].append(got[0][0])
+                d["ACLR1 pass 2"].append(got[1][0])
+            rec = {"noise": "on" if noise else "off", "symbols": nsym, "scheme": scheme, "seeds": len(SEEDS)}
+            for k in ("ACLR1 2-1", "ACLR2 2-1", "ACLR1 3-2", "ACLR2 3-2"):
+                rec[f"{k} mean"] = float(np.mean(d[k]))
+                rec[f"{k} range"] = f"{min(d[k]):+.2f}..{max(d[k]):+.2f}"
+            rec["worst ACLR1 pass 1"] = max(d["ACLR1 pass 1"])
+            rec["worst ACLR1 pass 2"] = max(d["ACLR1 pass 2"])
+            rows6.append(rec)
+            print(f"  noise {rec['noise']:3s} {nsym:2d} symbols {scheme:12s}: ACLR1 2-1 {rec['ACLR1 2-1 mean']:+.2f} ({rec['ACLR1 2-1 range']}), "
+                  f"ACLR2 2-1 {rec['ACLR2 2-1 mean']:+.2f} ({rec['ACLR2 2-1 range']}), ACLR2 3-2 {rec['ACLR2 3-2 mean']:+.2f}", flush=True)
+print(table(rows6))
 
 fig, ax = plt.subplots(1, 2, figsize=(11, 4))
 cols_ = ("#2a78d6", "#d6652a", "#5a9e3c", "#8a5ac8")
