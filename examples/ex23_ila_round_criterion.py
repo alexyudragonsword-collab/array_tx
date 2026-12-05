@@ -50,6 +50,8 @@ EVM and sidelobe ACLR1 (ROADMAP B11).  Nothing else.
   - a choice "gives up" a reading when the pass it keeps is worse than the
     best of passes 1-4 for that reading by more than 0.3 dB (ACLR) or
     0.1 dB (EVM) -- ex22's tolerances again.
+Added after the first full run, as a reference row only (it is the table's
+pass-1 line read as a rule): "fixed 1".
 """
 import copy
 
@@ -165,6 +167,7 @@ def study(case, theta, noise, tweak, scheme, load_pull):
     grid = {r: at({lab: r for lab in labels}) for r in PASSES}
     picks = {}
     for bound in sorted({2, PASSES[-1]}):
+        picks[("fixed 1", bound)] = {lab: 1 for lab in labels}
         picks[("fixed 2", bound)] = {lab: 2 for lab in labels}
         picks[("NMSE", bound)] = {lab: walk({r: (rec.nmse[lab][r],) for r in PASSES}, TOL_NMSE_DB, bound) for lab in labels}
         picks[("spectrum, observed", bound)] = {
@@ -216,7 +219,7 @@ print("\nPart 3 — the same with the walk bounded at 2 passes (dpd.n_iterations
 print(table([r for r in pick_rows if r["bound"] == 2], cols))
 
 print("\nPart 4 — per rule over every case and scheme: the worst it gives up, and in how many of the cells")
-rules = ("fixed 2", "NMSE", "spectrum, observed", "spectrum, OTA")
+rules = ("fixed 1", "fixed 2", "NMSE", "spectrum, observed", "spectrum, OTA")
 summary = []
 for bound in sorted({2, last}):
     for rule in rules:

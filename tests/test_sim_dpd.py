@@ -106,3 +106,34 @@ def test_make_ila_uses_config_gmp():
     assert m.n_coeffs == 6
     with pytest.raises(ValueError):
         config_from_dict({"dpd": {"scheme": "neural"}})
+
+
+@pytest.mark.parametrize("scheme", ["per_element", "array"])
+def test_the_ila_observer_sees_every_pass_and_changes_nothing(scheme):
+    """dpd.train's observer (ex23, ROADMAP B11): called once per pass of every
+    predistorter with the model that pass fitted; the trained bank is the
+    same bit for bit with or without it, and the model it saw at pass r is
+    the bank a plain dpd.n_iterations = r training ships."""
+    from arraytx.dpd import train
+
+    def trained(n, observer=None):
+        cfg = load_config("configs/fr2_4el_survey.yaml")
+        cfg.dpd.n_iterations = n
+        sim = ArraySim(cfg, n_symbols=2)
+        bank = train(cfg, scheme, elements=sim.elements, x=sim.x, wf=sim.wf, geom=sim.geom, coupling=sim.coupling,
+                     theta0_deg=30.0, radiate=sim.radiate, observer=observer)
+        return bank.per_element if scheme == "per_element" else [bank.array]
+
+    seen = {}
+
+    def observer(label, it, xs, ys, gains, model):
+        assert len(xs) == len(ys) == len(gains) == 1 and xs[0].shape == ys[0].shape
+        seen.setdefault(label, []).append((it, model.coeffs.copy()))
+    watched, plain = trained(3, observer), trained(3)
+    labels = list(range(4)) if scheme == "per_element" else ["array"]
+    assert list(seen) == labels and all([it for it, _ in seen[lab]] == [0, 1, 2] for lab in labels)
+    for d, e in zip(watched, plain):
+        assert np.array_equal(d.dpd_model.coeffs, e.dpd_model.coeffs) and d.target_gain == e.target_gain
+    for r in (1, 2):
+        for lab, d in zip(labels, trained(r)):
+            assert np.array_equal(seen[lab][r - 1][1], d.dpd_model.coeffs)
