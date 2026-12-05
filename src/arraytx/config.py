@@ -210,7 +210,7 @@ class GMPCfg:
 @dataclass
 class DPDCfg:
     scheme: str = _f("none", "", "none | one ILA-GMP per element (trained at its conducted port) | one ILA-GMP for the array (trained on the OTA observation at the beam)", ("none", "per_element", "array"))
-    n_iterations: int = _f(2, "", "ILA iterations")
+    n_iterations: int = _f(2, "", "ILA passes; the last one is shipped. 2 on purpose: a third pass is worse on ACLR1 and ACLR2 in every case ex23 ran (cairn/ila-pass-choice.md)")
     regularization: float = _f(1e-9, "", "relative ridge in the GMP least squares")
     gmp: GMPCfg = field(default_factory=GMPCfg)
     per_element_observe: str = _f("pa_output", "", "what the per-element DPD observes: its own PA forward output, or the antenna port including coupled leakage", ("pa_output", "antenna_port"))

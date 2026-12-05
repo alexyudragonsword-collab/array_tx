@@ -16,7 +16,7 @@ polar_tx 的姊妹库（polar_tx ROADMAP D：GUI 里不再加架构、不做接�
 pip install -e ".[test,dev]"
 python examples/ex00_single_element_equals_polartx.py   # sub-6、S=0、1 单元：与 polar_tx 逐位相同
 python examples/ex03_scan_angle_x_dpd.py                # 扫描角 × DPD 方案的 OTA EVM / ACLR 表
-pytest -q                                               # 219 项（页面测试无 Chromium 时跳过）
+pytest -q                                               # 224 项（页面测试无 Chromium 时跳过）
 ARRAYTX_SMOKE=1 python examples/ex04_aclr_vs_direction.py   # 短突发（CI 用的尺寸）
 ```
 
@@ -130,6 +130,7 @@ print(r.info["engine_line"]); print(r.beam.row()); print(r.sidelobe.row())
 | `ex20_per_element_backoff` | 每单元回退：同一条 \|1+Γ\| 规则用到每个单元，与整阵列一个回退比达标、效率与波束功率 |
 | `ex21_kappa_x_phase` | κ 1 / 0.5 × 互耦相位 180 / 90 / 0°（4 × 1）的设计表，与只在 κ 1 训练的规则是否还安全 |
 | `ex22_oversampling_convergence` | 时钟固定在 4× 时，ex04 / ex07 下结论的工况在 os 4 / 8 / 16 / 32 上重跑：ACLR、EVM（scalar / per-tone）、模板（可见带 / 全幅）、杂散、噪声底是否收敛（ROADMAP B2） |
+| `ex23_ila_round_criterion` | 联合 ILA 的 1–4 轮 × 每单元 / 阵列 × 负载牵引 × 波束 / 旁瓣 × 三个工况：固定 2 轮、NMSE keep-best、按频谱三种选轮判据各留哪一轮、各丢什么；种子 × 突发长度的稳健性（`cairn/ila-pass-choice.md`） |
 
 ## 模块
 

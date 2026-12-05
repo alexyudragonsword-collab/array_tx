@@ -4,6 +4,17 @@
 
 ## 未发布 / Unreleased
 
+### B11 结案：联合 ILA 默认保持固定 2 轮；ex23 把各轮与选轮判据摆开（2026-12-05）
+
+- 决定（用户）：`dpd.n_iterations = 2` 的固定轮数循环不改，不引入 keep-best。数字不动（指纹 358 项逐位相同）。完整记录在 `cairn/ila-pass-choice.md`。
+- ex23（344.6 s）：1–4 轮 × 每单元 / 阵列 × 负载牵引 × 波束 / 旁瓣 × 三个工况，比固定 2 轮、NMSE keep-best、按频谱三种判据。容差与工况 C 的理由在第一次运行前
+  单独提交（475d0b9）；事后追加的两部分（只看一个读数的频谱判据；4 个种子 × 突发长度的稳健性扫描）在示例里标明非预登记。
+- 稳的结论：第 3 轮起两个邻道都更差（ACLR1 0.8–2.2 dB、ACLR2 1.5–5.1 dB）。第 2 轮对第 1 轮：ACLR1 平均好 0.1–0.4 dB，ACLR2 差约 2.1 dB（噪声关）/ 1 dB（噪声开）。
+  NMSE keep-best 上界 2 时等于固定 2 轮；有噪声底时 NMSE 被钉在 −28 dB，看不见 ACLR2 上 4 dB 的发散。
+- `dpd.train(..., observer=)`：每轮回调观测与拟合出的模型，默认 None，不改数字；两项新测试（observer 不改结果且第 r 轮的模型 = `n_iterations = r` 的训练结果；
+  第 3 轮在噪声开 / 关下都比第 2 轮差）。
+- ROADMAP B11 删除。PA_DPD 的 NMSE keep-best 在噪声底下的盲区已在 PA_DPD 单库复现并报回上游（PA_DPD#5），由它决定。
+
 ### 换 pin 到 polar_tx@48b7f41，嵌套 pllsim 整棵在 pll_simulator 3d8611f；数字不动（2026-12-05）
 
 - 上游 83a02b5..48b7f41 只有一件事：polar_tx 把嵌套的 pllsim 从 5564c64 跟到 3d8611f（其 #27，减性 TDC 抖动，默认关）。`src/polartx` 下动 24 个文件，
