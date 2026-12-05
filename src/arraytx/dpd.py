@@ -82,7 +82,7 @@ def _run_all(elements: list[ElementChain], drives: list[np.ndarray], wf: Wavefor
 
 def train(cfg: ArrayConfig, scheme: str, *, elements: list[ElementChain], x: np.ndarray,
           wf: Waveform, geom: ArrayGeometry, coupling: CouplingMatrix, theta0_deg: float,
-          radiate=None) -> DPDBank:
+          radiate=None, observer=None) -> DPDBank:
     """Train the scheme's predistorter(s) for the beam at theta0, or jointly
     over ``dpd.train_angles_deg`` when that is set (one path: a single angle
     is the joint fit over one pair, the same least-squares problem as
@@ -92,7 +92,15 @@ def train(cfg: ArrayConfig, scheme: str, *, elements: list[ElementChain], x: np.
     (``ArraySim.radiate``); with load modulation on it iterates the PAs'
     operating points, so the array DPD and the antenna-port observation
     see the same PAs the final run uses.  Without it the plain chain +
-    coupling is used (identical when load modulation is off)."""
+    coupling is used (identical when load modulation is off).
+
+    ``observer(label, it, xs, ys, gains, model)`` is called once per ILA pass
+    of every predistorter (``label``: the element index, or ``"array"``) with
+    what the pass saw and made: ``ys`` are the observations of the inputs
+    pass ``it`` was run on (undistorted at ``it = 0``, the model of pass
+    ``it - 1`` after), one per training angle, at the clock; ``model`` is the
+    post-inverse it fitted.  For studies of the pass count (ex23); it
+    changes nothing."""
     def _radiate(drives):
         if radiate is not None:
             return radiate(drives)
@@ -108,10 +116,11 @@ def train(cfg: ArrayConfig, scheme: str, *, elements: list[ElementChain], x: np.
     joint = bool(cfg.dpd.train_angles_deg)
     angles = list(cfg.dpd.train_angles_deg) if joint else [theta0_deg]
     return _train_joint(cfg, scheme, elements=elements, x=x, wf=wf, geom=geom, coupling=coupling,
-                        angles=angles, joint=joint, _radiate=_radiate)
+                        angles=angles, joint=joint, _radiate=_radiate, observer=observer)
 
 
-def _joint_ila(cfg: ArrayConfig, pas: list[Callable[[np.ndarray], np.ndarray]], xs: list[np.ndarray]) -> ILAPredistorter:
+def _joint_ila(cfg: ArrayConfig, pas: list[Callable[[np.ndarray], np.ndarray]], xs: list[np.ndarray],
+               observer=None) -> ILAPredistorter:
     """ILA over several (PA, input) pairs at once: the same loop as
     ``ILAPredistorter.fit(keep_best=False)``, the fixed ``dpd.n_iterations``
     passes (PA_DPD a9220d6's ``fit`` keeps the best pass by default; this
@@ -133,6 +142,8 @@ def _joint_ila(cfg: ArrayConfig, pas: list[Callable[[np.ndarray], np.ndarray]], 
         phi = np.vstack([model.basis_matrix(y / g) for y, g in zip(ys, gains)])
         model.coeffs = lstsq_fit(phi, np.concatenate(us), **ila.fit_kwargs)
         ila.dpd_model = model
+        if observer is not None:
+            observer(it, xs, ys, gains, model)
         if it < ila.n_iterations - 1:
             # the array scheme hands the SAME x for every angle: evaluate it once
             done: dict[int, np.ndarray] = {}
@@ -144,7 +155,8 @@ def _joint_ila(cfg: ArrayConfig, pas: list[Callable[[np.ndarray], np.ndarray]], 
     return ila
 
 
-def _train_joint(cfg: ArrayConfig, scheme: str, *, elements, x, wf, geom, coupling, angles, joint, _radiate) -> DPDBank:
+def _train_joint(cfg: ArrayConfig, scheme: str, *, elements, x, wf, geom, coupling, angles, joint, _radiate,
+                 observer=None) -> DPDBank:
     """One predistorter (per element, or for the array) fitted over ``angles``
     (one angle: the beam).  The per-element PAs need an operating point per
     angle when load modulation is on, and the antenna-port observation needs
@@ -179,7 +191,8 @@ def _train_joint(cfg: ArrayConfig, scheme: str, *, elements, x, wf, geom, coupli
                     return to_clock(apply_coupling(ys, coupling, fs, f0)[k], m)
                 return pa
             bank.per_element.append(_joint_ila(cfg, [make_pa(th) for th in angles],
-                                               [_at_clock(drives[th][k], m) for th in angles]))
+                                               [_at_clock(drives[th][k], m) for th in angles],
+                                               _labelled(observer, k)))
         bank.info = {"observe": observe, **tag, "target_gain": [complex(d.target_gain) for d in bank.per_element]}
         return bank
 
@@ -189,10 +202,18 @@ def _train_joint(cfg: ArrayConfig, scheme: str, *, elements, x, wf, geom, coupli
             return to_clock(far_field(rs, geom, th, fs), m)
         return pa
     xc = _at_clock(x, m)
-    bank.array = _joint_ila(cfg, [make_pa_array(th) for th in angles], [xc for _ in angles])
+    bank.array = _joint_ila(cfg, [make_pa_array(th) for th in angles], [xc for _ in angles],
+                            _labelled(observer, "array"))
     observe = ("far field, jointly at " + ", ".join(f"{a:+.1f}" for a in angles) + " deg") if joint else f"far field {angles[0]:+.1f} deg"
     bank.info = {"observe": observe, **tag, "target_gain": complex(bank.array.target_gain)}
     return bank
+
+
+def _labelled(observer, label):
+    """``train``'s observer with the predistorter's label bound (None stays None)."""
+    if observer is None:
+        return None
+    return lambda it, xs, ys, gains, model: observer(label, it, xs, ys, gains, model)
 
 
 def blend_banks(a: DPDBank, b: DPDBank, w) -> DPDBank:
