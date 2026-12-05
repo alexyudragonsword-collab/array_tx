@@ -52,6 +52,13 @@ EVM and sidelobe ACLR1 (ROADMAP B11).  Nothing else.
     0.1 dB (EVM) -- ex22's tolerances again.
 Added after the first full run, as a reference row only (it is the table's
 pass-1 line read as a rule): "fixed 1".
+
+POST HOC (Part 5; not pre-registered, written after the tables above were
+read): the first run showed that no pass wins ACLR1 and ACLR2 together
+with the noise on, so WHICH reading the spectrum walk watches decides
+what it keeps.  Part 5 walks the same observation watching ACLR1 alone,
+ACLR2 alone, and the worse of the two, same 0.3 dB.  It is there to show
+what the choice of reading does, not to pick a winner on these 12 cells.
 """
 import copy
 
@@ -85,6 +92,12 @@ VARIANTS = [("per_element", False), ("array", False), ("per_element", True), ("a
 if smoke():
     CASES = {k: v for k, v in list(CASES.items())[:1]}
     VARIANTS = VARIANTS[:2]
+
+
+#: Part 5, post hoc: the observed-spectrum walk watching one reading instead of both
+POST_HOC = {"post hoc: observed ACLR1": lambda a1, a2: (a1,),
+            "post hoc: observed ACLR2": lambda a1, a2: (a2,),
+            "post hoc: observed worse of the two": lambda a1, a2: (max(a1, a2),)}
 
 
 class Passes:
@@ -174,6 +187,9 @@ def study(case, theta, noise, tweak, scheme, load_pull):
             lab: walk({r: (rec.aclr1[lab][r], rec.aclr2[lab][r]) for r in PASSES}, TOL_SPECTRUM_DB, bound) for lab in labels}
         ota = walk({r: (grid[r]["ACLR2"], grid[r]["SL ACLR1"]) for r in PASSES}, TOL_SPECTRUM_DB, bound)
         picks[("spectrum, OTA", bound)] = {lab: ota for lab in labels}
+        for tag, pick in POST_HOC.items():
+            picks[(tag, bound)] = {lab: walk({r: pick(rec.aclr1[lab][r], rec.aclr2[lab][r]) for r in PASSES},
+                                             TOL_SPECTRUM_DB, bound) for lab in labels}
     best = {m: min(grid[r][m] for r in PASSES) for m in GIVES_UP}
     name = f"{scheme}{' + load pull' if load_pull else ''}"
     rows_grid = [{"case": case[:1], "scheme": name, "pass": r, **grid[r],
@@ -214,9 +230,9 @@ print(table(grid_rows))
 last = PASSES[-1]
 print(f"\nPart 2 — what each rule keeps (upper bound {last} passes) and what it gives up against the best pass per reading:")
 cols = ["case", "scheme", "rule", "keeps", "EVM", "ACLR1", "ACLR2", "SL ACLR1", "d EVM", "d ACLR1", "d ACLR2", "d SL ACLR1", "gives up"]
-print(table([r for r in pick_rows if r["bound"] == last], cols))
+print(table([r for r in pick_rows if r["bound"] == last and r["rule"] not in POST_HOC], cols))
 print("\nPart 3 — the same with the walk bounded at 2 passes (dpd.n_iterations as it is today, read as an upper bound):")
-print(table([r for r in pick_rows if r["bound"] == 2], cols))
+print(table([r for r in pick_rows if r["bound"] == 2 and r["rule"] not in POST_HOC], cols))
 
 print("\nPart 4 — per rule over every case and scheme: the worst it gives up, and in how many of the cells")
 rules = ("fixed 1", "fixed 2", "NMSE", "spectrum, observed", "spectrum, OTA")
@@ -229,6 +245,18 @@ for bound in sorted({2, last}):
             rec[f"worst d {m}"] = max(r[f"d {m}"] for r in rr)
         summary.append(rec)
 print(table(summary))
+
+print("\nPart 5 — POST HOC, not pre-registered: the observed-spectrum walk watching one reading (same 0.3 dB)")
+print(table([r for r in pick_rows if r["bound"] == 2 and r["rule"] in POST_HOC], cols))
+summary5 = []
+for bound in sorted({2, last}):
+    for rule in POST_HOC:
+        rr = [r for r in pick_rows if r["rule"] == rule and r["bound"] == bound]
+        rec = {"rule": rule, "bound": bound, "cells": len(rr), "cells giving up": sum(r["gives up"] != "-" for r in rr)}
+        for m in ("EVM", "ACLR1", "ACLR2", "SL ACLR1"):
+            rec[f"worst d {m}"] = max(r[f"d {m}"] for r in rr)
+        summary5.append(rec)
+print(table(summary5))
 
 fig, ax = plt.subplots(1, 2, figsize=(11, 4))
 cols_ = ("#2a78d6", "#d6652a", "#5a9e3c", "#8a5ac8")
