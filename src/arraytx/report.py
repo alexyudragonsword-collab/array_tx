@@ -23,7 +23,7 @@ DISCLAIMERS = {
                      "看不到时钟镜像；per-tone EVM 已收敛），不能背书：杂散 / 模板结论只做趋势比较 "
                      "(grid not converged, < 4 grid samples per update: ACLR and mask read pessimistic, scalar EVM "
                      "optimistic, per-tone EVM converged; spur / mask conclusions are trend-only, not evidence)"),
-    "dtc_openloop_tied": ("更新时钟随网格（polar_tx 只给 polar 链分开了时钟）：提高 os 换的是更快的硬件，网格收敛未验证，"
+    "dtc_openloop_tied": ("更新时钟随网格（polar_tx 的 outphasing / RF-DAC 预设按 WiFi 时钟 bw × 4，不是本库 NR 网格的整数分之一）：提高 os 换的是更快的硬件，网格收敛未验证，"
                           "不能背书：杂散 / 模板结论只做趋势比较 "
                           "(update clock tied to the grid, raising os clocks the hardware faster; grid convergence "
                           "unverified: spur / mask conclusions are trend-only, not evidence)"),
@@ -47,8 +47,9 @@ def disclaimer_for(mode: str, topology: str, hold: int | None) -> str | None:
     unknown, treated as not converged).  Only what ex22 checked is cleared:
     dtc_openloop on the polar chain, the clock held >= CONVERGED_HOLD
     samples (os >= 16).  The other topologies keep their clock on the grid
-    (polar_tx models the split for the polar chain only), so a finer grid
-    is a faster chip there, never a converged reading.  The full-span mask
+    (polar_tx's presets for them clock at the WiFi plan, bw x 4, which is
+    no whole fraction of the NR FFT grid arraytx runs them on), so a finer
+    grid is a faster chip there, never a converged reading.  The full-span mask
     is not cleared on any grid (``engine_line`` says so)."""
     if mode == "dtc_openloop":
         if topology != "polar":

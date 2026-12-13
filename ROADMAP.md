@@ -33,7 +33,7 @@ ex20 试了每单元回退（`element.pa.backoff_per_element_db`，同一条按�
 
 ### B10. FR2 的 LO 剖面是 sub-6 剖面按 (fout/f0)² 连续放大，不是可实现的倍频链
 `lo.py` 的 `ClockProfileLO` 把剖面当理想倍频 / 分频器的参考，S_φ 乘 (fout/f0)²（如 10 GHz → 28 GHz 是 ×2.8，非整数）。
-pll_simulator 的 `export/clock_profile.py`（5564c64 起有，已随本库 vendor，现在 3d8611f）有整数 ×N 倍频器：`integer_multiplier` 拒绝非整数 N，
+pll_simulator 的 `export/clock_profile.py`（5564c64 起有，已随本库 vendor，现在 bc64cb2）有整数 ×N 倍频器：`integer_multiplier` 拒绝非整数 N，
 `multiply_curve` 在 f_in/2 以内给 N²·L_in 加白噪底、以外只剩底，`multiply_spurs` 加 20 log10 N 与 N±1 次谐波泄漏。
 换成"整数 N 的 PLL + 倍频器"（PLL 调到 f_c/N）会动 LO 相关的数字（ex05 / ex07、EVM 底），单独一轮，标 numbers-move。
 
@@ -71,4 +71,8 @@ APK 在 CI 上构建过一次（2026-11-03，84.7 MB，两个 ABI），桥与页
 
 ## E. 报回上游（以上游 issue 跟踪）
 
-（暂无。E1 已由 polar_tx 0e7b7ac 解决、本库跟进，见 CHANGELOG 2026-11-16。）
+### E2. polar_tx：outphasing / RF-DAC 在 NR 计划上没有 4× 时钟 → [polar_tx#22 的回复](https://github.com/alexyudragonsword-collab/polar_tx/issues/22)
+polar_tx 80a5594（其 #30）让 `wifi_outphasing` / `wifi_rfdac` 默认 4× 时钟，但时钟按 WiFi 计划定（bw × 4）；本库在 NR FFT 网格上用它们，
+每次更新 1.2288 个网格点，链拒绝运行（只用 polar_tx 也能复现：两者跑 `nr_waveform(100e6, 30e3, …)` 在 48b7f41 上正常、在 80a5594 上报错）。
+本库暂让它们的时钟随网格（`update_oversampling=None`，逐位同旧行为），已在 polar_tx#22 上回复问题与复现，NR 上怎么支持由 polar_tx 定。
+之后：按对方的结论决定这两个拓扑要不要跟 4× 时钟（会动 os > 4 的数，需要像 ex22 那样核收敛），做完把 E2 删掉、写进 CHANGELOG。

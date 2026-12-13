@@ -82,7 +82,7 @@ def test_disclaimer_follows_the_engine_and_the_grid():
         assert disclaimer_for("response", "polar", hold) == DISCLAIMERS["response"]
         assert NOT_EVIDENCE in engine_line(["response"], "polar", None, hold) and "线性化" in engine_line(["response"], "polar", None, hold)
         assert disclaimer_for("rfdac", "rfdac", hold) is not None
-        # outphasing's clock follows the grid (polar_tx splits it for the polar chain only)
+        # outphasing's clock follows the grid (polar_tx's WiFi-plan clock is no whole fraction of the NR grid)
         assert disclaimer_for("dtc_openloop", "outphasing", hold) == DISCLAIMERS["dtc_openloop_tied"]
     for hold in (None, 1, 2, CONVERGED_HOLD - 1):
         assert disclaimer_for("dtc_openloop", "polar", hold) == DISCLAIMERS["dtc_openloop"]

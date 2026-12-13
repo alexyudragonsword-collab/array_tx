@@ -121,11 +121,18 @@ def test_load_pull_takes_the_load_at_the_update_instants():
 
 
 def test_topologies_without_the_split_keep_their_clock_on_the_grid():
-    """polar_tx models the clock / grid split for the polar chain only:
-    outphasing on a finer grid runs with its clock tied to the grid."""
-    s = _sim(8, **{"element.topology": "outphasing"})
-    assert s.hold == 1 and all(el.hold == 1 for el in s.elements)
-    s.run(0.0, "none", conducted_diagnostics=False)
+    """outphasing and the RF-DAC run with their clock tied to the grid, at
+    os 4 and on a finer grid: polar_tx's presets for them (80a5594) clock at
+    the WiFi plan, bw x 4, which the NR FFT grid holds 1.2288 times -- the
+    chain refuses that unless the clock is tied (element.py)."""
+    for topology in ("outphasing", "rfdac"):
+        for os_ in (4, 8):
+            s = _sim(os_, **{"element.topology": topology})
+            assert s.hold == 1 and all(el.hold == 1 for el in s.elements)
+            for el in s.elements:
+                chain = el.tx.tx if topology == "outphasing" else el.tx
+                assert chain.cfg.f_clock is None, (topology, os_)
+            s.run(0.0, "none", conducted_diagnostics=False)
 
 
 def test_the_grid_must_hold_whole_updates():

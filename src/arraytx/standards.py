@@ -73,8 +73,8 @@ class Standard:
 
     def clock_hold(self, *, tied: bool = False) -> int:
         """Grid samples per update of the polar element's clock; 1 when the
-        clock is ``tied`` to the grid (outphasing / RF-DAC: polar_tx models the
-        clock / grid split for the polar chain only)."""
+        clock is ``tied`` to the grid (outphasing / RF-DAC: polar_tx's presets for
+        them clock at the WiFi plan, bw x 4, no whole fraction of this NR grid)."""
         return 1 if tied else int(self.oversampling.value) // int(self.update_oversampling.value)
 
     def with_oversampling(self, k: int) -> "Standard":

@@ -12,9 +12,11 @@ before 0e7b7ac, and every function here is then the identity.
 
 The waveform carries ``m`` as ``wf.meta["clock_hold"]`` (set by
 ``Standard.make_waveform``), so a function that receives the waveform knows
-the clock without another argument.  polar_tx models the split for the
-polar chain only; outphasing and the RF-DAC keep the clock on the grid
-(m = 1 at any grid, their presets' ``update_oversampling=None``).
+the clock without another argument.  Outphasing and the RF-DAC keep the
+clock on the grid (m = 1 at any grid, ``update_oversampling=None``): polar_tx
+holds them at a 4x clock too since 80a5594, but on the WiFi plan (bw x 4),
+which is not a whole fraction of arraytx's NR FFT grid -- 491.52 MHz / 400 MHz
+= 1.2288 per update at FR2 (element.py).
 """
 from __future__ import annotations
 

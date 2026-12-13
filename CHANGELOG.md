@@ -4,6 +4,17 @@
 
 ## 未发布 / Unreleased
 
+### 换 pin 到 polar_tx@80a5594（嵌套 pllsim 在 pll_simulator bc64cb2）；outphasing / RF-DAC 时钟照旧随网格，数字不动（2026-12-13）
+
+- 上游 48b7f41..80a5594 两件事：嵌套 pllsim 跟到 bc64cb2（其 #29，`analyze()` 读 TDC 增益误差等，ADPLL 路径，本库不走）；outphasing 与 RF-DAC 也按
+  4× 时钟保持到网格（其 #30，ROADMAP B8），这两个预设的 `update_oversampling` 默认从 None 改成 4。
+- 只换 pin 时 outphasing / RF-DAC 在 FR2 与 sub-6 上连 os 4 都报 `fs/f_clock must be a whole number >= 1, got 1.2288`：预设按 WiFi 计划定时钟
+  （bw × 4），本库喂的是 NR FFT 网格上的突发。15 项测试红（12 项是这个错，3 项是 pin 字符串）。
+- 用户选"先换 pin，时钟照旧随网格"：`element.py` 给两个预设传 `update_oversampling=None`。12 组运行（FR2 / sub-6 × 两个拓扑 × os 4 / 8 × 噪声开关）
+  的辐射输出与 main 逐位相同；指纹 358 项逐位相同。代码、引擎行、测试里"polar_tx 只给 polar 链分开了时钟"的理由改成真实原因；新坑写进 `dtc-openloop-grid.md`。
+- `test_topologies_without_the_split_keep_their_clock_on_the_grid` 扩到两个拓扑 × os 4 / 8，并断言链的 `f_clock` 是 None。
+- 报回上游：ROADMAP E2（polar_tx#22 上的回复）。
+
 ### B11 结案：联合 ILA 默认保持固定 2 轮；ex23 把各轮与选轮判据摆开（2026-12-05）
 
 - 决定（用户）：`dpd.n_iterations = 2` 的固定轮数循环不改，不引入 keep-best。数字不动（指纹 358 项逐位相同）。完整记录在 `cairn/ila-pass-choice.md`。
