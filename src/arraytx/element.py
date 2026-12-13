@@ -168,8 +168,14 @@ class ElementChain:
             self.tx = self.preset.tx
         else:
             fout = float(standard.carrier_hz.value)
+            # update_oversampling=None: the clock on the grid.  polar_tx's outphasing /
+            # RF-DAC presets clock at the WiFi plan, bw x 4 (1.6 GHz at 400 MHz), but the
+            # burst they are handed is on the NR FFT grid (1966.08 MS/s at os 4): the
+            # ratio 1.2288 is no whole hold, and the chain refuses it (polar_tx 80a5594).
+            # Tied, they run as before that commit, bit for bit (cairn/dtc-openloop-grid.md).
             kw2 = dict(kw, bw=float(standard.bandwidth_hz.value), qam=int(standard.qam.value),
-                       fout=fout, oversampling=int(standard.oversampling.value))
+                       fout=fout, oversampling=int(standard.oversampling.value),
+                       update_oversampling=None)
             if lo_obj is None and not standard.polartx_native:
                 kw2["lo_pn"] = fr2_lo_like_polartx(fout)
             if self.topology == "outphasing":

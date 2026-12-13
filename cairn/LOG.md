@@ -2,6 +2,16 @@
 
 本文件按时间倒序记录实质进展——新条目在顶。每条只写摘要与指针（数字写原值）；结论沉淀到 `cairn/<topic>.md`。
 
+## 2026-12-13 · polar_tx 回 #22（其 #30）：换 pin 到 80a5594；outphasing / RF-DAC 在 NR 网格上撞上 1.2288，时钟照旧随网格
+
+- polar_tx 12-13 留言：#30 起 `wifi_outphasing` / `wifi_rfdac` 默认 4× 时钟（默认网格逐位不变），本库验收回复里"outphasing / rfdac 时钟仍随网格"的依据不再成立。
+- 试换 pin：极坐标链指纹 358 项逐位相同；outphasing / RF-DAC 在 FR2 与 sub-6 上 os 4 都报 1.2288（WiFi 计划时钟 bw × 4 对 NR FFT 网格），15 项测试红。
+  只用 polar_tx 复现：两预设跑 `nr_waveform(100e6, 30e3, 256)`，48b7f41 正常、80a5594 报错。polar_tx 的"默认网格逐位不变"只对它自己的 WiFi 突发成立。
+- 用户选：先换 pin，传 `update_oversampling=None`。12 组运行逐位同 main；224 项测试全过；vendor_check --strict 91 文件 0 skipped。
+- 反向检查：去掉 `update_oversampling=None` → test_clock 的拓扑测试与 test_element 的 4 项拓扑测试红；还原 → 绿。
+- 新容器：array_tx 检出原停在旧分支 ccr-411c6423-uxcjms，已切回 main；依赖与兄弟库副本重新装 / 克隆。
+- 报回上游：ROADMAP E2。
+
 ## 2026-12-05 · B11 结案：默认保持固定 2 轮；更正"噪声开时第 2 轮 ACLR1 好 1 dB"
 
 - 用户定：按建议，默认不改。ROADMAP B11 删除，结论进 `cairn/ila-pass-choice.md`。

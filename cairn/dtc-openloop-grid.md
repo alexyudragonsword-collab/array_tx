@@ -5,7 +5,7 @@ summary: FR2 链的数字随采样网格收不收敛——DTC / DPA 时钟固定
 tags: [engine, oversampling, clock, aclr, mask, spurs, dpd, validity]
 contains: [decision, lesson, pitfall]
 created: 2026-11-13
-updated: 2026-11-16
+updated: 2026-12-13
 related: [fr2-floor-lo.md, architecture-invariants.md]
 authoring_mode: ai_generated
 ---
@@ -30,7 +30,11 @@ dtc_openloop 逐个更新施加量化（含一阶误差反馈）、增益误差�
 本库在 P 下的分工（`arraytx.clock`）：数字的在时钟上——波形（polar_tx `burst_on_grid`：在时钟上生成、插值到网格、更新时刻的样本逐位还原）、
 CFR、DPD（GMP 在更新时刻的样本上算，观测经理想抗混叠接收机降到时钟，`to_clock`），以及 polar_tx 链内的极坐标拆分、量化、DPA 编码；
 模拟的在网格上——保持后的输出与镜像、导向与真延时、单元的模拟误差、互耦、远场、指标。负载牵引的 Γ 在网格上算，DPA 取更新时刻的值。
-os 4 时这一切都是恒等，指纹逐位不变。outphasing / rfdac 在 polar_tx 里没有分开时钟，它们的时钟仍随网格（os > 4 = 更快的芯片）。
+os 4 时这一切都是恒等，指纹逐位不变。outphasing / rfdac 的时钟仍随网格（os > 4 = 更快的芯片）。
+> 更正 2026-12-13：原来写的理由"polar_tx 里没有给它们分开时钟"从 polar_tx 80a5594（其 #30，ROADMAP B8）起不成立——它们的预设也默认 4× 时钟了。
+> 本库仍让它们随网格，理由换成：这两个预设按 WiFi 计划定时钟（bw × 4，FR2 1.6 GHz），本库喂的是 NR FFT 网格上的突发（os 4 时 1966.08 MS/s），
+> 每次更新 1.2288 个网格点不是整数，链直接拒绝（连 os 4 也跑不起来）。所以 `element.py` 显式传 `update_oversampling=None`，与 80a5594 之前逐位相同。
+> polar_tx 的 `nr_dtc` 按 FFT 网格设时钟，极坐标链不受影响；outphasing / RF-DAC 在 NR 计划上的 4× 时钟报回上游（ROADMAP E2）。
 
 ## 做法（ex22，读法 P）
 
@@ -85,6 +89,10 @@ os 16 收敛只说明这颗更快的芯片自身稳定，不说明 os 4 的芯�
   （单元输出 1e-12；过互耦后 1e-6，见"坑"）；DPD 在时钟上；负载取更新时刻；outphasing 时钟随网格；网格必须容下整数次更新。
 
 ## 坑
+
+- polar_tx 的 `wifi_outphasing` / `wifi_rfdac` 按 WiFi 计划定时钟（bw × update_oversampling），本库的 NR 突发在 FFT 网格上（fft × scs × os）：
+  两者之比 491.52 / 400 = 1.2288（sub-6 是 122.88 / 100，同样 1.2288），不是整数，80a5594 起的链会拒绝。用它们时要么 `update_oversampling=None`，
+  要么按 FFT 网格自己设 `f_clock`（`nr_dtc` 对极坐标链就是这么做的）。
 
 - "fs ≥ 4.9 BW 才能测 ACLR2" 是能测的下限，不是测准的条件。
 - 网格变细时 Welch 段长要跟着放大（`metrics.NFFT × hold`），否则分辨率带宽变宽、信道边缘抹进邻道（polar_tx：WiFi 80 MHz 仅此一项差 4 dB）。
