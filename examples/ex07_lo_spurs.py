@@ -6,7 +6,12 @@ profiles also carry a spurs: table (reference spurs at f_ref and its
 harmonics, fractional spurs at the fractional offset); from this version
 the element applies them as sinusoidal LO phase modulation at the carrier
 (lo.ClockProfileLO.spurs_at_carrier: a = 2 * 10^(dbc/20) * fout/f0, start
-phase from the lo_spurs seed stream).  Part 1: for each of the nine, the
+phase from the lo_spurs seed stream).  The offsets are the profile's own:
+the PLL is read as retuned to 28 GHz / N behind an integer multiplier
+(arraytx.lo), and a retuned fractional-N loop would put its spurs
+elsewhere -- that frequency plan is not in a profile.  The bundled
+profiles also predate a correction upstream that lowers their fractional
+spurs by about 70 dB (ROADMAP B12): read the levels here as the old model's.  Part 1: for each of the nine, the
 spur table scaled to 28 GHz, the rms phase it adds, and the OTA EVM / ACLR1
 at the 30 deg beam with the spurs off and on, without and with the array
 DPD.  Part 2: the small-angle estimate EVM_on = EVM_off (+) 20 log10(rms
@@ -39,7 +44,8 @@ def power_add_db(a_db, b_db):
 
 
 names = [n for n in list_bundled() if ClockProfileLO(f"bundled:{n}").spurs]
-names.sort(key=lambda n: -ClockProfileLO(f"bundled:{n}", fout_hz=28e9).spur_rms_rad())    # loudest first
+LO_CFG = load_config("configs/fr2_4el_survey.yaml").element.lo
+names.sort(key=lambda n: -ClockProfileLO.from_config(LO_CFG, 28e9, f"bundled:{n}").spur_rms_rad())    # loudest first
 if smoke():
     names = names[:3]
 t0 = banner("ex07  clock-profile spurs at 28 GHz: EVM / ACLR with the spur table off and on", sim_for(names[0], True))
@@ -50,7 +56,8 @@ for name in names:
     tab = lo.spurs_at_carrier()
     worst = max(tab, key=lambda fa: fa[1])
     rms = lo.spur_rms_rad()
-    rec = {"LO": name.replace("bench_", ""), "f0 GHz": lo.f0_hz / 1e9, "+dB": 10 * np.log10(lo.scale),
+    rec = {"LO": name.replace("bench_", ""), "f0 GHz": lo.f0_hz / 1e9, "xN": lo.multiply_by, "PLL GHz": lo.f_in_hz / 1e9,
+           "+dB": 10 * np.log10(lo.scale),
            "spurs": len(tab), "worst kHz": worst[0] / 1e3, "worst dBc@28G": 20 * np.log10(worst[1] / 2),
            "rms mrad": 1e3 * rms, "pred dB": 20 * np.log10(rms) if rms > 0 else -np.inf}
     for sch in SCHEMES:
@@ -85,7 +92,7 @@ print("       band-edge sliver shifted by the spur offset, at the spur level -- 
 
 fig, ax = plt.subplots(1, 2, figsize=(11, 4))
 for i, name in enumerate(names):
-    lo = ClockProfileLO(f"bundled:{name}", fout_hz=28e9)
+    lo = ClockProfileLO.from_config(LO_CFG, 28e9, f"bundled:{name}")
     tab = lo.spurs_at_carrier()
     ax[0].plot([f / 1e3 for f, _ in tab], [20 * np.log10(a / 2) for _, a in tab], "o", color=COLORS[i % len(COLORS)],
                label=name.replace("bench_", ""), ms=6)

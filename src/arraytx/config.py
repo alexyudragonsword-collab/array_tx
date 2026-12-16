@@ -101,12 +101,19 @@ class ElementPACfg:
     load_pull: LoadPullCfg = field(default_factory=LoadPullCfg)
 
 
+LO_MULTIPLIER_REF = ("assumed: no multiplier measurement is behind this. It is the placeholder pll_simulator's own "
+                     "multiplied-profile example uses (its cairn/clock-profile.md: 'nothing here measures a multiplier'); "
+                     "a floor shows only above the PLL's far-out level x N^2 (about -134 dBc/Hz for its Wu'19 x10 case)")
+
+
 @dataclass
 class ElementLOCfg:
     shared: bool = _f(True, "", "one physical LO for all elements (identical LO phase-noise sample; jitter stays per element)")
     clock_profile: str | None = _f(None, "path", "pll_simulator clock-profile YAML for the shared LO: a path, or bundled:<preset> for one shipped with arraytx; null = polar_tx preset LO")
     loop_bw_hz: float = _f(400e3, "Hz", "LO PLL loop bandwidth below which the profile is flattened (polar_tx convention)")
     spurs: bool = _f(True, "", "inject the clock profile's discrete spurs (reference / fractional, its spurs: table) as sinusoidal LO phase modulation at the carrier, start phase per spur from its own seed stream; off = L(f) curve only (the phases are still drawn)")
+    multiplier_floor_dbchz: float = _f(-160.0, "dBc/Hz", "additive white L(f) floor of the integer multiplier that takes the clock profile's PLL to the carrier, at the multiplier output; used only when the carrier is 1.5 x the profile's f0 or more (arraytx.lo)", source="assumed", ref=LO_MULTIPLIER_REF)
+    multiplier_harmonic_rejection_db: float = _f(40.0, "dB", "how far the multiplier's N-1 / N+1 harmonics sit below the carrier: one phase-modulation pair at the PLL frequency f_in = carrier / N, injected only on a grid wide enough to hold it (fs > 2 f_in) and gated with element.lo.spurs", source="assumed", ref=LO_MULTIPLIER_REF)
 
 
 OUTPHASING_RHO_REF = ("assumed: no published R_on / Z0 for a 28 GHz outphasing branch was found; 0 = ideal voltage "

@@ -158,6 +158,13 @@ class ElementChain:
             psi = rng.uniform(0.0, 2.0 * np.pi, len(tab))
             if cfg.element.lo.spurs:
                 self.spurs = [(f, a, float(p)) for (f, a), p in zip(tab, psi)]
+            # the multiplier's N-1 / N+1 harmonics: one more pair at f_in, a stream of its
+            # own (the PLL spurs' phases do not move), drawn whether or not it is used --
+            # and used only where the grid holds it (f_in is GHz away: never at FR2 os 4)
+            psi_h = float((tree.rng("lo_harmonic") if cfg.element.lo.shared else tree.rng("lo_harmonic", k)).uniform(0.0, 2.0 * np.pi))
+            leak = lo_obj.harmonic_leak()
+            if leak is not None and cfg.element.lo.spurs and leak[0] < standard.fs_hz / 2.0:
+                self.spurs.append((leak[0], leak[1], psi_h))
 
         kw: dict[str, Any] = dict(cfr_papr_db=None, dpa=self.dpa_cfg,
                                   lo_loop_bw=cfg.element.lo.loop_bw_hz)
@@ -368,7 +375,7 @@ def build_elements(cfg: ArrayConfig, standard: Standard, tree: SeedTree,
     common drive) and, if configured, one LO."""
     lo_obj = None
     if cfg.element.lo.clock_profile:
-        lo_obj = ClockProfileLO(cfg.element.lo.clock_profile, fout_hz=float(standard.carrier_hz.value))
+        lo_obj = ClockProfileLO.from_config(cfg.element.lo, float(standard.carrier_hz.value))
     lo_seed = tree.int_seed("lo") if cfg.element.lo.shared else None
     # full scale: build element 0's chain unpinned just to read its ChainConfig
     probe = ElementChain(cfg, standard, tree, 0, fs_scale=None, lo_pn_seed=None, lo_obj=lo_obj)
