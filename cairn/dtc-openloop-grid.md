@@ -5,7 +5,7 @@ summary: FR2 链的数字随采样网格收不收敛——DTC / DPA 时钟固定
 tags: [engine, oversampling, clock, aclr, mask, spurs, dpd, validity]
 contains: [decision, lesson, pitfall]
 created: 2026-11-13
-updated: 2026-12-13
+updated: 2026-12-16
 related: [fr2-floor-lo.md, architecture-invariants.md]
 authoring_mode: ai_generated
 ---
@@ -66,6 +66,9 @@ per-tone EVM −37.89 / −37.87 / −37.85 / −37.85；全幅模板带外裕�
   stylized 模板在全幅上差 25 dB 以上；os 16 → 32 动 0.56 dB
   （离散保持逼近连续保持，polar_tx 量的是 0.55 dB）。本库没有输出滤波器模型，这个读数不是一台 TX 的读数。
 - **杂散（ex07 的三张最响的表）**：ΔEVM os 4 − os 16 ≤ 0.01 dB，ΔACLR1 ≤ 0.02 dB。
+  > 更正（2026-12-16，原 ROADMAP B12）：这是在旧导出剖面（pll_simulator 00e48a2）的 −37…−43 dBc 小数杂散上量的（ΔEVM +0.24…+0.74 dB，三个网格上一致）。
+  > 随包剖面按 d13e8d3 重导出后最响的表是 −84 dBc，三张表、两种方案、os 4 / 8 / 16 的 ΔEVM 全是 0.00 dB（ΔACLR1 |·| ≤ 0.01）——没有东西可收敛，
+  > ex22 Part B 现在打印 NOT A TEST。上面的 ≤ 0.02 dB 是对注入路径在那组电平上的测量，仍然有效，但已不能从随包剖面复现（ROADMAP B13）。
 - **噪声底收敛了**：EVM −26.40 / −26.37 / −26.36 / −26.35，ACLR2 −50.52 / −51.41 / −51.62 / −51.66（无 DPD）。抖动按更新抽（它定时的是一个边沿），
   LO 在网格上（时钟奈奎斯特以下逐频点沿用，以上新抽）。读法 T 下这一行是 −26.40 / −26.04 / −25.75，是噪声模型随网格变，不是物理。
 - 与 polar_tx 读法 P 的单链结论同向同量级：ACLR1 偏保守 0.3–1.0、NR ACLR2 1.8–2.4、可见带模板 0.5–2.9、scalar EVM 偏乐观至多 2.6、per-tone 收敛。

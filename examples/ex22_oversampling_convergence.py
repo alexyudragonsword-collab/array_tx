@@ -29,6 +29,11 @@ unfiltered: no output filter is modelled, so this reading is not a TX's).
   Part B  ex07's case: the three loudest clock-profile spur tables, spurs
           off and on (noise on -- the spurs are gated with it), no DPD and
           array DPD: the change in EVM and ACLR1 the spurs make; os 4 / 8 / 16.
+          With the profiles as exported from pll_simulator d13e8d3 the
+          loudest table is -84 dBc at 28 GHz and the change is zero on every
+          grid, so this part no longer tests anything and says so; the
+          <= 0.02 dB it measured before 2026-12-16 was with the old exports'
+          -37 ... -43 dBc tables (cairn/dtc-openloop-grid.md, ROADMAP B13).
   Part C  noise on, no DPD, survey: the random floor.  The DTC jitter is
           drawn per update (it times an edge) and the LO on the grid (the
           band above the clock's Nyquist drawn fresh, the rest carried over).
@@ -154,6 +159,10 @@ for name in names:
         print(f"  {name:40s} {sch:5s}: dEVM " + ", ".join("%+.2f" % rec[f"dEVM os{k}"] for k in OS_B)
               + " dB, dACLR1 " + ", ".join("%+.2f" % rec[f"dACLR1 os{k}"] for k in OS_B) + " dB", flush=True)
 print(table(rowsB))
+largestB = max(abs(r[f"dEVM os{k}"]) for r in rowsB for k in OS_B)
+if largestB < 0.05:
+    print(f"  NOT A TEST OF THE GRID -- the largest EVM change the spurs make on any grid is {largestB:.4f} dB (< 0.05 dB): "
+          "there is nothing here to converge (ROADMAP B13)")
 
 # ------------------------------------------------------------------ Part C
 print(f"\nPart C — noise on, no DPD, survey, beam {THETA0:.0f} deg: the random floor against the grid")

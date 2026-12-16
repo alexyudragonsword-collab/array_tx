@@ -4,6 +4,24 @@
 
 ## 未发布 / Unreleased
 
+### B12：随包 18 个时钟剖面按 pll_simulator d13e8d3 重导出；分数杂散的结论作废（numbers-move，指纹 46 / 358）（2026-12-16）
+
+- 为什么：随包剖面是 pll_simulator 00e48a2 导出的，早于其 #90。#90 撤回了线性模型给 DTC 无条件留的 1 % 增益误差余量（仿真的环路开着 LMS，没有这个误差），
+  小数杂散因此低约 70 dB。本库 ex07 的"frac-N 分数杂散 −37…−43 dBc@28 GHz、EVM 多 0.25–0.54 dB"是那 1 % 余量的产物。
+- 做法：用上游自己的导出器（`pllsim export <preset> --clock-profile`，d13e8d3）重导出全部 18 个文件，导出后不改。嵌套 pllsim 的**代码** pin 不动（bc64cb2）；
+  数据 pin 写在文件的 `source:` 行、数据目录 README 与 `test_all_bundled_profiles_are_pllsim_exports_at_the_pin` 三处，一起换。
+- 事先写下的预期与实测一致：指纹 358 项动 46 项 = 18 个 `source` + 7 个剖面 × {`l_dbc_hz`、`psd_28g`、`spurs`、`spurs_at_carrier`}；其余 11 个剖面逐值相同，
+  `fr2_lo_profile.30.none`（`adpll_100m_10g`）逐位不动。
+- ex05（全尺寸，改前 / 改后）：九行动三行，都朝噪声更低——Dartizio'23 DPD 后 EVM −35.10 → −35.17、ACLR1 −41.93 → −42.34；`cppll_frac_38p4m_6g` EVM −27.29 → −27.50
+  （DPD 后 −29.44 → −29.80）；`adpll_bb_100m_10g` EVM −26.72 → −27.19（DPD 后 −28.63 → −29.37）、ACLR1 −29.23 → −30.36（DPD 后 −29.79 → −31.10）。
+  拟合斜率 0.31 → 0.30 / 0.63 → 0.62，残差 0.25 / 0.29 dB 不变；"九个 LO 全部达标、余量 ≥ 4.5 dB"不变。
+- ex07（全尺寸）：最响的杂散从 −36.6 dBc（`sspll_frac` 23 kHz）变成 −83.6 dBc（Dartizio'23 的参考杂散），frac-N 小数杂散 −105…−115 dBc；九个剖面、两种方案，
+  EVM 与 ACLR1 开 − 关全部 0.00 dB（原 +0.25…+0.54，DPD 后 +0.35…+0.74）。`spll_frac_52m_6p253g` 的杂散从 4 条变 2 条。
+- ex22（全尺寸）：Part A / C 逐字符不变（用的是预设 LO）；Part B 三张最响的表在 os 4 / 8 / 16 上 ΔEVM 全是 0.00 dB（原 +0.24…+0.74，三个网格一致）。
+- 两个示例不再安静地"通过"：ex07 Part 2（小角度估计）与 ex22 Part B（杂散随网格收敛）在最大变化 < 0.05 dB 时打印 NOT A TEST。旧导出上量到的估计误差
+  0.11 dB 与 os 4 − os 16 ≤ 0.02 dB 是对注入路径的测量，作为历史留在 `cairn/fr2-floor-lo.md` / `cairn/dtc-openloop-grid.md`（追加更正，不覆盖）。
+- ROADMAP：B12 删除；剩下的（杂散路径没有非零工况可核、倍频器两个占位数）写成 B13。
+
 ### B10：时钟剖面到载频改读成整数倍频链（numbers-move，指纹 25 / 358，指标 ≤ 0.004 dB）（2026-12-16）
 
 - `lo.ClockProfileLO`：载频 ≥ 1.5 × 剖面 f0 时，LO = 调到 f_c / N 的 PLL + 整数 ×N 倍频器（N 取最近整数，18 个剖面 N = 2…19）。

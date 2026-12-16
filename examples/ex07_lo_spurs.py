@@ -9,15 +9,23 @@ the element applies them as sinusoidal LO phase modulation at the carrier
 phase from the lo_spurs seed stream).  The offsets are the profile's own:
 the PLL is read as retuned to 28 GHz / N behind an integer multiplier
 (arraytx.lo), and a retuned fractional-N loop would put its spurs
-elsewhere -- that frequency plan is not in a profile.  The bundled
-profiles also predate a correction upstream that lowers their fractional
-spurs by about 70 dB (ROADMAP B12): read the levels here as the old model's.  Part 1: for each of the nine, the
-spur table scaled to 28 GHz, the rms phase it adds, and the OTA EVM / ACLR1
-at the 30 deg beam with the spurs off and on, without and with the array
-DPD.  Part 2: the small-angle estimate EVM_on = EVM_off (+) 20 log10(rms
-spur phase) against the measured change -- a spur inside the subcarrier
-spacing (a slow phase wobble) and one far outside it (ICI) both land there,
-because neither equaliser tracks a phase that moves within a symbol.
+elsewhere -- that frequency plan is not in a profile.  Part 1: for each of
+the nine, the spur table scaled to 28 GHz, the rms phase it adds, and the
+OTA EVM / ACLR1 at the 30 deg beam with the spurs off and on, without and
+with the array DPD.  Part 2: the small-angle estimate EVM_on = EVM_off (+)
+20 log10(rms spur phase) against the measured change -- a spur inside the
+subcarrier spacing (a slow phase wobble) and one far outside it (ICI) both
+land there, because neither equaliser tracks a phase that moves within a
+symbol.
+
+With the profiles as exported from pll_simulator d13e8d3 the loudest table
+is -84 dBc at 28 GHz and no profile moves the EVM or the ACLR1 by more
+than 0.01 dB:
+the tables are there, they do not matter.  Part 2 then compares zero with
+zero and says so -- it does not test the estimate (ROADMAP B13).  The
+exports before 2026-12-16 had fractional spurs at -37 ... -43 dBc and an
+EVM cost of 0.25 - 0.54 dB; that was a 1 % DTC gain-error allowance
+pll_simulator has withdrawn (cairn/fr2-floor-lo.md).
 """
 import numpy as np
 
@@ -29,6 +37,7 @@ from arraytx.report import table
 THETA0 = 30.0
 CFG = "configs/fr2_4el_survey.yaml"
 SCHEMES = ("none",) if smoke() else ("none", "array")
+TESTABLE_DB = 0.05         # a predicted EVM change below this cannot tell the estimate from "no effect"
 COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948", "#8a8a85"]
 
 
@@ -87,6 +96,10 @@ for sch in SCHEMES:
         errs.append((on - off) - (pred - off))
         print(f"  {sch:5s} {name:42s} measured {on - off:+5.2f}  predicted {pred - off:+5.2f}  (error {errs[-1]:+5.2f})")
     print(f"  {sch}: rms error of the estimate over {len(names)} profiles {np.sqrt(np.mean(np.square(errs))):.2f} dB")
+    largest = max(store[(name, sch)][2] - store[(name, sch)][0] for name in names)
+    if largest < TESTABLE_DB:
+        print(f"  {sch}: NOT A TEST OF THE ESTIMATE -- the largest predicted change is {largest:.4f} dB (< {TESTABLE_DB} dB): "
+              "zero is compared with zero")
 print("\nACLR1: the spurs sit at offsets far inside the 400 MHz channel, so what reaches the adjacent channel is the")
 print("       band-edge sliver shifted by the spur offset, at the spur level -- see the ACLR1 off/on columns.")
 
