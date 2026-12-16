@@ -7,6 +7,12 @@ library's 18 presets as shipped, not measurements: `source: survey` in the
 sense of "pll_simulator's published preset", with the preset name as the
 reference.  Nothing was edited after export.
 
-Use one with `element.lo.clock_profile: "bundled:<preset>"`; the profile's
-L(f) is scaled by `(28 GHz / f0)^2` to the standard's carrier, the usual
-reading of a sub-10 GHz PLL behind an ideal multiplier (`arraytx.lo`).
+Use one with `element.lo.clock_profile: "bundled:<preset>"`.  At the
+standard's 28 GHz carrier the profile is read as that PLL retuned to
+28 GHz / N behind an integer x N multiplier, N the nearest integer to
+28 GHz / f0 (`arraytx.lo`): the retune (assumed to scale the curve by the
+frequency ratio squared) and the multiplier together are the familiar
+`(28 GHz / f0)^2`, plus the multiplier's own floor and harmonic leakage
+(`element.lo.multiplier_*`, both assumed).  The spur offsets stay the
+preset's: a retuned fractional-N loop would have other spurs, and that
+frequency plan is not in these files.

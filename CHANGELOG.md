@@ -4,6 +4,20 @@
 
 ## 未发布 / Unreleased
 
+### B10：时钟剖面到载频改读成整数倍频链（numbers-move，指纹 25 / 358，指标 ≤ 0.004 dB）（2026-12-16）
+
+- `lo.ClockProfileLO`：载频 ≥ 1.5 × 剖面 f0 时，LO = 调到 f_c / N 的 PLL + 整数 ×N 倍频器（N 取最近整数，18 个剖面 N = 2…19）。
+  调谐按频率平方缩放（assumed），所以曲线上的总量仍是 (f_c/f0)²；新增倍频器白噪声底、PLL 曲线在 min(f0, f_in)/2 处终止、N±1 谐波对。
+- 新配置项 `element.lo.multiplier_floor_dbchz`（−160）与 `element.lo.multiplier_harmonic_rejection_db`（40），都标 assumed（pll_simulator 的占位值）。
+  没有这两个数时构造带倍频器的 LO 会报错，不给默认；示例与指纹经 `ClockProfileLO.from_config` 取配置里的值。
+- 谐波对在 f_in（≥ 1.47 GHz）处，os 4 的网格放不下，不注入；网格够宽才注入，随 `element.lo.spurs`，起始相位走新流 `lo_harmonic`（追加在末尾）。
+- 事先写下的预期与实测一致：指纹动 25 项（18 个 `psd_28g` + 一次带剖面运行的 7 个值），杂散表一个不动；ex05 / ex07 的表动 ≤ 0.06 dB。
+- 摸底的发现记在 `cairn/fr2-floor-lo.md`：对曲线，整数链与原来的连续缩放是同一件事。
+- 没有报回上游：原打算请 pll_simulator 做 28 GHz 的频率规划，依据是重调后 −26.1 dBc 的杂散；那是嵌套 pin（bc64cb2）上的数，上游 main（其 #90）上同一实验是 −93.2 dBc。
+- 顺带查出：随包 18 个剖面（pll_simulator 00e48a2 导出）里 7 个落后于上游现在的导出（L(f) 最多差 6.36 dB，小数杂散约 70 dB），ex07 的分数杂散结论要重核——
+  新 ROADMAP B12，本 PR 不动数据文件。
+- ROADMAP B10 删除。
+
 ### 换 pin 到 polar_tx@80a5594（嵌套 pllsim 在 pll_simulator bc64cb2）；outphasing / RF-DAC 时钟照旧随网格，数字不动（2026-12-13）
 
 - 上游 48b7f41..80a5594 两件事：嵌套 pllsim 跟到 bc64cb2（其 #29，`analyze()` 读 TDC 增益误差等，ADPLL 路径，本库不走）；outphasing 与 RF-DAC 也按

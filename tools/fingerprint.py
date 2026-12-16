@@ -96,7 +96,7 @@ def record_clock_profiles(out: dict) -> None:
     them, the LO object built on them at 28 GHz, and one FR2 run with a
     profile (and its spurs) in the shared LO: a re-pin of the nested pllsim
     must read every profile the same."""
-    from arraytx import ArraySim, load_config
+    from arraytx import ArraySim, default_config, load_config
     from arraytx.lo import ClockProfileLO, bundled_dir, list_bundled
     from arraytx.vendor.polartx.vendor.pllsim.export.clock_profile import read_clock_profile
     f = np.geomspace(1e3, 1e9, 61)
@@ -105,7 +105,7 @@ def record_clock_profiles(out: dict) -> None:
     for n in names:
         def prof(n=n):
             d = read_clock_profile(bundled_dir() / f"{n}.yaml")
-            lo = ClockProfileLO(f"bundled:{n}", fout_hz=28e9)
+            lo = ClockProfileLO.from_config(default_config().element.lo, 28e9, f"bundled:{n}")
             return {"f0_hz": repr(float(d["f0_hz"])), "f_hz": digest(d["f_hz"]), "l_dbc_hz": digest(d["l_dbc_hz"]),
                     "spurs": repr(d["spurs"]), "source": repr(d["source"]),
                     "psd_28g": digest(lo.psd(f)), "spurs_at_carrier": repr(lo.spurs_at_carrier())}

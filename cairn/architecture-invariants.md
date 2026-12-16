@@ -32,6 +32,7 @@ authoring_mode: ai_generated
   剖面的离散杂散走不了 PSD（polar_tx 按 PSD 抽随机幅度，杂散是已知幅度的正弦），改为链输出乘 exp(jφ_spur(t))：polar_tx 把 LO 相位加在
   DPA 的相位输入上、DPA 的 AM-AM / AM-PM 只看幅度码，二者是同一信号（`tests/test_lo_profiles.py::test_spur_rotation_of_the_output_equals_an_lo_phase_added_at_the_drive`）。
   起始相位来自 `lo_spurs` 流（共用 LO 时全阵一个抽取；新流只追加在元组末尾，既有流逐位不动）。
+  剖面到载频的链是整数倍频（`lo.py`，`cairn/fr2-floor-lo.md`）：倍频器的 N±1 谐波对走自己的 `lo_harmonic` 流，照抽、网格放得下才用。
 - **面阵 = 一行的推广，逐位相同**：`ArrayGeometry` 的单元序 row-major，`delays_s` 在 n_y = 1、φ = 0 时走原来的 `x·sinθ/c0` 表达式；
   互耦的邻域类在一行上只出现 x1 / x2；`tests/test_planar.py` 钉住一列在 y-z 面 = 一行在 x-z 面、第一行块 = 4 单元矩阵。
 - **互耦矩阵必须无源**：`build_coupling` 算泄漏矩阵（零对角）的最大奇异值，> 1 抛错。里程碑 1 把所有邻居放在同一相位，一行上碰巧无源（0.33），

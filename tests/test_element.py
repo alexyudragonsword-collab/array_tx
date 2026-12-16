@@ -124,12 +124,17 @@ def test_shared_lo_gives_identical_lo_sample():
 
 
 def test_clock_profile_lo_psd():
-    lo = ClockProfileLO("tests/data/clock_profile_test.yaml", fout_hz=28e9)
+    from arraytx import default_config
+    lo_cfg = default_config().element.lo
+    lo = ClockProfileLO.from_config(lo_cfg, 28e9, "tests/data/clock_profile_test.yaml")
     f = np.array([1e3, 1e6, 5e9])
     s = lo.psd(f)
-    # L = -80 dBc/Hz at 1 kHz -> S_phi = 2e-8 rad^2/Hz at 7 GHz, x (28/7)^2 = 16 at 28 GHz
-    assert abs(s[0] / (2 * 10 ** (-80 / 10) * 16) - 1) < 1e-12
-    assert s[2] == 0.0                        # beyond f0/2
+    floor = 2 * 10 ** (lo_cfg.multiplier_floor_dbchz / 10)
+    # L = -80 dBc/Hz at 1 kHz -> S_phi = 2e-8 rad^2/Hz at 7 GHz, x (28/7)^2 = 16 at 28 GHz (a x4
+    # multiplier behind the PLL at 7 GHz), plus the multiplier's white floor
+    assert lo.multiply_by == 4 and lo.f_in_hz == 7e9
+    assert abs((s[0] - floor) / (2 * 10 ** (-80 / 10) * 16) - 1) < 1e-9
+    assert s[2] == floor                      # beyond f_in / 2: the floor alone
     assert lo.leeson("lo") is lo
     raw = ClockProfileLO("tests/data/clock_profile_test.yaml", fout_hz=7e9)
     assert abs(raw.psd(np.array([1e6]))[0] / (2 * 10 ** (-115 / 10)) - 1) < 1e-12

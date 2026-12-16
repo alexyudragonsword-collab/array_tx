@@ -3,8 +3,10 @@
 The FR2 chain's EVM is set by the LO (cairn/LOG.md: an ideal PA with noise
 on sits at -28 dB, the same as the Rapp PA with DPD).  Here the shared LO is
 swapped for pll_simulator's own exported clock profiles (bundled, see
-src/arraytx/data/clock_profiles/README.md), each read at 28 GHz as a PLL
-behind an ideal multiplier, i.e. L(f) + 20 log10(28 GHz / f0).  Part 1
+src/arraytx/data/clock_profiles/README.md), each read at 28 GHz as the PLL
+retuned to 28 GHz / N behind an integer x N multiplier (arraytx.lo: N the
+nearest integer to 28 GHz / f0; the retune and the multiplier together are
+L(f) + 20 log10(28 GHz / f0), plus the multiplier's assumed floor).  Part 1
 prints the rms phase error each profile injects (locked-LO approximation:
 flat below the 400 kHz loop bandwidth, as the DTC applies it) next to the
 OTA EVM / ACLR1 at the 30 deg beam without and with the array DPD.  Part 2
@@ -50,7 +52,7 @@ rows, curves = [], []
 ref_lo = sim_ref.elements[0].tx.phasemod.cfg.lo_pn
 r0, r1 = sim_ref.run(THETA0, "none"), sim_ref.run(THETA0, "array")
 bw2 = sim_ref.wf.bw / 2
-rows.append({"LO": "polar_tx nr_dtc FR2 preset", "f0 GHz": 28.0, "+dB": 0.0,
+rows.append({"LO": "polar_tx nr_dtc FR2 preset", "f0 GHz": 28.0, "xN": 1, "PLL GHz": 28.0, "retune dB": 0.0, "+dB": 0.0,
              "rms mrad": 1e3 * rms_phase_of(ref_lo, loop_bw, bw2), "L@300M": floor_dbchz(ref_lo, 300e6),
              "EVM none": r0.beam.evm_db, "ACLR1 none": r0.beam.aclr1_db,
              "EVM DPD": r1.beam.evm_db, "ACLR1 DPD": r1.beam.aclr1_db})
@@ -62,7 +64,8 @@ for name in SWEEP:
     lo = sim.elements[0].tx.phasemod.cfg.lo_pn
     assert isinstance(lo, ClockProfileLO)
     r0, r1 = sim.run(THETA0, "none"), sim.run(THETA0, "array")
-    rows.append({"LO": name, "f0 GHz": lo.f0_hz / 1e9, "+dB": 10 * np.log10(lo.scale),
+    rows.append({"LO": name, "f0 GHz": lo.f0_hz / 1e9, "xN": lo.multiply_by, "PLL GHz": lo.f_in_hz / 1e9,
+                 "retune dB": lo.retune_db, "+dB": 10 * np.log10(lo.scale),
                  "rms mrad": 1e3 * rms_phase_of(lo, loop_bw, bw2), "L@300M": floor_dbchz(lo, 300e6),
                  "EVM none": r0.beam.evm_db, "ACLR1 none": r0.beam.aclr1_db,
                  "EVM DPD": r1.beam.evm_db, "ACLR1 DPD": r1.beam.aclr1_db})

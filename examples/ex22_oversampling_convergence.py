@@ -133,7 +133,7 @@ for m in TOL:
 # ------------------------------------------------------------------ Part B
 print(f"\nPart B — ex07's case: the loudest spur tables, change spurs-on minus spurs-off (noise on), beam {THETA0:.0f} deg")
 names = [n for n in list_bundled() if ClockProfileLO(f"bundled:{n}").spurs]
-names.sort(key=lambda n: -ClockProfileLO(f"bundled:{n}", fout_hz=28e9).spur_rms_rad())
+names.sort(key=lambda n: -ClockProfileLO.from_config(s0.cfg.element.lo, 28e9, f"bundled:{n}").spur_rms_rad())
 names = names[:1] if smoke() else names[:3]
 schB = ("none",) if smoke() else ("none", "array")
 refB = OS_B[-1]

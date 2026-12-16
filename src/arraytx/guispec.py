@@ -52,6 +52,7 @@ VISIBLE_WHEN: dict[str, tuple[str, tuple[Any, ...]]] = {
     "dpd.gmp.": ("dpd.scheme", ("per_element", "array")),
     "dpd.per_element_observe": ("dpd.scheme", ("per_element",)),
     "element.lo.spurs": ("element.lo.clock_profile", ("<set>",)),
+    "element.lo.multiplier_": ("element.lo.clock_profile", ("<set>",)),
     "element.pa.load_pull.": ("element.pa.load_pull.enabled", (True,)),
     "element.outphasing.": ("element.topology", ("outphasing",)),
 }
@@ -105,6 +106,7 @@ _RANGES: dict[str, tuple[float, float, float]] = {
     "element.pa.n_bits": (4, 14, 1), "element.pa.n_thermo": (0, 10, 1), "element.pa.sigma_cell": (0, 0.05, 0.001),
     "element.pa.rapp_p": (0.5, 5, 0.1), "element.pa.rapp_drive": (0.2, 3, 0.05), "element.pa.ampm_deg_at_fs": (0, 30, 0.5),
     "element.lo.loop_bw_hz": (1e4, 1e7, 1e4), "coupling.scale_db": (-60, 6, 1),
+    "element.lo.multiplier_floor_dbchz": (-180, -100, 1), "element.lo.multiplier_harmonic_rejection_db": (0, 100, 1),
     "coupling.analytic.c1_db": (-40, 0, 0.5), "coupling.analytic.c1_deg": (-180, 180, 1), "coupling.analytic.c2_rel_db": (-30, 0, 0.5),
     "coupling.survey.c1_db": (-40, 0, 0.5), "coupling.survey.c1_deg_at_f0": (-180, 180, 1), "coupling.survey.c2_rel_db": (-30, 0, 0.5),
     "dpd.n_iterations": (1, 5, 1), "dpd.regularization": (0, 1e-3, 1e-9), "dpd.gmp.order": (1, 11, 2),

@@ -31,11 +31,13 @@ ex19：只在 180° 训练、按平均 |1+Γ| 取回退，没训练过的相位�
 ex20 试了每单元回退（`element.pa.backoff_per_element_db`，同一条按平均值训练的规则用到每个 |1+Γ_k|）：处处达标，但平均效率与整阵列一个回退持平
 （4 × 1 50.39 对 50.48 %，8 × 8 45.31 对 45.35 %），波束功率 −0.54…+0.50 dB。没做：按每单元训练的规则（要搜每单元回退组合）、小于 1 dB 的回退台阶。
 
-### B10. FR2 的 LO 剖面是 sub-6 剖面按 (fout/f0)² 连续放大，不是可实现的倍频链
-`lo.py` 的 `ClockProfileLO` 把剖面当理想倍频 / 分频器的参考，S_φ 乘 (fout/f0)²（如 10 GHz → 28 GHz 是 ×2.8，非整数）。
-pll_simulator 的 `export/clock_profile.py`（5564c64 起有，已随本库 vendor，现在 bc64cb2）有整数 ×N 倍频器：`integer_multiplier` 拒绝非整数 N，
-`multiply_curve` 在 f_in/2 以内给 N²·L_in 加白噪底、以外只剩底，`multiply_spurs` 加 20 log10 N 与 N±1 次谐波泄漏。
-换成"整数 N 的 PLL + 倍频器"（PLL 调到 f_c/N）会动 LO 相关的数字（ex05 / ex07、EVM 底），单独一轮，标 numbers-move。
+### B12. 随包的 7 个时钟剖面落后于 pll_simulator（其 #90 之前导出）；ex07 的分数杂散结论要重核
+随包 18 个剖面是 pll_simulator 00e48a2 导出的。其 #90（d13e8d3）改正了线性模型：带 LMS 校准的 DTC 不再无条件留 1 % 增益误差余量。
+用 d13e8d3 重导出比对，7 个不同：L(f) 最大差 0.27–6.36 dB，小数杂散 −52 → −121 dBc 量级（表见 `cairn/fr2-floor-lo.md`）。
+受影响：ex07 的"分数杂散在 28 GHz 上 −37…−43 dBc、EVM 多 0.25–0.54 dB"（很可能不再成立）；ex05 里 `adpll_bb_100m_10g`、`cppll_frac_38p4m_6g`、
+Dartizio'23 三行；ex22 Part B 的杂散工况。要做：按上游新提交重导出 18 个文件（`source:` 行与 `test_all_bundled_profiles_are_pllsim_exports_at_the_pin`
+跟着换），重跑 ex05 / ex07 / ex22 Part B，改写主题笔记与 README 的数。numbers-move，单独一轮。
+另：倍频器的噪声底与谐波抑制（`element.lo.multiplier_*`，−160 dBc/Hz / 40 dB）是占位值，没有出处；整数分频的预设调不到 28/N GHz，本库只按曲线缩放。
 
 ### B2. FR2 的 ACLR / 模板数字在 os 4 的网格上偏保守（2026-11-16 按读法 P 重写；原题"事件引擎在 FR2 不可用"作废）
 原写法两半都不成立：polar_tx B1 的根因是 TDC 量程（127 ps 对 513 ps 周期），不是相位推进，已修；本库的 FR2 链里没有 ADPLL
