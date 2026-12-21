@@ -16,7 +16,7 @@ polar_tx 的姊妹库（polar_tx ROADMAP D：GUI 里不再加架构、不做接�
 pip install -e ".[test,dev]"
 python examples/ex00_single_element_equals_polartx.py   # sub-6、S=0、1 单元：与 polar_tx 逐位相同
 python examples/ex03_scan_angle_x_dpd.py                # 扫描角 × DPD 方案的 OTA EVM / ACLR 表
-pytest -q                                               # 228 项（页面测试无 Chromium 时跳过）
+pytest -q                                               # 229 项（页面测试无 Chromium 时跳过）
 ARRAYTX_SMOKE=1 python examples/ex04_aclr_vs_direction.py   # 短突发（CI 用的尺寸）
 ```
 
@@ -33,6 +33,7 @@ FR2 28 GHz / 400 MHz、survey 形状的互耦（相邻 −16 dB，source: assume
 |---|---|---|
 | 互耦（线性泄漏） | 两种 DPD 分不开：互耦 0 → −10 dB，波束方向 ACLR 只动 0.03–0.06 dB | ex02，`coupling-model.md` |
 | FR2 的底 | DPD 后 ACLR1 约 −45 dBc = DPD 残余与噪声底的功率和；EVM 约 −28 dB 全部来自 LO 相噪与抖动 | ex03 / ex05，`fr2-floor-lo.md` |
+| LO 杂散 | 随包剖面的杂散（最响 −84 dBc@28 GHz）不可见。合成探针（激励，不是任何 PLL 的数）：值 0.1 dB EVM 的电平 = EVM_off − 19.2 dB（无 DPD −49.1 dBc，DPD 后 −54.4 dBc）；频偏到一个信道间隔的杂散不动 EVM，ACLR1 = ACLR1_off ⊕ 电平；慢于突发的杂散与 LO 近端相噪按幅度相加，不是功率相加 | ex07，`fr2-floor-lo.md` |
 | 斜视 | 相移器导向的 EVM 代价在 60° 从 n = 64 起可测：n = 64 / 128 为 +0.53 / +4.89 dB，闭式预测差 0.03 dB；per-tone 均衡抹平 | ex06 / ex08，`squint-and-evm.md` |
 | 负载调制 | 扫描角改变 \|1+Γ_k\|（4 × 1 边缘 0.84 → 1.26，0° → 60°）；0° 训练的 DPD 用到 60° 损失 2.5–2.9 dB；两种 DPD 在训练角度上仍只差 ≤ 0.33 dB | ex09 / ex10，`load-pull-proposal.md` |
 | 效率（含 Γ） | 8 × 8 广播向 ACLR 变好，却多付 5.3 个效率点；内部单元比边缘低 2.5–6 点 | ex10 / ex13，`loaded-efficiency-proposal.md` |
@@ -114,7 +115,7 @@ print(r.info["engine_line"]); print(r.beam.row()); print(r.sidelobe.row())
 | `ex04_aclr_vs_direction` | ACLR 随方向：非线性互调往哪辐射（方向图零点已标出） |
 | `ex05_lo_profiles` | 共用 LO 换成 pll_simulator 导出的 18 个时钟剖面之一（随包提供，`bundled:<preset>`），EVM / ACLR 随 LO |
 | `ex06_element_count_squint` | 单元数 4…128 × 0/30/60° × 相移 / 真延时：斜视从指向效应变成波束 EVM 的 n（闭式预测 vs 实测，per-tone 均衡抹平） |
-| `ex07_lo_spurs` | 时钟剖面的离散杂散（参考 / 小数杂散）按载频换算后注入共用 LO：9 个带杂散剖面的 EVM / ACLR 关 / 开，小角度估计 vs 实测 |
+| `ex07_lo_spurs` | 时钟剖面的离散杂散（参考 / 小数杂散）按载频换算后注入共用 LO：9 个带杂散剖面的 EVM / ACLR 关 / 开（随包剖面上全是 0）；合成杂散探针（电平 × 频偏）核三种估计式，给出值 0.1 dB 的电平 |
 | `ex08_planar_array` | 8 × 8 面阵 vs 同单元数的 64 × 1 行阵：两个主平面与对角切面的波束宽、斜视代价、旁瓣，阵列 DPD 后失真往哪辐射，二维互耦矩阵 |
 | `ex09_load_pull` | 负载调制：|1+Γ_k| 随扫描角与位置，三方案在训练角度上的差，0° 训练的 DPD 用到 60° 的损失，单元偏差带来的残余 |
 | `ex10_grid_load_pull_backoff` | 8 × 8 上负载调制下的三方案与扫描角失配；60° 用输出回退 / CFR 深度追回 ACLR，按含 Γ 的阵列漏极效率标代价；8 × 8 每单元效率热图 |
@@ -129,7 +130,7 @@ print(r.info["engine_line"]); print(r.beam.row()); print(r.sidelobe.row())
 | `ex19_phase_robust_design` | 相位未知时的设计表：回退按角度存 / 按 \|1+Γ\| 存 / 各相位最坏 / 先知，在没训练过的互耦相位上谁达标、效率多少 |
 | `ex20_per_element_backoff` | 每单元回退：同一条 \|1+Γ\| 规则用到每个单元，与整阵列一个回退比达标、效率与波束功率 |
 | `ex21_kappa_x_phase` | κ 1 / 0.5 × 互耦相位 180 / 90 / 0°（4 × 1）的设计表，与只在 κ 1 训练的规则是否还安全 |
-| `ex22_oversampling_convergence` | 时钟固定在 4× 时，ex04 / ex07 下结论的工况在 os 4 / 8 / 16 / 32 上重跑：ACLR、EVM（scalar / per-tone）、模板（可见带 / 全幅）、杂散、噪声底是否收敛（ROADMAP B2） |
+| `ex22_oversampling_convergence` | 时钟固定在 4× 时，ex04 / ex07 下结论的工况在 os 4 / 8 / 16 / 32 上重跑：ACLR、EVM（scalar / per-tone）、模板（可见带 / 全幅）、杂散（随包剖面与合成探针）、噪声底是否收敛（ROADMAP B2） |
 | `ex23_ila_round_criterion` | 联合 ILA 的 1–4 轮 × 每单元 / 阵列 × 负载牵引 × 波束 / 旁瓣 × 三个工况：固定 2 轮、NMSE keep-best、按频谱三种选轮判据各留哪一轮、各丢什么；种子 × 突发长度的稳健性（`cairn/ila-pass-choice.md`） |
 
 ## 模块
