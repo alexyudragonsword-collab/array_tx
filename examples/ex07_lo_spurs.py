@@ -198,7 +198,7 @@ assert base_off.beam.evm_db == off["none"].beam.evm_db and base_off.beam.aclr1_d
     "the probe with its spurs off is not the bundled profile with its spurs off"
 print("         spurs off (bit-identical to the bundled profile's): " + ", ".join(
     f"{sch} EVM {off[sch].beam.evm_db:.2f} ACLR1 {off[sch].beam.aclr1_db:.2f}" for sch in SCHEMES))
-probe_rows = []
+probe_rows, raw = [], {}
 for f in PROBE_OFFSETS_HZ:
     for lvl in PROBE_LEVELS_DBC:
         s_on = probe_sim([(f, lvl)], True)
@@ -210,6 +210,7 @@ for f in PROBE_OFFSETS_HZ:
             p_burst = power_add_db(o.evm_db, est["in_burst"]) - o.evm_db
             p_adj = power_add_db(o.aclr1_db, est["adjacent"]) - o.aclr1_db
             naive_adj = power_add_db(o.aclr1_db, lvl) - o.aclr1_db
+            raw[(f, lvl, sch)] = (o.evm_db, r.evm_db, est["in_burst"], s_on.elements[0].spurs[0][1])
             probe_rows.append({"offset": fmt_hz(f), "f_hz": f, "dBc@28G": lvl, "scheme": sch,
                                "dEVM": d_evm, "long_run": p_long, "in_burst": p_burst,
                                "err long": d_evm - p_long, "err burst": d_evm - p_burst, "EVM test": p_long >= TESTABLE_DB,
@@ -248,6 +249,23 @@ for seed in PROBE_SEEDS:
 print(table(slow_rows))
 print(f"  measured dEVM {min(x['dEVM'] for x in slow_rows):+.2f} ... {max(x['dEVM'] for x in slow_rows):+.2f} dB over {len(slow_rows)} seeds; "
       f"worst error long_run {max(abs(x['err long']) for x in slow_rows):.2f} dB, in_burst {max(abs(x['err burst']) for x in slow_rows):.2f} dB")
+
+# Added AFTER the first full run (not pre-registered): in_burst missed the slow spur by more than the tolerance at
+# one level, and the miss shrank more slowly than the spur did.  What is left over after in_burst, as a power
+# (re the signal), against the spur's peak phase a: a modelling error in the spur term would go as a^2, a cross
+# term between the spur and something already in the burst (its own slow LO phase noise) as a.
+print(f"\n  what in_burst leaves over at {fmt_hz(SLOW_HZ)} and at {fmt_hz(TENTH_HZ)}, seed {load_config(CFG).seed} "
+      "(powers in ppm of the signal's; constant / a = a cross term, constant / a^2 = an error in the spur term):")
+left_rows = []
+for f in (SLOW_HZ, TENTH_HZ):
+    for sch in SCHEMES:
+        for lvl in PROBE_LEVELS_DBC:
+            e_off, e_on, burst_db, a = raw[(f, lvl, sch)]
+            left = 10 ** (e_on / 10) - 10 ** (e_off / 10) - 10 ** (burst_db / 10)
+            left_rows.append({"offset": fmt_hz(f), "scheme": sch, "dBc@28G": lvl, "peak mrad": 1e3 * a,
+                              "spur term ppm": 1e6 * 10 ** (burst_db / 10), "left over ppm": 1e6 * left,
+                              "left / a [ppm/mrad]": 1e3 * left / a, "left / a^2 [1]": left / a ** 2})
+print(table(left_rows))
 
 # ------------------------------------------------------------------ Part 5: the level worth 0.1 dB
 print(f"\nPart 5 — the spur level worth 0.1 dB of EVM (from in_burst, at {fmt_hz(TENTH_HZ)}), then run at that level:")

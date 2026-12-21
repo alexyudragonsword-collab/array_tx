@@ -33,14 +33,23 @@ unfiltered: no output filter is modelled, so this reading is not a TX's).
           loudest table is -84 dBc at 28 GHz and the change is zero on every
           grid, so this part no longer tests anything and says so; the
           <= 0.02 dB it measured before 2026-12-16 was with the old exports'
-          -37 ... -43 dBc tables (cairn/dtc-openloop-grid.md, ROADMAP B13).
+          -37 ... -43 dBc tables (cairn/dtc-openloop-grid.md).
+  Part B2 the same question with a spur that is there: ex07's synthetic
+          probe (_common.spur_probe -- the cleanest bundled curve and ONE
+          spur as a stimulus, not a PLL's), -40 dBc at 28 GHz, at 23.04 kHz
+          (slower than the burst), 10 MHz (in band) and 400 MHz (one channel
+          spacing: the copies land in the adjacent channels); os 4 / 8 / 16.
+          Written before its first run: the change the spur makes is
+          expected to be the same on every grid within TOL (EVM 0.1 dB,
+          ACLR1 0.3 dB, against os 16) -- the spur is a rotation of the
+          chain's output, the same rotation on any grid.
   Part C  noise on, no DPD, survey: the random floor.  The DTC jitter is
           drawn per update (it times an edge) and the LO on the grid (the
           band above the clock's Nyquist drawn fresh, the rest carried over).
 """
 import numpy as np
 
-from _common import banner, done, plt, smoke
+from _common import banner, done, plt, smoke, spur_probe
 from arraytx import ArraySim, load_config
 from arraytx.lo import ClockProfileLO, list_bundled
 from arraytx.metrics import aclr1_vs_direction, ota_metrics, power_vs_direction_db
@@ -58,6 +67,9 @@ THETAS = np.arange(-90.0, 90.0 + 0.5, 6.0 if smoke() else 3.0)
 TOL = {"ACLR1": 0.3, "ACLR2": 0.3, "EVM": 0.1, "EVM tone": 0.1, "mask": 0.3, "mask full": 0.3,
        "SL ACLR1": 0.3, "worst lit ACLR1": 0.3}
 FFT_RATE = 4096 * 120e3
+# Part B2's stimulus (a sweep axis, not a PLL's spurs)
+PROBE_BASE, PROBE_DBC = "bench_dartizio23_adpllbb_500m_9p2515g", -40.0
+PROBE_OFFSETS_HZ = (10e6,) if smoke() else (23.04e3, 10e6, 400e6)
 
 
 def sim_for(cfg_path, os_, *, noise, profile=None, spurs=False):
@@ -65,7 +77,7 @@ def sim_for(cfg_path, os_, *, noise, profile=None, spurs=False):
     cfg.sim.oversampling = os_
     cfg.sim.noise = noise
     if profile is not None:
-        cfg.element.lo.clock_profile = f"bundled:{profile}"
+        cfg.element.lo.clock_profile = profile if profile.endswith(".yaml") else f"bundled:{profile}"
         cfg.element.lo.spurs = spurs
     return ArraySim(cfg, n_symbols=N_SYMBOLS)
 
@@ -162,7 +174,43 @@ print(table(rowsB))
 largestB = max(abs(r[f"dEVM os{k}"]) for r in rowsB for k in OS_B)
 if largestB < 0.05:
     print(f"  NOT A TEST OF THE GRID -- the largest EVM change the spurs make on any grid is {largestB:.4f} dB (< 0.05 dB): "
-          "there is nothing here to converge (ROADMAP B13)")
+          "there is nothing here to converge -- see Part B2")
+
+# ------------------------------------------------------------------ Part B2
+print(f"\nPart B2 — a synthetic spur at {PROBE_DBC:.0f} dBc (28 GHz) on the curve of {PROBE_BASE}: change spurs-on minus spurs-off")
+print(f"          tolerance (pre-registered, against os {refB}): EVM {TOL['EVM']} dB, ACLR1 {TOL['ACLR1']} dB")
+lo_cfg = load_config("configs/fr2_4el_survey.yaml").element.lo
+offB2 = {}
+rowsB2 = []
+for f in PROBE_OFFSETS_HZ:
+    path = spur_probe(PROBE_BASE, [(f, PROBE_DBC)], lo_cfg, 28e9, "ex22")
+    label = f"{f / 1e6:g} MHz" if f >= 1e6 else f"{f / 1e3:g} kHz"
+    for sch in schB:
+        rec = {"offset": label, "scheme": sch}
+        for k in OS_B:
+            if (k, sch) not in offB2:           # the spurs-off run does not depend on the table
+                offB2[(k, sch)] = sim_for("configs/fr2_4el_survey.yaml", k, noise=True, profile=path, spurs=False).run(
+                    THETA0, sch, conducted_diagnostics=False).beam
+            on = sim_for("configs/fr2_4el_survey.yaml", k, noise=True, profile=path, spurs=True).run(
+                THETA0, sch, conducted_diagnostics=False).beam
+            rec[f"dEVM os{k}"] = on.evm_db - offB2[(k, sch)].evm_db
+            rec[f"dACLR1 os{k}"] = on.aclr1_db - offB2[(k, sch)].aclr1_db
+        rec[f"dEVM os4-os{refB}"] = rec["dEVM os4"] - rec[f"dEVM os{refB}"]
+        rec[f"dACLR1 os4-os{refB}"] = rec["dACLR1 os4"] - rec[f"dACLR1 os{refB}"]
+        rec["converged"] = abs(rec[f"dEVM os4-os{refB}"]) <= TOL["EVM"] and abs(rec[f"dACLR1 os4-os{refB}"]) <= TOL["ACLR1"]
+        rowsB2.append(rec)
+        print(f"  {label:>9s} {sch:5s}: dEVM " + ", ".join("%+.2f" % rec[f"dEVM os{k}"] for k in OS_B)
+              + " dB, dACLR1 " + ", ".join("%+.2f" % rec[f"dACLR1 os{k}"] for k in OS_B) + " dB", flush=True)
+print(table(rowsB2))
+largestB2 = max(max(abs(r[f"dEVM os{k}"]), abs(r[f"dACLR1 os{k}"])) for r in rowsB2 for k in OS_B)
+if largestB2 < 0.05:
+    print(f"  NOT A TEST OF THE GRID -- the largest change is {largestB2:.4f} dB")
+else:
+    bad = [r for r in rowsB2 if not r["converged"]]
+    print(f"  the spur's cost is the same on os 4 and os {refB} within the tolerance in {len(rowsB2) - len(bad)} of {len(rowsB2)} cases; "
+          f"largest os 4 - os {refB}: EVM {max(abs(r[f'dEVM os4-os{refB}']) for r in rowsB2):.2f} dB, "
+          f"ACLR1 {max(abs(r[f'dACLR1 os4-os{refB}']) for r in rowsB2):.2f} dB"
+          + ("" if not bad else "; NOT converged: " + ", ".join(f"{r['offset']} {r['scheme']}" for r in bad)))
 
 # ------------------------------------------------------------------ Part C
 print(f"\nPart C — noise on, no DPD, survey, beam {THETA0:.0f} deg: the random floor against the grid")
