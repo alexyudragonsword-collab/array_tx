@@ -196,7 +196,7 @@ off = {sch: s_off.run(THETA0, sch) for sch in SCHEMES}
 base_off = sim_for(PROBE_BASE, False).run(THETA0, "none")
 assert base_off.beam.evm_db == off["none"].beam.evm_db and base_off.beam.aclr1_db == off["none"].beam.aclr1_db, \
     "the probe with its spurs off is not the bundled profile with its spurs off"
-print(f"         spurs off (bit-identical to the bundled profile's): " + ", ".join(
+print("         spurs off (bit-identical to the bundled profile's): " + ", ".join(
     f"{sch} EVM {off[sch].beam.evm_db:.2f} ACLR1 {off[sch].beam.aclr1_db:.2f}" for sch in SCHEMES))
 probe_rows = []
 for f in PROBE_OFFSETS_HZ:
