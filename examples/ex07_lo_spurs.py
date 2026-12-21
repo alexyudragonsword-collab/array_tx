@@ -20,16 +20,56 @@ symbol.
 
 With the profiles as exported from pll_simulator d13e8d3 the loudest table
 is -84 dBc at 28 GHz and no profile moves the EVM or the ACLR1 by more
-than 0.01 dB:
-the tables are there, they do not matter.  Part 2 then compares zero with
-zero and says so -- it does not test the estimate (ROADMAP B13).  The
+than 0.01 dB: the tables are there, they do not matter.  Part 2 then
+compares zero with zero and says so -- it does not test the estimate.  The
 exports before 2026-12-16 had fractional spurs at -37 ... -43 dBc and an
 EVM cost of 0.25 - 0.54 dB; that was a 1 % DTC gain-error allowance
 pll_simulator has withdrawn (cairn/fr2-floor-lo.md).
+
+Parts 3 - 5 test the estimate where it can be tested, with a SYNTHETIC
+spur (_common.spur_probe): the curve of the cleanest bundled profile, value
+for value, and a spur table that is a stimulus -- one spur, its level at
+28 GHz and its offset the two sweep axes.  These are not the spurs of that
+PLL or of any PLL.
+
+  Part 3  level x offset, no DPD and array DPD: the measured change in EVM
+          and ACLR1 against three estimates (_common.spur_estimates).
+  Part 4  the slowest offset over several seeds: a spur with 1.6 cycles in
+          the burst costs what its start phase makes it cost.
+  Part 5  the level at which a spur costs 0.1 dB of EVM, per scheme, from
+          the estimate -- then run at that level.
+
+Written down BEFORE the first run of Parts 3 - 5 (and committed before it):
+
+  tolerance   an estimate HOLDS at a point when |measured - predicted| is
+              <= 0.1 dB for the EVM change and <= 0.3 dB for the ACLR1
+              change -- ex22's tolerances, not new ones.  A point is a TEST
+              only when the stimulus is loud enough to matter by the naive
+              reading (>= 0.05 dB: 20 log10(rms) for EVM, one copy at the
+              spur level for ACLR1); quieter points are listed, not scored.
+  long_run    (ex07 Part 2's estimate) expected to hold at 480 kHz and
+              10 MHz, and to FAIL at 23 kHz (too few cycles in the burst:
+              the scalar equaliser takes part of it as the burst's phase)
+              and at 100 / 400 MHz (it predicts the full cost, while 26 %
+              / all of the shifted copies leave the occupied band).
+  in_burst    expected to hold at every testable point without DPD.  With
+              the array DPD the DPD is retrained with the spur present, so
+              it is expected to hold too, less surely at -30 dBc.
+  adjacent    expected: ACLR1 does not move below 10 MHz; at 400 MHz (one
+              channel spacing) the copy lands whole in the adjacent channel
+              and ACLR1 becomes ACLR1_off (+) the spur level; at 100 MHz
+              the 70 MHz of the copy inside the measurement band, 7.1 dB
+              below that.
+  0.1 dB      from in_burst: the spur level is EVM_off - 19.3 dB (plus
+              0.1 dB at 10 MHz for the copies' share); with the bundled
+              curve's EVM_off of -29.84 / -35.17 dB (ex07 Part 1) that is
+              about -49.1 dBc without DPD and -54.4 dBc with it.
 """
+import os
+
 import numpy as np
 
-from _common import banner, done, plt, smoke
+from _common import OUT, banner, done, plt, smoke, spur_estimates, spur_probe
 from arraytx import ArraySim, load_config
 from arraytx.lo import ClockProfileLO, list_bundled
 from arraytx.report import table
@@ -38,6 +78,13 @@ THETA0 = 30.0
 CFG = "configs/fr2_4el_survey.yaml"
 SCHEMES = ("none",) if smoke() else ("none", "array")
 TESTABLE_DB = 0.05         # a predicted EVM change below this cannot tell the estimate from "no effect"
+# ---- the synthetic probe (Parts 3 - 5); tolerances and expectations are in the docstring, fixed before the first run
+PROBE_BASE = "bench_dartizio23_adpllbb_500m_9p2515g"       # the cleanest bundled curve: a spur shows soonest
+PROBE_OFFSETS_HZ = (23.04e3, 10e6, 400e6) if smoke() else (23.04e3, 480e3, 10e6, 100e6, 400e6)
+PROBE_LEVELS_DBC = (-30.0,) if smoke() else (-30.0, -40.0, -50.0, -60.0)      # at 28 GHz, single sideband
+PROBE_SEEDS = (1, 2) if smoke() else (1, 2, 3, 4)
+EVM_TOL_DB, ACLR_TOL_DB = 0.1, 0.3                         # ex22's
+SLOW_HZ, SLOW_DBC, TENTH_HZ = 23.04e3, -40.0, 10e6
 COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948", "#8a8a85"]
 
 
@@ -50,6 +97,19 @@ def sim_for(name, spurs_on):
 
 def power_add_db(a_db, b_db):
     return 10 * np.log10(10 ** (a_db / 10) + 10 ** (b_db / 10))
+
+
+def probe_sim(spurs, spurs_on, seed=None, tag="probe"):
+    cfg = load_config(CFG)
+    cfg.element.lo.clock_profile = spur_probe(PROBE_BASE, spurs, cfg.element.lo, 28e9, tag)
+    cfg.element.lo.spurs = bool(spurs_on)
+    if seed is not None:
+        cfg.seed = int(seed)
+    return ArraySim(cfg)
+
+
+def fmt_hz(f):
+    return f"{f / 1e6:g} MHz" if f >= 1e6 else f"{f / 1e3:g} kHz"
 
 
 names = [n for n in list_bundled() if ClockProfileLO(f"bundled:{n}").spurs]
@@ -125,4 +185,101 @@ for j, sch in enumerate(SCHEMES):
 ax[1].set_xticks(x, [n.replace("bench_", "")[:14] for n in names], rotation=45, ha="right", fontsize=7)
 ax[1].set(ylabel="OTA EVM at the beam [dB]  (lower is better)", title="EVM with the spur table off / on" + (" (smoke)" if smoke() else ""))
 ax[1].legend(fontsize=7)
-done(t0, fig, "ex07_lo_spurs.png")
+fig.savefig(os.path.join(OUT, "ex07_lo_spurs.png"), bbox_inches="tight")
+
+# ------------------------------------------------------------------ Part 3: the synthetic probe, level x offset
+print(f"\nPart 3 — synthetic spur on the curve of {PROBE_BASE} (a stimulus, not that PLL's spurs):")
+print(f"         one spur, level at 28 GHz x offset; change spurs-on minus spurs-off at the {THETA0:.0f} deg beam.")
+print(f"         An estimate holds within {EVM_TOL_DB} dB (EVM) / {ACLR_TOL_DB} dB (ACLR1); 'test' = loud enough to score.")
+s_off = probe_sim([(10e6, -40.0)], False, tag="off")
+off = {sch: s_off.run(THETA0, sch) for sch in SCHEMES}
+base_off = sim_for(PROBE_BASE, False).run(THETA0, "none")
+assert base_off.beam.evm_db == off["none"].beam.evm_db and base_off.beam.aclr1_db == off["none"].beam.aclr1_db, \
+    "the probe with its spurs off is not the bundled profile with its spurs off"
+print(f"         spurs off (bit-identical to the bundled profile's): " + ", ".join(
+    f"{sch} EVM {off[sch].beam.evm_db:.2f} ACLR1 {off[sch].beam.aclr1_db:.2f}" for sch in SCHEMES))
+probe_rows = []
+for f in PROBE_OFFSETS_HZ:
+    for lvl in PROBE_LEVELS_DBC:
+        s_on = probe_sim([(f, lvl)], True)
+        est = spur_estimates(s_on)
+        for sch in SCHEMES:
+            r, o = s_on.run(THETA0, sch).beam, off[sch].beam
+            d_evm, d_aclr = r.evm_db - o.evm_db, r.aclr1_db - o.aclr1_db
+            p_long = power_add_db(o.evm_db, est["long_run"]) - o.evm_db
+            p_burst = power_add_db(o.evm_db, est["in_burst"]) - o.evm_db
+            p_adj = power_add_db(o.aclr1_db, est["adjacent"]) - o.aclr1_db
+            naive_adj = power_add_db(o.aclr1_db, lvl) - o.aclr1_db
+            probe_rows.append({"offset": fmt_hz(f), "f_hz": f, "dBc@28G": lvl, "scheme": sch,
+                               "dEVM": d_evm, "long_run": p_long, "in_burst": p_burst,
+                               "err long": d_evm - p_long, "err burst": d_evm - p_burst, "EVM test": p_long >= TESTABLE_DB,
+                               "dACLR1": d_aclr, "adjacent": p_adj, "err adj": d_aclr - p_adj, "ACLR test": naive_adj >= TESTABLE_DB})
+        print(f"  {fmt_hz(f):>9s} {lvl:6.1f} dBc: " + "; ".join(
+            f"{x['scheme']} dEVM {x['dEVM']:+.2f} (long {x['long_run']:+.2f}, burst {x['in_burst']:+.2f}) "
+            f"dACLR1 {x['dACLR1']:+.2f} (adj {x['adjacent']:+.2f})" for x in probe_rows[-len(SCHEMES):]), flush=True)
+print(table([{k: v for k, v in x.items() if k != "f_hz"} for x in probe_rows]))
+print("\n  scored against the tolerances (testable points only):")
+for sch in SCHEMES:
+    for name, key, flag, tol in (("long_run", "err long", "EVM test", EVM_TOL_DB), ("in_burst", "err burst", "EVM test", EVM_TOL_DB),
+                                 ("adjacent", "err adj", "ACLR test", ACLR_TOL_DB)):
+        pts = [x for x in probe_rows if x["scheme"] == sch and x[flag]]
+        if not pts:
+            print(f"  {sch:5s} {name:9s}: NOT A TEST -- no testable point")
+            continue
+        bad = [x for x in pts if abs(x[key]) > tol]
+        worst = max(pts, key=lambda x: abs(x[key]))
+        print(f"  {sch:5s} {name:9s}: holds at {len(pts) - len(bad)} of {len(pts)} (tolerance {tol} dB); worst {worst[key]:+.2f} dB at "
+              f"{worst['offset']} {worst['dBc@28G']:.0f} dBc" + ("" if not bad else "; FAILS at " + ", ".join(
+                  sorted({x["offset"] for x in bad}, key=lambda s: [fmt_hz(f) for f in PROBE_OFFSETS_HZ].index(s)))))
+
+# ------------------------------------------------------------------ Part 4: the slow spur and its start phase
+print(f"\nPart 4 — {fmt_hz(SLOW_HZ)} at {SLOW_DBC:.0f} dBc over seeds (no DPD): "
+      f"{SLOW_HZ * s_off.wf.x.size / s_off.wf.fs:.2f} cycles in the burst, so the cost follows the start phase")
+slow_rows = []
+for seed in PROBE_SEEDS:
+    a = probe_sim([(SLOW_HZ, SLOW_DBC)], False, seed, tag="slow").run(THETA0, "none").beam
+    s_on = probe_sim([(SLOW_HZ, SLOW_DBC)], True, seed, tag="slow")
+    est, b = spur_estimates(s_on), s_on.run(THETA0, "none").beam
+    slow_rows.append({"seed": seed, "start phase deg": np.degrees(s_on.elements[0].spurs[0][2]) % 360.0, "EVM off": a.evm_db, "EVM on": b.evm_db,
+                      "dEVM": b.evm_db - a.evm_db, "long_run": power_add_db(a.evm_db, est["long_run"]) - a.evm_db,
+                      "in_burst": power_add_db(a.evm_db, est["in_burst"]) - a.evm_db})
+    slow_rows[-1]["err long"] = slow_rows[-1]["dEVM"] - slow_rows[-1]["long_run"]
+    slow_rows[-1]["err burst"] = slow_rows[-1]["dEVM"] - slow_rows[-1]["in_burst"]
+print(table(slow_rows))
+print(f"  measured dEVM {min(x['dEVM'] for x in slow_rows):+.2f} ... {max(x['dEVM'] for x in slow_rows):+.2f} dB over {len(slow_rows)} seeds; "
+      f"worst error long_run {max(abs(x['err long']) for x in slow_rows):.2f} dB, in_burst {max(abs(x['err burst']) for x in slow_rows):.2f} dB")
+
+# ------------------------------------------------------------------ Part 5: the level worth 0.1 dB
+print(f"\nPart 5 — the spur level worth 0.1 dB of EVM (from in_burst, at {fmt_hz(TENTH_HZ)}), then run at that level:")
+ofdm = s_off.wf.require_ofdm_ref().config
+share_db = 10 * np.log10(1.0 - TENTH_HZ / (ofdm.n_active_tones * ofdm.scs_hz))
+tenth_rows = []
+for sch in SCHEMES:
+    o = off[sch].beam
+    lvl = o.evm_db + 10 * np.log10(10 ** 0.01 - 1.0) - 10 * np.log10(2.0) - share_db
+    r = probe_sim([(TENTH_HZ, lvl)], True, tag="tenth").run(THETA0, sch).beam
+    tenth_rows.append({"scheme": sch, "EVM off": o.evm_db, "level dBc@28G": lvl, "EVM_off - level": o.evm_db - lvl,
+                       "predicted dEVM": 0.1, "measured dEVM": r.evm_db - o.evm_db})
+print(table(tenth_rows))
+
+fig2, ax2 = plt.subplots(1, len(SCHEMES) + 1, figsize=(4.3 * (len(SCHEMES) + 1), 3.9))
+for j, sch in enumerate(SCHEMES):
+    for i, f in enumerate(PROBE_OFFSETS_HZ):
+        pts = [x for x in probe_rows if x["scheme"] == sch and x["f_hz"] == f]
+        ax2[j].plot([x["dBc@28G"] for x in pts], [x["dEVM"] for x in pts], "o", color=COLORS[i], label=f"{fmt_hz(f)}: measured")
+        ax2[j].plot([x["dBc@28G"] for x in pts], [x["in_burst"] for x in pts], "-", color=COLORS[i], lw=1.0)
+    pts = [x for x in probe_rows if x["scheme"] == sch and x["f_hz"] == PROBE_OFFSETS_HZ[0]]
+    ax2[j].plot([x["dBc@28G"] for x in pts], [x["long_run"] for x in pts], "--", color="#8a8a85", lw=1.0, label="long_run estimate")
+    ax2[j].set(xlabel="spur level at 28 GHz [dBc]", ylabel="EVM change, spurs on - off [dB]",
+               title=f"{sch}: markers measured, lines in_burst" + (" (smoke)" if smoke() else ""))
+    ax2[j].legend(fontsize=6)
+for i, f in enumerate(PROBE_OFFSETS_HZ):
+    for sch, ls, mk in zip(SCHEMES, ("-", "--"), ("o", "s")):
+        pts = [x for x in probe_rows if x["scheme"] == sch and x["f_hz"] == f]
+        ax2[-1].plot([x["dBc@28G"] for x in pts], [x["dACLR1"] for x in pts], mk, color=COLORS[i], mfc="none" if sch != "none" else None,
+                     label=f"{fmt_hz(f)}, {sch}")
+        ax2[-1].plot([x["dBc@28G"] for x in pts], [x["adjacent"] for x in pts], ls, color=COLORS[i], lw=1.0)
+ax2[-1].set(xlabel="spur level at 28 GHz [dBc]", ylabel="ACLR1 change, spurs on - off [dB]", title="ACLR1: markers measured, lines adjacent")
+ax2[-1].legend(fontsize=6)
+fig2.savefig(os.path.join(OUT, "ex07_spur_probe.png"), bbox_inches="tight")
+done(t0, fig2, "ex07_spur_probe.png")
