@@ -64,6 +64,14 @@ Written down BEFORE the first run of Parts 3 - 5 (and committed before it):
               0.1 dB at 10 MHz for the copies' share); with the bundled
               curve's EVM_off of -29.84 / -35.17 dB (ex07 Part 1) that is
               about -49.1 dBc without DPD and -54.4 dBc with it.
+
+How that turned out (full size; numbers in cairn/fr2-floor-lo.md):
+long_run, adjacent and the 0.1 dB level did what was expected.  in_burst
+did NOT hold everywhere without DPD: it misses the 23 kHz spur by 0.13 dB
+at -30 dBc.  What it leaves over there goes as the spur's peak phase, not
+as its square -- the slow spur adds in amplitude with the slow LO phase
+noise this burst already carries, so its cost is not a power sum.  The
+table that shows this (under Part 4) was added after the first run.
 """
 import os
 

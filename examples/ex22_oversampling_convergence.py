@@ -43,6 +43,11 @@ unfiltered: no output filter is modelled, so this reading is not a TX's).
           expected to be the same on every grid within TOL (EVM 0.1 dB,
           ACLR1 0.3 dB, against os 16) -- the spur is a rotation of the
           chain's output, the same rotation on any grid.
+          How that turned out: 5 of 6 cases; with the array DPD the 10 MHz
+          spur's dB change is 0.12 dB larger at os 4.  The spur's own
+          power term is the same on every grid (<= 0.004 dB); the
+          spurs-off EVM it is added to is not (Part A).  The second table
+          of Part B2, which separates the two, was added after the first run.
   Part C  noise on, no DPD, survey: the random floor.  The DTC jitter is
           drawn per update (it times an edge) and the LO on the grid (the
           band above the clock's Nyquist drawn fresh, the rest carried over).
@@ -180,8 +185,16 @@ if largestB < 0.05:
 print(f"\nPart B2 — a synthetic spur at {PROBE_DBC:.0f} dBc (28 GHz) on the curve of {PROBE_BASE}: change spurs-on minus spurs-off")
 print(f"          tolerance (pre-registered, against os {refB}): EVM {TOL['EVM']} dB, ACLR1 {TOL['ACLR1']} dB")
 lo_cfg = load_config("configs/fr2_4el_survey.yaml").element.lo
-offB2 = {}
+offB2, termsB2 = {}, {}
 rowsB2 = []
+
+
+def own_term(on_db, off_db):
+    """What the spur itself adds, as a power re the signal in dB: on (-) off.
+    NaN where the change is too small to subtract (< 0.005 dB)."""
+    return 10 * np.log10(10 ** (on_db / 10) - 10 ** (off_db / 10)) if on_db - off_db >= 0.005 else float("nan")
+
+
 for f in PROBE_OFFSETS_HZ:
     path = spur_probe(PROBE_BASE, [(f, PROBE_DBC)], lo_cfg, 28e9, "ex22")
     label = f"{f / 1e6:g} MHz" if f >= 1e6 else f"{f / 1e3:g} kHz"
@@ -195,6 +208,8 @@ for f in PROBE_OFFSETS_HZ:
                 THETA0, sch, conducted_diagnostics=False).beam
             rec[f"dEVM os{k}"] = on.evm_db - offB2[(k, sch)].evm_db
             rec[f"dACLR1 os{k}"] = on.aclr1_db - offB2[(k, sch)].aclr1_db
+            termsB2[(label, sch, k)] = (offB2[(k, sch)].evm_db, own_term(on.evm_db, offB2[(k, sch)].evm_db),
+                                        offB2[(k, sch)].aclr1_db, own_term(on.aclr1_db, offB2[(k, sch)].aclr1_db))
         rec[f"dEVM os4-os{refB}"] = rec["dEVM os4"] - rec[f"dEVM os{refB}"]
         rec[f"dACLR1 os4-os{refB}"] = rec["dACLR1 os4"] - rec[f"dACLR1 os{refB}"]
         rec["converged"] = abs(rec[f"dEVM os4-os{refB}"]) <= TOL["EVM"] and abs(rec[f"dACLR1 os4-os{refB}"]) <= TOL["ACLR1"]
@@ -211,6 +226,26 @@ else:
           f"largest os 4 - os {refB}: EVM {max(abs(r[f'dEVM os4-os{refB}']) for r in rowsB2):.2f} dB, "
           f"ACLR1 {max(abs(r[f'dACLR1 os4-os{refB}']) for r in rowsB2):.2f} dB"
           + ("" if not bad else "; NOT converged: " + ", ".join(f"{r['offset']} {r['scheme']}" for r in bad)))
+    # Added AFTER the first full run (not pre-registered): one case missed the EVM tolerance, against the expectation
+    # above.  A change in dB is the spur's own term over the spurs-off reading, and the spurs-off reading is itself not
+    # converged at os 4 (Part A: scalar EVM optimistic, ACLR pessimistic).  The spur's own term, on (-) off as powers:
+    print("\n  the spur's own term (power re the signal, dB) and the spurs-off reading it is added to, per grid:")
+    own_rows = []
+    for r in rowsB2:
+        row = {"offset": r["offset"], "scheme": r["scheme"]}
+        for k in OS_B:
+            e_off, e_term, a_off, a_term = termsB2[(r["offset"], r["scheme"], k)]
+            row[f"EVM off os{k}"], row[f"EVM term os{k}"] = e_off, e_term
+        for k in OS_B:
+            e_off, e_term, a_off, a_term = termsB2[(r["offset"], r["scheme"], k)]
+            row[f"ACLR1 off os{k}"], row[f"ACLR1 term os{k}"] = a_off, a_term
+        own_rows.append(row)
+    print(table(own_rows))
+    spread = [abs(termsB2[(r["offset"], r["scheme"], OS_B[0])][i] - termsB2[(r["offset"], r["scheme"], refB)][i])
+              for r in rowsB2 for i in (1, 3)]
+    spread = [s for s in spread if not np.isnan(s)]
+    print(f"  the spur's own term, os 4 - os {refB}: at most {max(spread):.3f} dB over {len(spread)} terms "
+          "(the dB change moves with the spurs-off floor, the spur's term does not)")
 
 # ------------------------------------------------------------------ Part C
 print(f"\nPart C — noise on, no DPD, survey, beam {THETA0:.0f} deg: the random floor against the grid")
