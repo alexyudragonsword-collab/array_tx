@@ -1,8 +1,8 @@
 """ex15 — the DPD table on the 8 x 8 grid (the former ROADMAP B8, second half; closed).
 
 ex14 answered B8 for 4 x 1 (nine predistorters on a 7.5 deg grid keep the
-worst scan-angle ACLR1 loss <= 0.5 dB) and found the same table 0.87 dB short
-on 8 x 8, at 56.25 deg: the grid compresses harder at large angles, and its
+worst scan-angle ACLR1 loss <= 0.5 dB) and found the same table 0.79 dB short
+on 8 x 8, at 41.25 deg (on the os 4 grid: 0.87 dB at 56.25 deg): the grid's
 interior and edge elements see different active impedances (|1 + Gamma_k|
 0.635 / 0.73 at broadside, 1.30 / 1.20 at 60 deg).  ex14 also refuted using
 the ARRAY-mean |1 + Gamma| to place grid angles.
