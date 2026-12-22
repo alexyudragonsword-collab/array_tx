@@ -114,3 +114,5 @@
 18:07:26 ex14 has a checkpoint now (78aa049); b2_wt moved there; hold released; ex08 / ex10 wait for ex06's memory by the scheduler's own estimate
 18:07:26 scheduler v2 start; adopted: [('os16', 'ex06')]; hold []
 18:08:18 started os16 ex14 by hand (0.6 GB through its 4 x 1 parts; checkpointed now)
+18:18:16 finished os16 ex06: ex06 exit 0  973.9 s  peak 10.29 GB
+18:18:16 started os16 ex08 (est mem 9.0 GB; running 2, est 10.0 GB, available 15.4 GB)

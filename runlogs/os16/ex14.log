@@ -9,3 +9,4 @@ Part 1 — 4 x 1, per-element ILA-GMP, worst ACLR1 loss vs retraining over 0-60 
   4 x 1: curvature 5 grid = 0, 20, 30, 47.5, 60
   4 x 1: curvature 6 grid = 0, 17.5, 25, 35, 50, 60
   4 x 1: curvature 7 grid = 0, 15, 22.5, 30, 42.5, 52.5, 60
+  4 x 1: m(theta) = mean |1+Gamma|: 0.0:0.844  5.0:0.842  10.0:0.837  15.0:0.836  20.0:0.845  25.0:0.872  30.0:0.919  35.0:0.981  40.0:1.051  45.0:1.119  50.0:1.178  55.0:1.226  60.0:1.261
