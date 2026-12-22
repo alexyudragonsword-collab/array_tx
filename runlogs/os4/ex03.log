@@ -1,0 +1,51 @@
+==============================================================================
+ex03  scan angle x DPD scheme (OTA, survey coupling)
+==============================================================================
+engine: dtc_openloop (topology polar, os 4) — 采样网格未收敛（每次更新 < 4 个网格点，即 4× 时钟上 os < 16；ex22：ACLR1 偏保守 0.3–0.5 dB、ACLR2 偏保守约 2.1 dB、可见带模板偏保守 0.4–0.6 dB，可作上界；scalar EVM 少算保持下垂，偏乐观至多 0.5 dB；看不到时钟镜像；per-tone EVM 已收敛），不能背书：杂散 / 模板结论只做趋势比较 (grid not converged, < 4 grid samples per update: ACLR and mask read pessimistic, scalar EVM optimistic, per-tone EVM converged; spur / mask conclusions are trend-only, not evidence)
+standard fr2_nr400: f0 28.0 GHz, BW 400 MHz, fs 1.96608 GS/s, 8 OFDM symbols (140288 samples)
+array: 4 x lambda/2 linear, coupling survey, max |S_kj| -16.0 dB
+
+Part 1 — OTA metrics, phase-shifter steering (ACLR in dBc, EVM in dB):
+beam deg               scheme  EVM dB   ACLR1   ACLR2  sidelobe deg  SL EVM  SL ACLR1     s
+--------  -------------------  ------  ------  ------  ------------  ------  --------  ----
+    0.00               no DPD  -26.42  -37.80  -50.64         47.10  -26.37    -36.23  0.95
+    0.00  per-element ILA-GMP  -28.09  -45.54  -48.44         47.10  -27.95    -39.99  4.48
+    0.00  array ILA-GMP (OTA)  -28.09  -45.43  -48.14         47.10  -27.94    -39.71  2.90
+   30.00               no DPD  -26.40  -37.75  -50.52        -13.40  -26.84    -37.82  1.34
+   30.00  per-element ILA-GMP  -28.07  -45.47  -48.42        -13.40  -28.02    -41.19  4.42
+   30.00  array ILA-GMP (OTA)  -28.07  -45.37  -48.13        -13.40  -27.89    -40.47  4.19
+   60.00               no DPD  -26.40  -37.75  -50.75          7.70  -26.76    -38.16  1.66
+   60.00  per-element ILA-GMP  -28.08  -45.44  -48.45          7.70  -28.09    -42.94  5.09
+   60.00  array ILA-GMP (OTA)  -28.07  -45.36  -48.28          7.70  -28.02    -42.18  4.35
+
+60 deg with true time delay:
+beam deg  steering               scheme  EVM dB   ACLR1  SL ACLR1
+--------  --------  -------------------  ------  ------  --------
+   60.00       ttd               no DPD  -26.39  -37.71    -38.19
+   60.00       ttd  per-element ILA-GMP  -28.07  -45.43    -42.97
+   60.00       ttd  array ILA-GMP (OTA)  -28.07  -45.36    -42.19
+
+headline (beam direction, ACLR1):
+     0 deg: no DPD  -37.8 | per-element  -45.5 (-7.7) | array  -45.4 (-7.6) | array - per-element +0.11 dB
+    30 deg: no DPD  -37.8 | per-element  -45.5 (-7.7) | array  -45.4 (-7.6) | array - per-element +0.10 dB
+    60 deg: no DPD  -37.7 | per-element  -45.4 (-7.7) | array  -45.4 (-7.6) | array - per-element +0.09 dB
+
+Part 2 — band-edge squint (phase-shifter steering), measured on the array factor vs closed form:
+beam deg   df MHz  measured deg  analytic deg  error %
+--------  -------  ------------  ------------  -------
+    0.00  -200.00         -0.00          0.00     0.00
+    0.00   200.00         -0.00          0.00     0.00
+   30.00  -200.00          0.24          0.24     0.00
+   30.00   200.00         -0.23         -0.23     0.00
+   60.00  -200.00          0.72          0.72     0.00
+   60.00   200.00         -0.70         -0.70     0.00
+
+Part 3 — conducted PA-output metrics — DIAGNOSTIC ONLY (invariant 2: not acceptance numbers)
+   domain                             where  evm_db  evm_pct  aclr1_dbc  aclr2_dbc
+---------  --------------------------------  ------  -------  ---------  ---------
+conducted  element 0 PA output (diagnostic)  -26.58     4.69     -37.98     -47.00
+conducted  element 1 PA output (diagnostic)  -26.40     4.78     -37.50     -47.01
+conducted  element 2 PA output (diagnostic)  -26.04     4.99     -36.63     -47.03
+conducted  element 3 PA output (diagnostic)  -26.51     4.73     -37.75     -46.97
+
+plots -> /tmp/claude-0/s/348936392977/scratchpad/b2/main_wt/examples/out/ex03_scan_x_dpd.png   (44.9 s)

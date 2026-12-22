@@ -1,0 +1,22 @@
+==============================================================================
+ex02  coupling strength sweep (survey shape, scaled)
+==============================================================================
+engine: dtc_openloop (topology polar, os 4) — 采样网格未收敛（每次更新 < 4 个网格点，即 4× 时钟上 os < 16；ex22：ACLR1 偏保守 0.3–0.5 dB、ACLR2 偏保守约 2.1 dB、可见带模板偏保守 0.4–0.6 dB，可作上界；scalar EVM 少算保持下垂，偏乐观至多 0.5 dB；看不到时钟镜像；per-tone EVM 已收敛），不能背书：杂散 / 模板结论只做趋势比较 (grid not converged, < 4 grid samples per update: ACLR and mask read pessimistic, scalar EVM optimistic, per-tone EVM converged; spur / mask conclusions are trend-only, not evidence)
+standard fr2_nr400: f0 28.0 GHz, BW 400 MHz, fs 1.96608 GS/s, 8 OFDM symbols (140288 samples)
+array: 4 x lambda/2 linear, coupling survey, max |S_kj| -16.0 dB
+
+OTA at the 30 deg beam vs coupling (ACLR1 dBc, EVM dB):
+scale dB  |S21| dB  none ACLR1  none EVM  per_element ACLR1  per_element EVM  array ACLR1  array EVM
+--------  --------  ----------  --------  -----------------  ---------------  -----------  ---------
+    -inf      -inf      -37.75    -26.41             -45.46           -28.09       -45.37     -28.09
+  -24.00    -40.00      -37.75    -26.41             -45.46           -28.09       -45.36     -28.09
+  -18.00    -34.00      -37.75    -26.41             -45.46           -28.09       -45.36     -28.09
+  -12.00    -28.00      -37.76    -26.41             -45.47           -28.09       -45.36     -28.09
+   -6.00    -22.00      -37.76    -26.41             -45.47           -28.08       -45.37     -28.08
+    0.00    -16.00      -37.75    -26.40             -45.47           -28.07       -45.37     -28.07
+    6.00    -10.00      -37.72    -26.35             -45.40           -28.00       -45.31     -27.99
+
+S = 0: per-element vs array DPD ACLR1 spread 0.09 dB (acceptance: < 0.5)
+strongest coupling (-10 dB): none -37.7, per-element -45.4, array -45.3 dBc
+
+plots -> /tmp/claude-0/s/348936392977/scratchpad/b2/main_wt/examples/out/ex02_coupling_sweep.png   (64.5 s)

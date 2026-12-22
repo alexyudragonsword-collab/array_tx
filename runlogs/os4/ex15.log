@@ -1,0 +1,73 @@
+==============================================================================
+ex15  the DPD table on the 8 x 8 grid: step and interpolation rule (the former ROADMAP B8, closed by ex15)
+==============================================================================
+engine: dtc_openloop (topology polar, os 4) — 采样网格未收敛（每次更新 < 4 个网格点，即 4× 时钟上 os < 16；ex22：ACLR1 偏保守 0.3–0.5 dB、ACLR2 偏保守约 2.1 dB、可见带模板偏保守 0.4–0.6 dB，可作上界；scalar EVM 少算保持下垂，偏乐观至多 0.5 dB；看不到时钟镜像；per-tone EVM 已收敛），不能背书：杂散 / 模板结论只做趋势比较 (grid not converged, < 4 grid samples per update: ACLR and mask read pessimistic, scalar EVM optimistic, per-tone EVM converged; spur / mask conclusions are trend-only, not evidence)
+standard fr2_nr400: f0 28.0 GHz, BW 400 MHz, fs 1.96608 GS/s, 4 OFDM symbols (70144 samples)
+array: 8 x 8 grid (0.5 / 0.5 lambda), scan plane phi 0 deg, coupling survey, max |S_kj| -16.0 dB
+    0.0 deg: retrained ACLR1  -52.21 dBc   |1+G| edge 0.732  inner 0.635   [57 s]
+    2.5 deg: retrained ACLR1  -52.24 dBc   |1+G| edge 0.730  inner 0.633   [54 s]
+    5.0 deg: retrained ACLR1  -52.28 dBc   |1+G| edge 0.726  inner 0.626   [53 s]
+    7.5 deg: retrained ACLR1  -52.35 dBc   |1+G| edge 0.720  inner 0.616   [49 s]
+   10.0 deg: retrained ACLR1  -52.41 dBc   |1+G| edge 0.713  inner 0.605   [50 s]
+   12.5 deg: retrained ACLR1  -52.47 dBc   |1+G| edge 0.707  inner 0.593   [53 s]
+   15.0 deg: retrained ACLR1  -52.50 dBc   |1+G| edge 0.703  inner 0.584   [59 s]
+   17.5 deg: retrained ACLR1  -52.52 dBc   |1+G| edge 0.703  inner 0.580   [56 s]
+   20.0 deg: retrained ACLR1  -52.51 dBc   |1+G| edge 0.708  inner 0.582   [58 s]
+   22.5 deg: retrained ACLR1  -52.46 dBc   |1+G| edge 0.720  inner 0.594   [61 s]
+   25.0 deg: retrained ACLR1  -52.33 dBc   |1+G| edge 0.738  inner 0.616   [60 s]
+   27.5 deg: retrained ACLR1  -52.04 dBc   |1+G| edge 0.763  inner 0.649   [59 s]
+   30.0 deg: retrained ACLR1  -51.43 dBc   |1+G| edge 0.794  inner 0.691   [54 s]
+   32.5 deg: retrained ACLR1  -50.47 dBc   |1+G| edge 0.830  inner 0.741   [51 s]
+   35.0 deg: retrained ACLR1  -49.12 dBc   |1+G| edge 0.869  inner 0.797   [52 s]
+   37.5 deg: retrained ACLR1  -47.49 dBc   |1+G| edge 0.910  inner 0.857   [53 s]
+   40.0 deg: retrained ACLR1  -45.75 dBc   |1+G| edge 0.951  inner 0.920   [54 s]
+   42.5 deg: retrained ACLR1  -44.09 dBc   |1+G| edge 0.992  inner 0.981   [54 s]
+   45.0 deg: retrained ACLR1  -42.59 dBc   |1+G| edge 1.031  inner 1.041   [51 s]
+   47.5 deg: retrained ACLR1  -41.23 dBc   |1+G| edge 1.067  inner 1.097   [55 s]
+   50.0 deg: retrained ACLR1  -40.06 dBc   |1+G| edge 1.100  inner 1.149   [55 s]
+   52.5 deg: retrained ACLR1  -39.08 dBc   |1+G| edge 1.130  inner 1.195   [55 s]
+   55.0 deg: retrained ACLR1  -38.26 dBc   |1+G| edge 1.155  inner 1.235   [61 s]
+   57.5 deg: retrained ACLR1  -37.08 dBc   |1+G| edge 1.177  inner 1.269   [57 s]
+   60.0 deg: retrained ACLR1  -36.02 dBc   |1+G| edge 1.195  inner 1.297   [57 s]
+  uniform 7.5        ( 9 banks) rule angle  : worst +0.88 dB at 40.0 deg, mean +0.18
+  uniform 7.5        ( 9 banks) rule load   : worst +0.92 dB at 40.0 deg, mean +0.18
+  uniform 7.5        ( 9 banks) rule element: worst +0.92 dB at 40.0 deg, mean +0.19
+  uniform 5          (13 banks) rule angle  : worst +0.35 dB at 37.5 deg, mean +0.06
+  uniform 5          (13 banks) rule load   : worst +0.37 dB at 57.5 deg, mean +0.06
+  uniform 5          (13 banks) rule element: worst +0.37 dB at 57.5 deg, mean +0.06
+  7.5, 5 above 45    (10 banks) rule angle  : worst +0.88 dB at 40.0 deg, mean +0.14
+  7.5, 5 above 45    (10 banks) rule load   : worst +0.92 dB at 40.0 deg, mean +0.13
+  7.5, 5 above 45    (10 banks) rule element: worst +0.92 dB at 40.0 deg, mean +0.13
+  7.5, 2.5 above 45  (13 banks) rule angle  : worst +0.88 dB at 40.0 deg, mean +0.12
+  7.5, 2.5 above 45  (13 banks) rule load   : worst +0.92 dB at 40.0 deg, mean +0.10
+  7.5, 2.5 above 45  (13 banks) rule element: worst +0.92 dB at 40.0 deg, mean +0.10
+  7.5, 5 in 30-45    (10 banks) rule angle  : worst +0.54 dB at 55.0 deg, mean +0.11
+  7.5, 2.5 in 30-45  (13 banks) rule angle  : worst +0.54 dB at 55.0 deg, mean +0.08
+  10, 5 in 30-50     ( 9 banks) rule angle  : worst +1.10 dB at 55.0 deg, mean +0.16
+  7.5, 5 above 30    (11 banks) rule angle  : worst +0.35 dB at 37.5 deg, mean +0.07
+  10, 5 above 30     (10 banks) rule angle  : worst +0.35 dB at 37.5 deg, mean +0.09
+            table  banks     rule  worst loss dB  at deg  mean loss dB
+-----------------  -----  -------  -------------  ------  ------------
+      uniform 7.5      9    angle           0.88   40.00          0.18
+      uniform 7.5      9     load           0.92   40.00          0.18
+      uniform 7.5      9  element           0.92   40.00          0.19
+        uniform 5     13    angle           0.35   37.50          0.06
+        uniform 5     13     load           0.37   57.50          0.06
+        uniform 5     13  element           0.37   57.50          0.06
+  7.5, 5 above 45     10    angle           0.88   40.00          0.14
+  7.5, 5 above 45     10     load           0.92   40.00          0.13
+  7.5, 5 above 45     10  element           0.92   40.00          0.13
+7.5, 2.5 above 45     13    angle           0.88   40.00          0.12
+7.5, 2.5 above 45     13     load           0.92   40.00          0.10
+7.5, 2.5 above 45     13  element           0.92   40.00          0.10
+  7.5, 5 in 30-45     10    angle           0.54   55.00          0.11
+7.5, 2.5 in 30-45     13    angle           0.54   55.00          0.08
+   10, 5 in 30-50      9    angle           1.10   55.00          0.16
+  7.5, 5 above 30     11    angle           0.35   37.50          0.07
+   10, 5 above 30     10    angle           0.35   37.50          0.09
+  -> fewest banks with worst <= 0.5 dB on 8 x 8: 10 (10, 5 above 30, rule angle, worst +0.35 dB)
+  rule angle  : uniform 7.5 +0.88, uniform 5 +0.35, 7.5, 5 above 45 +0.88, 7.5, 2.5 above 45 +0.88, 7.5, 5 in 30-45 +0.54, 7.5, 2.5 in 30-45 +0.54, 10, 5 in 30-50 +1.10, 7.5, 5 above 30 +0.35, 10, 5 above 30 +0.35
+  rule load   : uniform 7.5 +0.92, uniform 5 +0.37, 7.5, 5 above 45 +0.92, 7.5, 2.5 above 45 +0.92
+  rule element: uniform 7.5 +0.92, uniform 5 +0.37, 7.5, 5 above 45 +0.92, 7.5, 2.5 above 45 +0.92
+
+plots -> /tmp/claude-0/s/348936392977/scratchpad/b2/main_wt/examples/out/ex15_grid_dpd_table.png   (4089.7 s)

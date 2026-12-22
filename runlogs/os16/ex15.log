@@ -1,0 +1,6 @@
+==============================================================================
+ex15  the DPD table on the 8 x 8 grid: step and interpolation rule (the former ROADMAP B8, closed by ex15)
+==============================================================================
+engine: dtc_openloop (topology polar, os 16, 4 grid samples per update) — 采样网格已收敛（每次更新 ≥ 4 个网格点；ex22：ACLR、scalar / per-tone EVM、可见带模板 os 32 与 os 16 差 ≤ 0.15 dB） (grid converged, >= 4 grid samples per update: ACLR, EVM and the visible-band mask, ex22) / 全幅模板（sem_full）：时钟镜像未滤波（没有输出滤波器模型），镜像电平 os 16 → 32 还动 0.56 dB，不能背书 (full-span mask: the clock images are unfiltered and still move 0.56 dB from os 16 to 32, not evidence)
+standard fr2_nr400: f0 28.0 GHz, BW 400 MHz, fs 7.86432 GS/s, 4 OFDM symbols (280576 samples)
+array: 8 x 8 grid (0.5 / 0.5 lambda), scan plane phi 0 deg, coupling survey, max |S_kj| -16.0 dB

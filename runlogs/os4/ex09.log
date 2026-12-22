@@ -1,0 +1,66 @@
+==============================================================================
+ex09  load modulation: the coupled wave moves the PA's operating point
+==============================================================================
+engine: dtc_openloop (topology polar, os 4) — 采样网格未收敛（每次更新 < 4 个网格点，即 4× 时钟上 os < 16；ex22：ACLR1 偏保守 0.3–0.5 dB、ACLR2 偏保守约 2.1 dB、可见带模板偏保守 0.4–0.6 dB，可作上界；scalar EVM 少算保持下垂，偏乐观至多 0.5 dB；看不到时钟镜像；per-tone EVM 已收敛），不能背书：杂散 / 模板结论只做趋势比较 (grid not converged, < 4 grid samples per update: ACLR and mask read pessimistic, scalar EVM optimistic, per-tone EVM converged; spur / mask conclusions are trend-only, not evidence)
+standard fr2_nr400: f0 28.0 GHz, BW 400 MHz, fs 1.96608 GS/s, 8 OFDM symbols (140288 samples)
+array: 4 x lambda/2 linear, coupling survey, max |S_kj| -16.0 dB
+
+Part 1 — |1 + Gamma_k| per element (mean / std over time), no DPD:
+  4 x 1 errors=False   0 deg: |1+G| edge 0.844  std max 0.0281  deltas 0.0201/0.00024  [1.1 s]
+  4 x 1 errors=False  30 deg: |1+G| edge 0.928  std max 0.0099  deltas 0.0094/0.00005  [1.4 s]
+  4 x 1 errors=False  60 deg: |1+G| edge 1.270  std max 0.0413  deltas 0.0459/0.00168  [1.4 s]
+  4 x 1 errors=True    0 deg: |1+G| edge 0.844  std max 0.0266  deltas 0.0204/0.00028  [1.8 s]
+  4 x 1 errors=True   30 deg: |1+G| edge 0.919  std max 0.0116  deltas 0.0103/0.00008  [1.7 s]
+  4 x 1 errors=True   60 deg: |1+G| edge 1.261  std max 0.0382  deltas 0.0438/0.00159  [1.7 s]
+  8 x 8 errors=False   0 deg: |1+G| edge 0.730 inner 0.633  std max 0.0557  deltas 0.0338/0.00041  [30.6 s]
+  8 x 8 errors=False  30 deg: |1+G| edge 0.791 inner 0.688  std max 0.0522  deltas 0.0297/0.00025  [27.0 s]
+  8 x 8 errors=False  60 deg: |1+G| edge 1.195 inner 1.297  std max 0.0441  deltas 0.0454/0.00195  [29.5 s]
+  8 x 8 errors=True    0 deg: |1+G| edge 0.732 inner 0.635  std max 0.0646  deltas 0.0342/0.00056  [30.1 s]
+  8 x 8 errors=True   30 deg: |1+G| edge 0.794 inner 0.691  std max 0.0651  deltas 0.0300/0.00041  [36.3 s]
+  8 x 8 errors=True   60 deg: |1+G| edge 1.195 inner 1.297  std max 0.0554  deltas 0.0464/0.00258  [39.0 s]
+array  errors  beam deg  mean edge  mean inner  max std  max |Gamma|  delta 1  delta 2     EVM   ACLR1      s
+-----  ------  --------  ---------  ----------  -------  -----------  -------  -------  ------  ------  -----
+4 x 1   False      0.00       0.84         nan     0.03         0.27     0.02     0.00  -27.29  -40.79   1.13
+4 x 1   False     30.00       0.93         nan     0.01         0.22     0.01     0.00  -26.83  -39.04   1.43
+4 x 1   False     60.00       1.27         nan     0.04         0.44     0.05     0.00  -23.57  -32.18   1.36
+4 x 1    True      0.00       0.84         nan     0.03         0.27     0.02     0.00  -27.38  -41.23   1.81
+4 x 1    True     30.00       0.92         nan     0.01         0.24     0.01     0.00  -26.98  -39.60   1.73
+4 x 1    True     60.00       1.26         nan     0.04         0.42     0.04     0.00  -23.85  -32.62   1.68
+8 x 8   False      0.00       0.73        0.63     0.06         0.78     0.03     0.00  -27.85  -45.32  30.62
+8 x 8   False     30.00       0.79        0.69     0.05         0.64     0.03     0.00  -27.72  -44.00  26.99
+8 x 8   False     60.00       1.20        1.30     0.04         0.59     0.05     0.00  -23.66  -32.32  29.51
+8 x 8    True      0.00       0.73        0.63     0.06         0.81     0.03     0.00  -27.83  -45.09  30.10
+8 x 8    True     30.00       0.79        0.69     0.07         0.62     0.03     0.00  -27.68  -43.74  36.33
+8 x 8    True     60.00       1.19        1.30     0.06         0.67     0.05     0.00  -23.61  -32.25  38.96
+
+Part 2 — three schemes at their training angle, load pull off vs on (4 x 1, errors on; OTA beam ACLR1 dBc / EVM dB):
+beam deg               scheme  ACLR1 off  ACLR1 on  EVM off  EVM on
+--------  -------------------  ---------  --------  -------  ------
+    0.00               no DPD     -37.80    -41.23   -26.42  -27.38
+    0.00  per-element ILA-GMP     -45.54    -49.47   -28.09  -28.27
+    0.00  array ILA-GMP (OTA)     -45.43    -49.38   -28.09  -28.27
+   30.00               no DPD     -37.75    -39.60   -26.40  -26.98
+   30.00  per-element ILA-GMP     -45.47    -47.92   -28.07  -28.19
+   30.00  array ILA-GMP (OTA)     -45.37    -47.83   -28.07  -28.19
+   60.00               no DPD     -37.75    -32.62   -26.40  -23.85
+   60.00  per-element ILA-GMP     -45.44    -37.74   -28.08  -27.02
+   60.00  array ILA-GMP (OTA)     -45.36    -37.41   -28.07  -27.00
+  0 deg: array - per-element ACLR1 = +0.09 dB with load pull (+0.11 without)
+  30 deg: array - per-element ACLR1 = +0.09 dB with load pull (+0.10 without)
+  60 deg: array - per-element ACLR1 = +0.33 dB with load pull (+0.09 without)
+
+Part 3 — DPD trained at 0 deg, applied at 30 / 60 deg without retraining (load pull on), vs retrained:
+             scheme  beam deg  ACLR1 trained@0  ACLR1 retrained  penalty  EVM trained@0  EVM retrained
+-------------------  --------  ---------------  ---------------  -------  -------------  -------------
+per-element ILA-GMP     30.00           -47.28           -47.92     0.64         -28.09         -28.19
+per-element ILA-GMP     60.00           -34.88           -37.74     2.87         -25.12         -27.02
+array ILA-GMP (OTA)     30.00           -47.37           -47.83     0.46         -28.10         -28.19
+array ILA-GMP (OTA)     60.00           -34.90           -37.41     2.51         -25.14         -27.00
+  control, load pull OFF: per-element ILA-GMP trained@0 used@60: +0.00 dB vs retrained
+  control, load pull OFF: array ILA-GMP (OTA) trained@0 used@60: -0.07 dB vs retrained
+
+Part 4 — the deviation-driven residual: errors on vs off, 60 deg, load pull on:
+  errors=False: per-element -36.82  array -36.63  diff +0.19 dBc  (|1+G| std max 0.0505)
+  errors=True : per-element -37.74  array -37.41  diff +0.33 dBc  (|1+G| std max 0.0411)
+
+plots -> /tmp/claude-0/s/348936392977/scratchpad/b2/main_wt/examples/out/ex09_load_pull.png   (348.7 s)

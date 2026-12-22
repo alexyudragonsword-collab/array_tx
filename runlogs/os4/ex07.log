@@ -1,0 +1,198 @@
+==============================================================================
+ex07  clock-profile spurs at 28 GHz: EVM / ACLR with the spur table off and on
+==============================================================================
+engine: dtc_openloop (topology polar, os 4) — 采样网格未收敛（每次更新 < 4 个网格点，即 4× 时钟上 os < 16；ex22：ACLR1 偏保守 0.3–0.5 dB、ACLR2 偏保守约 2.1 dB、可见带模板偏保守 0.4–0.6 dB，可作上界；scalar EVM 少算保持下垂，偏乐观至多 0.5 dB；看不到时钟镜像；per-tone EVM 已收敛），不能背书：杂散 / 模板结论只做趋势比较 (grid not converged, < 4 grid samples per update: ACLR and mask read pessimistic, scalar EVM optimistic, per-tone EVM converged; spur / mask conclusions are trend-only, not evidence)
+standard fr2_nr400: f0 28.0 GHz, BW 400 MHz, fs 1.96608 GS/s, 8 OFDM symbols (140288 samples)
+array: 4 x lambda/2 linear, coupling survey, max |S_kj| -16.0 dB
+  bench_dartizio23_adpllbb_500m_9p2515g      3 spurs, rms   0.14 mrad: EVM none  -29.84 ->  -29.84, DPD  -35.17 ->  -35.17
+  cppll_19p2m_4p8g                           1 spurs, rms   0.06 mrad: EVM none  -25.97 ->  -25.97, DPD  -27.46 ->  -27.46
+  cppll_frac_38p4m_6g                        5 spurs, rms   0.05 mrad: EVM none  -27.50 ->  -27.50, DPD  -29.79 ->  -29.80
+  adpll_bb_100m_10g                          3 spurs, rms   0.01 mrad: EVM none  -27.19 ->  -27.19, DPD  -29.37 ->  -29.37
+  sspll_frac_19p2m_4p806g                    4 spurs, rms   0.01 mrad: EVM none  -28.11 ->  -28.11, DPD  -30.89 ->  -30.89
+  bench_wu19_spll_frac_52m_6p253g            4 spurs, rms   0.01 mrad: EVM none  -29.65 ->  -29.65, DPD  -34.53 ->  -34.53
+  spll_frac_52m_6p253g                       2 spurs, rms   0.01 mrad: EVM none  -26.84 ->  -26.84, DPD  -28.73 ->  -28.73
+  bench_markulic16_sspll_frac_40m_10p25g     4 spurs, rms   0.00 mrad: EVM none  -27.57 ->  -27.57, DPD  -29.92 ->  -29.92
+  bench_dadalt03_cppll_311m_2p488g           1 spurs, rms   0.00 mrad: EVM none  -25.29 ->  -25.29, DPD  -26.53 ->  -26.53
+
+Part 1 — spur tables scaled to 28 GHz (dBc = single-sideband level; peak = phase deviation):
+                              LO  offset kHz   dBc@f0  dBc@28G  peak mrad
+--------------------------------  ----------  -------  -------  ---------
+ dartizio23_adpllbb_500m_9p2515g     3000.00   -94.33   -84.71       0.12
+ dartizio23_adpllbb_500m_9p2515g     6000.00   -93.16   -83.55       0.13
+ dartizio23_adpllbb_500m_9p2515g     9000.00   -96.66   -87.04       0.09
+                cppll_19p2m_4p8g    19200.00  -102.29   -86.97       0.09
+             cppll_frac_38p4m_6g      384.00  -103.80   -90.42       0.06
+             cppll_frac_38p4m_6g     9312.00  -136.01  -122.63       0.00
+             cppll_frac_38p4m_6g     9696.00  -128.99  -115.61       0.00
+             cppll_frac_38p4m_6g    10080.00  -131.47  -118.09       0.00
+             cppll_frac_38p4m_6g    38400.00  -111.62   -98.24       0.02
+               adpll_bb_100m_10g      600.00  -114.55  -105.65       0.01
+               adpll_bb_100m_10g     1200.00  -118.43  -109.53       0.01
+               adpll_bb_100m_10g     1800.00  -127.08  -118.18       0.00
+         sspll_frac_19p2m_4p806g       23.04  -121.24  -105.93       0.01
+         sspll_frac_19p2m_4p806g     4782.72  -137.10  -121.79       0.00
+         sspll_frac_19p2m_4p806g     4805.76  -135.59  -120.28       0.00
+         sspll_frac_19p2m_4p806g     4828.80  -127.29  -111.98       0.01
+       wu19_spll_frac_52m_6p253g       62.40  -118.24  -105.22       0.01
+       wu19_spll_frac_52m_6p253g    12953.20  -151.39  -138.36       0.00
+       wu19_spll_frac_52m_6p253g    13015.60  -151.38  -138.36       0.00
+       wu19_spll_frac_52m_6p253g    13078.00  -153.47  -140.45       0.00
+            spll_frac_52m_6p253g       62.40  -121.84  -108.82       0.01
+            spll_frac_52m_6p253g    13015.60  -153.48  -140.45       0.00
+markulic16_sspll_frac_40m_10p25g       48.00  -124.06  -115.33       0.00
+markulic16_sspll_frac_40m_10p25g     9964.00  -139.44  -130.71       0.00
+markulic16_sspll_frac_40m_10p25g    10012.00  -141.62  -132.89       0.00
+markulic16_sspll_frac_40m_10p25g    10060.00  -139.74  -131.02       0.00
+      dadalt03_cppll_311m_2p488g   311040.00  -146.74  -125.71       0.00
+
+OTA at the 30 deg beam, survey coupling, 4 elements; 'pred' = 20 log10(rms spur phase):
+                              LO  f0 GHz  xN  PLL GHz    +dB  spurs  worst kHz  worst dBc@28G  rms mrad  pred dB  EVM off none  EVM on none  ACLR1 off none  ACLR1 on none  EVM off array  EVM on array  ACLR1 off array  ACLR1 on array
+--------------------------------  ------  --  -------  -----  -----  ---------  -------------  --------  -------  ------------  -----------  --------------  -------------  -------------  ------------  ---------------  --------------
+ dartizio23_adpllbb_500m_9p2515g    9.25   3     9.33   9.62      3    6000.00         -83.55      0.14   -77.09        -29.84       -29.84          -37.06         -37.06         -35.17        -35.17           -42.34          -42.34
+                cppll_19p2m_4p8g    4.80   6     4.67  15.32      1   19200.00         -86.97      0.06   -83.96        -25.97       -25.97          -37.76         -37.76         -27.46        -27.46           -45.34          -45.34
+             cppll_frac_38p4m_6g    6.00   5     5.60  13.38      5     384.00         -90.42      0.05   -86.73        -27.50       -27.50          -37.73         -37.73         -29.79        -29.80           -45.21          -45.20
+               adpll_bb_100m_10g   10.05   3     9.33   8.90      3     600.00        -105.65      0.01  -100.98        -27.19       -27.19          -30.36         -30.36         -29.37        -29.37           -31.10          -31.10
+         sspll_frac_19p2m_4p806g    4.80   6     4.67  15.31      4      23.04        -105.93      0.01  -101.74        -28.11       -28.11          -37.75         -37.75         -30.89        -30.89           -45.35          -45.36
+       wu19_spll_frac_52m_6p253g    6.25   4     7.00  13.02      4      62.40        -105.22      0.01  -102.21        -29.65       -29.65          -37.79         -37.79         -34.53        -34.53           -45.59          -45.58
+            spll_frac_52m_6p253g    6.25   4     7.00  13.02      2      62.40        -108.82      0.01  -105.81        -26.84       -26.84          -37.74         -37.74         -28.73        -28.73           -45.24          -45.24
+markulic16_sspll_frac_40m_10p25g   10.25   3     9.33   8.73      4      48.00        -115.33      0.00  -112.01        -27.57       -27.57          -37.61         -37.61         -29.92        -29.92           -44.61          -44.61
+      dadalt03_cppll_311m_2p488g    2.49  11     2.55  21.03      1  311040.00        -125.71      0.00  -122.70        -25.29       -25.29          -36.69         -36.69         -26.53        -26.53           -41.27          -41.27
+
+Part 2 — small-angle estimate EVM_on = EVM_off (+) pred vs measured, in dB of change:
+  none  bench_dartizio23_adpllbb_500m_9p2515g      measured +0.00  predicted +0.00  (error +0.00)
+  none  cppll_19p2m_4p8g                           measured +0.00  predicted +0.00  (error +0.00)
+  none  cppll_frac_38p4m_6g                        measured -0.00  predicted +0.00  (error -0.00)
+  none  adpll_bb_100m_10g                          measured -0.00  predicted +0.00  (error -0.00)
+  none  sspll_frac_19p2m_4p806g                    measured -0.00  predicted +0.00  (error -0.00)
+  none  bench_wu19_spll_frac_52m_6p253g            measured +0.00  predicted +0.00  (error +0.00)
+  none  spll_frac_52m_6p253g                       measured +0.00  predicted +0.00  (error +0.00)
+  none  bench_markulic16_sspll_frac_40m_10p25g     measured +0.00  predicted +0.00  (error +0.00)
+  none  bench_dadalt03_cppll_311m_2p488g           measured +0.00  predicted +0.00  (error +0.00)
+  none: rms error of the estimate over 9 profiles 0.00 dB
+  none: NOT A TEST OF THE ESTIMATE -- the largest predicted change is 0.0001 dB (< 0.05 dB): zero is compared with zero
+  array bench_dartizio23_adpllbb_500m_9p2515g      measured +0.00  predicted +0.00  (error +0.00)
+  array cppll_19p2m_4p8g                           measured +0.00  predicted +0.00  (error +0.00)
+  array cppll_frac_38p4m_6g                        measured -0.00  predicted +0.00  (error -0.00)
+  array adpll_bb_100m_10g                          measured -0.00  predicted +0.00  (error -0.00)
+  array sspll_frac_19p2m_4p806g                    measured -0.00  predicted +0.00  (error -0.00)
+  array bench_wu19_spll_frac_52m_6p253g            measured +0.00  predicted +0.00  (error +0.00)
+  array spll_frac_52m_6p253g                       measured +0.00  predicted +0.00  (error +0.00)
+  array bench_markulic16_sspll_frac_40m_10p25g     measured -0.00  predicted +0.00  (error -0.00)
+  array bench_dadalt03_cppll_311m_2p488g           measured -0.00  predicted +0.00  (error -0.00)
+  array: rms error of the estimate over 9 profiles 0.00 dB
+  array: NOT A TEST OF THE ESTIMATE -- the largest predicted change is 0.0003 dB (< 0.05 dB): zero is compared with zero
+
+ACLR1: the spurs sit at offsets far inside the 400 MHz channel, so what reaches the adjacent channel is the
+       band-edge sliver shifted by the spur offset, at the spur level -- see the ACLR1 off/on columns.
+
+Part 3 — synthetic spur on the curve of bench_dartizio23_adpllbb_500m_9p2515g (a stimulus, not that PLL's spurs):
+         one spur, level at 28 GHz x offset; change spurs-on minus spurs-off at the 30 deg beam.
+         An estimate holds within 0.1 dB (EVM) / 0.3 dB (ACLR1); 'test' = loud enough to score.
+         spurs off (bit-identical to the bundled profile's): none EVM -29.84 ACLR1 -37.06, array EVM -35.17 ACLR1 -42.34
+  23.04 kHz  -30.0 dBc: none dEVM +4.18 (long +4.66, burst +4.30) dACLR1 +0.00 (adj +0.00); array dEVM +8.13 (long +8.79, burst +8.31) dACLR1 +0.05 (adj +0.00)
+  23.04 kHz  -40.0 dBc: none dEVM +0.60 (long +0.77, burst +0.68) dACLR1 +0.00 (adj +0.00); array dEVM +1.79 (long +2.19, burst +1.98) dACLR1 +0.03 (adj +0.00)
+  23.04 kHz  -50.0 dBc: none dEVM +0.05 (long +0.08, burst +0.07) dACLR1 +0.00 (adj +0.00); array dEVM +0.16 (long +0.28, burst +0.24) dACLR1 +0.02 (adj +0.00)
+  23.04 kHz  -60.0 dBc: none dEVM -0.00 (long +0.01, burst +0.01) dACLR1 +0.00 (adj +0.00); array dEVM -0.00 (long +0.03, burst +0.03) dACLR1 +0.01 (adj +0.00)
+    480 kHz  -30.0 dBc: none dEVM +4.69 (long +4.66, burst +4.65) dACLR1 -0.00 (adj +0.00); array dEVM +8.78 (long +8.79, burst +8.77) dACLR1 -0.04 (adj +0.00)
+    480 kHz  -40.0 dBc: none dEVM +0.78 (long +0.77, burst +0.76) dACLR1 -0.00 (adj +0.00); array dEVM +2.16 (long +2.19, burst +2.18) dACLR1 +0.00 (adj +0.00)
+    480 kHz  -50.0 dBc: none dEVM +0.09 (long +0.08, burst +0.08) dACLR1 -0.00 (adj +0.00); array dEVM +0.26 (long +0.28, burst +0.27) dACLR1 +0.01 (adj +0.00)
+    480 kHz  -60.0 dBc: none dEVM +0.01 (long +0.01, burst +0.01) dACLR1 -0.00 (adj +0.00); array dEVM +0.02 (long +0.03, burst +0.03) dACLR1 +0.01 (adj +0.00)
+     10 MHz  -30.0 dBc: none dEVM +4.59 (long +4.66, burst +4.59) dACLR1 -0.00 (adj +0.00); array dEVM +8.74 (long +8.79, burst +8.69) dACLR1 -0.20 (adj +0.00)
+     10 MHz  -40.0 dBc: none dEVM +0.74 (long +0.77, burst +0.75) dACLR1 -0.00 (adj +0.00); array dEVM +2.21 (long +2.19, burst +2.15) dACLR1 -0.06 (adj +0.00)
+     10 MHz  -50.0 dBc: none dEVM +0.08 (long +0.08, burst +0.08) dACLR1 -0.00 (adj +0.00); array dEVM +0.30 (long +0.28, burst +0.27) dACLR1 -0.02 (adj +0.00)
+     10 MHz  -60.0 dBc: none dEVM +0.01 (long +0.01, burst +0.01) dACLR1 -0.00 (adj +0.00); array dEVM +0.04 (long +0.03, burst +0.03) dACLR1 +0.00 (adj +0.00)
+    100 MHz  -30.0 dBc: none dEVM +3.85 (long +4.66, burst +3.84) dACLR1 +2.99 (adj +2.99); array dEVM +7.69 (long +8.79, burst +7.67) dACLR1 +6.46 (adj +6.37)
+    100 MHz  -40.0 dBc: none dEVM +0.58 (long +0.77, burst +0.58) dACLR1 +0.40 (adj +0.41); array dEVM +1.74 (long +2.19, burst +1.72) dACLR1 +1.29 (adj +1.25)
+    100 MHz  -50.0 dBc: none dEVM +0.06 (long +0.08, burst +0.06) dACLR1 +0.04 (adj +0.04); array dEVM +0.21 (long +0.28, burst +0.21) dACLR1 +0.16 (adj +0.14)
+    100 MHz  -60.0 dBc: none dEVM +0.01 (long +0.01, burst +0.01) dACLR1 +0.00 (adj +0.00); array dEVM +0.03 (long +0.03, burst +0.02) dACLR1 +0.03 (adj +0.01)
+    400 MHz  -30.0 dBc: none dEVM +0.00 (long +4.66, burst +0.00) dACLR1 +7.88 (adj +7.84); array dEVM +0.02 (long +8.79, burst +0.00) dACLR1 +12.61 (adj +12.59)
+    400 MHz  -40.0 dBc: none dEVM -0.00 (long +0.77, burst +0.00) dACLR1 +1.82 (adj +1.78); array dEVM +0.01 (long +2.19, burst +0.00) dACLR1 +4.35 (adj +4.34)
+    400 MHz  -50.0 dBc: none dEVM -0.00 (long +0.08, burst +0.00) dACLR1 +0.23 (adj +0.22); array dEVM +0.00 (long +0.28, burst +0.00) dACLR1 +0.68 (adj +0.69)
+    400 MHz  -60.0 dBc: none dEVM -0.00 (long +0.01, burst +0.00) dACLR1 +0.03 (adj +0.02); array dEVM +0.00 (long +0.03, burst +0.00) dACLR1 +0.08 (adj +0.07)
+   offset  dBc@28G  scheme   dEVM  long_run  in_burst  err long  err burst  EVM test  dACLR1  adjacent  err adj  ACLR test
+---------  -------  ------  -----  --------  --------  --------  ---------  --------  ------  --------  -------  ---------
+23.04 kHz   -30.00    none   4.18      4.66      4.30     -0.49      -0.13      True    0.00      0.00     0.00       True
+23.04 kHz   -30.00   array   8.13      8.79      8.31     -0.66      -0.18      True    0.05      0.00     0.05       True
+23.04 kHz   -40.00    none   0.60      0.77      0.68     -0.16      -0.08      True    0.00      0.00     0.00       True
+23.04 kHz   -40.00   array   1.79      2.19      1.98     -0.41      -0.19      True    0.03      0.00     0.03       True
+23.04 kHz   -50.00    none   0.05      0.08      0.07     -0.04      -0.03      True    0.00      0.00     0.00       True
+23.04 kHz   -50.00   array   0.16      0.28      0.24     -0.11      -0.08      True    0.02      0.00     0.02       True
+23.04 kHz   -60.00    none  -0.00      0.01      0.01     -0.01      -0.01     False    0.00      0.00     0.00      False
+23.04 kHz   -60.00   array  -0.00      0.03      0.03     -0.03      -0.03     False    0.01      0.00     0.01       True
+  480 kHz   -30.00    none   4.69      4.66      4.65      0.03       0.05      True   -0.00      0.00    -0.00       True
+  480 kHz   -30.00   array   8.78      8.79      8.77     -0.01       0.01      True   -0.04      0.00    -0.04       True
+  480 kHz   -40.00    none   0.78      0.77      0.76      0.01       0.02      True   -0.00      0.00    -0.00       True
+  480 kHz   -40.00   array   2.16      2.19      2.18     -0.04      -0.03      True    0.00      0.00     0.00       True
+  480 kHz   -50.00    none   0.09      0.08      0.08      0.00       0.00      True   -0.00      0.00    -0.00       True
+  480 kHz   -50.00   array   0.26      0.28      0.27     -0.02      -0.02      True    0.01      0.00     0.01       True
+  480 kHz   -60.00    none   0.01      0.01      0.01      0.00       0.00     False   -0.00      0.00    -0.00      False
+  480 kHz   -60.00   array   0.02      0.03      0.03     -0.01      -0.01     False    0.01      0.00     0.01       True
+   10 MHz   -30.00    none   4.59      4.66      4.59     -0.08      -0.00      True   -0.00      0.00    -0.00       True
+   10 MHz   -30.00   array   8.74      8.79      8.69     -0.06       0.04      True   -0.20      0.00    -0.20       True
+   10 MHz   -40.00    none   0.74      0.77      0.75     -0.03      -0.01      True   -0.00      0.00    -0.00       True
+   10 MHz   -40.00   array   2.21      2.19      2.15      0.01       0.06      True   -0.06      0.00    -0.06       True
+   10 MHz   -50.00    none   0.08      0.08      0.08     -0.01      -0.00      True   -0.00      0.00    -0.00       True
+   10 MHz   -50.00   array   0.30      0.28      0.27      0.02       0.03      True   -0.02      0.00    -0.02       True
+   10 MHz   -60.00    none   0.01      0.01      0.01     -0.00      -0.00     False   -0.00      0.00    -0.00      False
+   10 MHz   -60.00   array   0.04      0.03      0.03      0.01       0.01     False    0.00      0.00     0.00       True
+  100 MHz   -30.00    none   3.85      4.66      3.84     -0.82       0.01      True    2.99      2.99     0.01       True
+  100 MHz   -30.00   array   7.69      8.79      7.67     -1.10       0.02      True    6.46      6.37     0.09       True
+  100 MHz   -40.00    none   0.58      0.77      0.58     -0.19      -0.00      True    0.40      0.41    -0.01       True
+  100 MHz   -40.00   array   1.74      2.19      1.72     -0.46       0.02      True    1.29      1.25     0.04       True
+  100 MHz   -50.00    none   0.06      0.08      0.06     -0.02      -0.00      True    0.04      0.04    -0.00       True
+  100 MHz   -50.00   array   0.21      0.28      0.21     -0.06       0.01      True    0.16      0.14     0.02       True
+  100 MHz   -60.00    none   0.01      0.01      0.01     -0.00      -0.00     False    0.00      0.00    -0.00      False
+  100 MHz   -60.00   array   0.03      0.03      0.02     -0.00       0.00     False    0.03      0.01     0.01       True
+  400 MHz   -30.00    none   0.00      4.66      0.00     -4.66       0.00      True    7.88      7.84     0.04       True
+  400 MHz   -30.00   array   0.02      8.79      0.00     -8.78       0.02      True   12.61     12.59     0.02       True
+  400 MHz   -40.00    none  -0.00      0.77      0.00     -0.77      -0.00      True    1.82      1.78     0.03       True
+  400 MHz   -40.00   array   0.01      2.19      0.00     -2.18       0.01      True    4.35      4.34     0.01       True
+  400 MHz   -50.00    none  -0.00      0.08      0.00     -0.08      -0.00      True    0.23      0.22     0.01       True
+  400 MHz   -50.00   array   0.00      0.28      0.00     -0.27       0.00      True    0.68      0.69    -0.00       True
+  400 MHz   -60.00    none  -0.00      0.01      0.00     -0.01      -0.00     False    0.03      0.02     0.00      False
+  400 MHz   -60.00   array   0.00      0.03      0.00     -0.03       0.00     False    0.08      0.07     0.01       True
+
+  scored against the tolerances (testable points only):
+  none  long_run : holds at 9 of 15 (tolerance 0.1 dB); worst -4.66 dB at 400 MHz -30 dBc; FAILS at 23.04 kHz, 100 MHz, 400 MHz
+  none  in_burst : holds at 14 of 15 (tolerance 0.1 dB); worst -0.13 dB at 23.04 kHz -30 dBc; FAILS at 23.04 kHz
+  none  adjacent : holds at 15 of 15 (tolerance 0.3 dB); worst +0.04 dB at 400 MHz -30 dBc
+  array long_run : holds at 7 of 15 (tolerance 0.1 dB); worst -8.78 dB at 400 MHz -30 dBc; FAILS at 23.04 kHz, 100 MHz, 400 MHz
+  array in_burst : holds at 13 of 15 (tolerance 0.1 dB); worst -0.19 dB at 23.04 kHz -40 dBc; FAILS at 23.04 kHz
+  array adjacent : holds at 20 of 20 (tolerance 0.3 dB); worst -0.20 dB at 10 MHz -30 dBc
+
+Part 4 — 23.04 kHz at -40 dBc over seeds (no DPD): 1.64 cycles in the burst, so the cost follows the start phase
+seed  start phase deg  EVM off  EVM on  dEVM  long_run  in_burst  err long  err burst
+----  ---------------  -------  ------  ----  --------  --------  --------  ---------
+   1           318.27   -29.84  -29.23  0.60      0.77      0.68     -0.16      -0.08
+   2           249.95   -29.15  -28.42  0.73      0.66      0.71      0.07       0.02
+   3            78.89   -29.22  -28.53  0.70      0.67      0.71      0.03      -0.01
+   4            83.96   -28.75  -28.11  0.64      0.61      0.64      0.04       0.01
+  measured dEVM +0.60 ... +0.73 dB over 4 seeds; worst error long_run 0.16 dB, in_burst 0.08 dB
+
+  what in_burst leaves over at 23.04 kHz and at 10 MHz, seed 1 (powers in ppm of the signal's; constant / a = a cross term, constant / a^2 = an error in the spur term):
+   offset  scheme  dBc@28G  peak mrad  spur term ppm  left over ppm  left / a [ppm/mrad]  left / a^2 [1]
+---------  ------  -------  ---------  -------------  -------------  -------------------  --------------
+23.04 kHz    none   -30.00      63.25        1757.96         -81.37                -1.29           -0.02
+23.04 kHz    none   -40.00      20.00         175.80         -20.92                -1.05           -0.05
+23.04 kHz    none   -50.00       6.32          17.58          -6.08                -0.96           -0.15
+23.04 kHz    none   -60.00       2.00           1.76          -1.87                -0.94           -0.47
+23.04 kHz   array   -30.00      63.25        1757.96         -84.77                -1.34           -0.02
+23.04 kHz   array   -40.00      20.00         175.80         -20.82                -1.04           -0.05
+23.04 kHz   array   -50.00       6.32          17.58          -6.02                -0.95           -0.15
+23.04 kHz   array   -60.00       2.00           1.76          -1.85                -0.92           -0.46
+   10 MHz    none   -30.00      63.25        1947.35          -0.32                -0.01           -0.00
+   10 MHz    none   -40.00      20.00         194.74          -2.13                -0.11           -0.01
+   10 MHz    none   -50.00       6.32          19.47          -0.81                -0.13           -0.02
+   10 MHz    none   -60.00       2.00           1.95          -0.27                -0.13           -0.07
+   10 MHz   array   -30.00      63.25        1947.35          23.01                 0.36            0.01
+   10 MHz   array   -40.00      20.00         194.74           6.89                 0.34            0.02
+   10 MHz   array   -50.00       6.32          19.47           2.26                 0.36            0.06
+   10 MHz   array   -60.00       2.00           1.95           0.76                 0.38            0.19
+
+Part 5 — the spur level worth 0.1 dB of EVM (from in_burst, at 10 MHz), then run at that level:
+scheme  EVM off  level dBc@28G  EVM_off - level  predicted dEVM  measured dEVM
+------  -------  -------------  ---------------  --------------  -------------
+  none   -29.84         -49.06            19.22            0.10           0.10
+ array   -35.17         -54.39            19.22            0.10           0.12
+
+plots -> /tmp/claude-0/s/348936392977/scratchpad/b2/main_wt/examples/out/ex07_spur_probe.png   (192.1 s)

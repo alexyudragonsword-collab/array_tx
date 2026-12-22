@@ -1,0 +1,27 @@
+01:13:51 scheduler start: 21 examples x 2 grids
+01:13:51 started os4 ex15 (est mem 4.0 GB; running 1, est 4.0 GB)
+01:13:51 started os4 ex17 (est mem 4.0 GB; running 2, est 8.0 GB)
+01:13:51 started os4 ex18 (est mem 4.0 GB; running 3, est 12.0 GB)
+01:13:51 started os4 ex21 (est mem 1.0 GB; running 4, est 13.0 GB)
+01:52:22 finished os4 ex21: ex21 exit 0  2305.2 s  peak 0.44 GB
+01:52:22 started os4 ex23 (est mem 1.0 GB; running 4, est 13.0 GB)
+02:01:42 finished os4 ex23: ex23 exit 0  557.8 s  peak 0.64 GB
+02:01:42 started os4 ex09 (est mem 1.0 GB; running 4, est 13.0 GB)
+02:07:42 finished os4 ex09: ex09 exit 0  352.0 s  peak 4.12 GB
+02:07:42 BLOCKED os16 ex09: estimated peak 13.9 GB
+02:07:42 started os4 ex07 (est mem 1.0 GB; running 4, est 13.0 GB)
+02:11:02 finished os4 ex07: ex07 exit 0  194.5 s  peak 0.70 GB
+02:11:02 started os4 ex04 (est mem 1.0 GB; running 4, est 13.0 GB)
+02:12:42 finished os4 ex04: ex04 exit 0  97.8 s  peak 1.15 GB
+02:12:42 started os4 ex02 (est mem 1.0 GB; running 4, est 13.0 GB)
+02:13:52 finished os4 ex02: ex02 exit 0  67.2 s  peak 0.38 GB
+02:13:52 started os4 ex05 (est mem 1.0 GB; running 4, est 13.0 GB)
+02:14:52 finished os4 ex05: ex05 exit 0  59.8 s  peak 0.53 GB
+02:14:52 started os4 ex03 (est mem 1.0 GB; running 4, est 13.0 GB)
+02:15:42 finished os4 ex03: ex03 exit 0  47.9 s  peak 1.05 GB
+02:15:42 started os4 ex01 (est mem 1.0 GB; running 4, est 13.0 GB)
+02:16:12 finished os4 ex01: ex01 exit 0  25.4 s  peak 0.92 GB
+02:22:12 finished os4 ex15: ex15 exit 0  4092.5 s  peak 2.29 GB
+02:22:12 started os4 ex19 (est mem 4.0 GB; running 3, est 12.0 GB)
+02:31:31 scheduler v2 start; adopted: [('os4', 'ex17'), ('os4', 'ex18'), ('os4', 'ex19')]
+02:31:31 started os16 ex15 (est mem 4.8 GB; running 4, est 12.6 GB, available 12.5 GB)
