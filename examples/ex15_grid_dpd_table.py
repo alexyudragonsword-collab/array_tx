@@ -83,6 +83,7 @@ for th in angles:
     retrained[th] = (r.dpd, r.beam.aclr1_db)
     print(f"  {th:5.1f} deg: retrained ACLR1 {r.beam.aclr1_db:7.2f} dBc   |1+G| edge {mk[th][edge].mean():.3f}  inner {mk[th][~edge].mean():.3f}"
           f"   [{r.seconds:.0f} s]", flush=True)
+    del r                       # drop the result before the next run: with the samples of 64 elements it is 2 GB on the os 16 grid
 
 rows = []
 # the same table entry at the same angle is the same radiate: a grid angle under any rule,

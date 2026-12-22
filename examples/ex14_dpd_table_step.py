@@ -112,6 +112,7 @@ def study(path, scheme, grids, evals, n_symbols=None, label="", curvature=(), mo
     for th in angles:
         r = sim.run(th, scheme, conducted_diagnostics=False)
         retrained[th] = (r.dpd, r.beam.aclr1_db)            # only what the tables use: not the 64-element results
+        del r                                                # ... and not during the next run either (2 GB on the os 16 grid)
         if th not in mload:
             mload[th] = m_of(sim, th)
     print(f"  {label}: m(theta) = mean |1+Gamma|: " + "  ".join(f"{t:.1f}:{mload[t]:.3f}" for t in angles if t in evals[::2]), flush=True)

@@ -222,6 +222,7 @@ def design_sweep(cfg_path, angles, backoffs, cfrs, *, n_symbols=None, label="", 
                 r = sim.run(th, "per_element", conducted_diagnostics=False)
                 rows.append({"array": label, "beam deg": th, "CFR dB": cfr, "backoff dB": bo, "ACLR1": r.beam.aclr1_db,
                              "EVM": r.beam.evm_db, "eta %": 100 * r.info["efficiency"]["eta_array_loaded"]})
+                del r           # drop the result before the next run: with the samples of 64 elements it is 2 GB on the os 16 grid
             print(f"  {label} CFR {cfr:.1f} backoff {bo:.0f}: " + "  ".join(
                 f"{x['beam deg']:.0f}deg {x['ACLR1']:.1f}/{x['eta %']:.1f}%" for x in rows[-len(angles):]), flush=True)
     return rows

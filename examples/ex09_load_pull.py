@@ -67,6 +67,7 @@ for name, nx, ny in layouts:
                          "EVM": r.beam.evm_db, "ACLR1": r.beam.aclr1_db, "s": r.seconds})
             print(f"  {name} errors={errors!s:5} {th:3.0f} deg: |1+G| edge {m[edge].mean():.3f}"
                   + (f" inner {m[inner].mean():.3f}" if inner else "") + f"  std max {sd.max():.4f}  deltas {lp['deltas'][0]:.4f}/{lp['deltas'][1]:.5f}  [{r.seconds:.1f} s]", flush=True)
+            del r               # drop the result before the next run: with the samples of 64 elements it is 4 GB at 8 symbols on the os 16 grid
 print(table(rows))
 
 print("\nPart 2 — three schemes at their training angle, load pull off vs on (4 x 1, errors on; OTA beam ACLR1 dBc / EVM dB):")

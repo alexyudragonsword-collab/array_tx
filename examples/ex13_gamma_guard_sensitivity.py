@@ -73,6 +73,7 @@ for gm in GMAX:
                           "clip mean %": cm, "clip max %": cx, "delta 2": lp["deltas"][-1], "s": r.seconds})
             print(f"  gmax {gm:.1f} {th:3.0f} deg {SCHEME_LABELS[sch]:22}: ACLR1 {r.beam.aclr1_db:7.2f}  eta {100*e['eta_array_loaded']:5.2f} %"
                   f"  clip {cm:5.2f} % (max {cx:5.1f})  deltas {lp['deltas'][0]:.4f}/{lp['deltas'][-1]:.5f}  [{r.seconds:.0f} s]", flush=True)
+            del r               # drop the result before the next run: with the samples of 64 elements it is 2 GB on the os 16 grid
     for sch, bank in banks.items():
         drives = predistort_drives(bank, sim.x, sim.geom, 60.0, sim.fs, sim.cfg.beam.steering)
         _, _, rs = sim.radiate(drives)
