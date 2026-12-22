@@ -154,3 +154,16 @@ Part 4 — 8 x 8 (4 symbols) design table, 0 / 30 / 60 deg, table margin 0.35 dB
   case: c1 phase 90 deg
   8 x 8 CFR 8.5 backoff 0: 0deg -48.3/42.9%  30deg -42.9/46.0%  60deg -36.7/44.2%
   8 x 8 CFR 8.5 backoff 1: 0deg -52.9/38.9%  30deg -49.8/42.1%  60deg -41.8/40.6%
+  8 x 8 CFR 8.5 backoff 2: 0deg -53.0/35.1%  30deg -52.6/38.3%  60deg -48.8/37.1%
+  8 x 8 CFR 8.5 backoff 3: 0deg -52.9/31.6%  30deg -52.9/34.7%  60deg -52.9/33.7%
+  8 x 8 CFR 8.5 backoff 4: 0deg -52.9/28.4%  30deg -52.9/31.4%  60deg -53.0/30.5%
+  8 x 8 CFR 8.5 backoff 5: 0deg -52.8/25.5%  30deg -52.9/28.3%  60deg -53.0/27.5%
+  8 x 8 CFR 6.5 backoff 0: 0deg -47.6/50.3%  30deg -39.9/52.9%  60deg -33.4/50.3%
+  8 x 8 CFR 6.5 backoff 1: 0deg -53.1/45.9%  30deg -50.0/48.9%  60deg -39.0/47.0%
+  8 x 8 CFR 6.5 backoff 2: 0deg -53.2/41.6%  30deg -53.0/44.8%  60deg -49.6/43.3%
+  8 x 8 CFR 6.5 backoff 3: 0deg -53.2/37.6%  30deg -53.2/40.8%  60deg -53.2/39.5%
+  8 x 8 CFR 6.5 backoff 4: 0deg -53.1/33.9%  30deg -53.2/37.0%  60deg -53.2/35.9%
+  8 x 8 CFR 6.5 backoff 5: 0deg -53.1/30.5%  30deg -53.2/33.5%  60deg -53.2/32.6%
+
+  case: c1y_rel -3 dB
+  8 x 8 CFR 8.5 backoff 0: 0deg -51.8/44.3%  30deg -50.7/47.4%  60deg -34.4/43.3%

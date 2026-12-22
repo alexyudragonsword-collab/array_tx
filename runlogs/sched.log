@@ -80,3 +80,4 @@
 10:15:27 started os16 ex20 by hand (same reason: a core idle, measured RSS leaves room)
 11:29:47 finished os16 ex20: ex20 exit 0  4451.1 s  peak 4.20 GB
 11:30:25 started os16 ex13 by hand (a core idle)
+12:21:09 finished os16 ex13: ex13 exit 0  3042.1 s  peak 5.19 GB
