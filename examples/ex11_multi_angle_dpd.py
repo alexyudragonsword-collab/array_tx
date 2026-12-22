@@ -61,10 +61,14 @@ def study(cfg_path, evals, n_symbols=None):
     jsim = sim_for(cfg_path, joint=GRID, n_symbols=n_symbols)
     rows = []
     for sch in SCHEMES:
-        retrained = {th: sim.run(th, sch, conducted_diagnostics=False) for th in sorted(set(evals) | set(GRID))}
-        grid_banks = {g: retrained[g].dpd for g in GRID}
+        retrained = {}
+        for th in sorted(set(evals) | set(GRID)):
+            res = sim.run(th, sch, conducted_diagnostics=False)
+            retrained[th] = (res.dpd, res.beam.aclr1_db)    # the bank and the number, not the result: with 64 elements'
+            del res                                         # samples one result is 2 GB on the os 16 grid
+        grid_banks = {g: retrained[g][0] for g in GRID}
         for th in evals:
-            r = {"scheme": SCHEME_LABELS[sch], "beam deg": th, "retrained": retrained[th].beam.aclr1_db,
+            r = {"scheme": SCHEME_LABELS[sch], "beam deg": th, "retrained": retrained[th][1],
                  "trained@0": apply(sim, grid_banks[0.0], th).aclr1_db,
                  "joint 0/30/60": jsim.run(th, sch, conducted_diagnostics=False).beam.aclr1_db}
             if th not in GRID:
