@@ -147,3 +147,59 @@ Part 4 — 8 x 8 (4 symbols) design table, 0 / 30 / 60 deg, table margin 0.35 dB
   8 x 8 CFR 6.5 backoff 0: 0deg -22.3/53.9%  30deg -33.0/51.0%  60deg -48.9/53.3%
   8 x 8 CFR 6.5 backoff 1: 0deg -28.7/46.2%  30deg -37.9/47.7%  60deg -53.0/48.8%
   8 x 8 CFR 6.5 backoff 2: 0deg -37.8/40.2%  30deg -46.8/44.0%  60deg -53.1/44.4%
+  8 x 8 CFR 6.5 backoff 3: 0deg -47.5/36.5%  30deg -53.0/40.3%  60deg -53.1/40.3%
+  8 x 8 CFR 6.5 backoff 4: 0deg -52.5/33.1%  30deg -53.3/36.7%  60deg -53.0/36.5%
+  8 x 8 CFR 6.5 backoff 5: 0deg -53.1/30.0%  30deg -53.3/33.3%  60deg -53.0/32.9%
+
+  case: c1 phase 90 deg
+  8 x 8 CFR 8.5 backoff 0: 0deg -48.0/42.9%  30deg -42.8/46.1%  60deg -36.9/44.3%
+  8 x 8 CFR 8.5 backoff 1: 0deg -52.9/38.9%  30deg -49.8/42.1%  60deg -41.7/40.7%
+  8 x 8 CFR 8.5 backoff 2: 0deg -53.0/35.1%  30deg -52.6/38.3%  60deg -48.7/37.1%
+  8 x 8 CFR 8.5 backoff 3: 0deg -52.9/31.6%  30deg -52.9/34.7%  60deg -52.9/33.7%
+  8 x 8 CFR 8.5 backoff 4: 0deg -52.9/28.4%  30deg -52.9/31.4%  60deg -53.0/30.5%
+  8 x 8 CFR 8.5 backoff 5: 0deg -52.8/25.5%  30deg -52.9/28.3%  60deg -53.0/27.6%
+  8 x 8 CFR 6.5 backoff 0: 0deg -47.1/50.3%  30deg -39.7/53.0%  60deg -33.6/50.5%
+  8 x 8 CFR 6.5 backoff 1: 0deg -53.2/45.9%  30deg -49.8/48.9%  60deg -38.8/47.1%
+  8 x 8 CFR 6.5 backoff 2: 0deg -53.2/41.6%  30deg -53.0/44.8%  60deg -49.3/43.3%
+  8 x 8 CFR 6.5 backoff 3: 0deg -53.2/37.6%  30deg -53.2/40.8%  60deg -53.2/39.6%
+  8 x 8 CFR 6.5 backoff 4: 0deg -53.1/33.9%  30deg -53.2/37.1%  60deg -53.2/36.0%
+  8 x 8 CFR 6.5 backoff 5: 0deg -53.1/30.5%  30deg -53.2/33.6%  60deg -53.2/32.6%
+
+  case: c1y_rel -3 dB
+  8 x 8 CFR 8.5 backoff 0: 0deg -51.8/44.3%  30deg -50.6/47.4%  60deg -34.5/43.7%
+  8 x 8 CFR 8.5 backoff 1: 0deg -52.9/40.1%  30deg -53.0/43.2%  60deg -40.1/39.9%
+  8 x 8 CFR 8.5 backoff 2: 0deg -52.9/36.2%  30deg -53.0/39.2%  60deg -45.6/36.4%
+  8 x 8 CFR 8.5 backoff 3: 0deg -52.8/32.6%  30deg -53.0/35.5%  60deg -52.2/33.1%
+  8 x 8 CFR 8.5 backoff 4: 0deg -52.7/29.3%  30deg -53.0/32.1%  60deg -53.0/29.9%
+  8 x 8 CFR 8.5 backoff 5: 0deg -52.7/26.4%  30deg -52.9/29.0%  60deg -53.0/27.0%
+  8 x 8 CFR 6.5 backoff 0: 0deg -52.4/51.9%  30deg -50.8/54.9%  60deg -31.0/50.6%
+  8 x 8 CFR 6.5 backoff 1: 0deg -53.1/47.3%  30deg -53.3/50.4%  60deg -36.9/46.1%
+  8 x 8 CFR 6.5 backoff 2: 0deg -53.1/42.9%  30deg -53.3/46.0%  60deg -44.0/42.5%
+  8 x 8 CFR 6.5 backoff 3: 0deg -53.1/38.7%  30deg -53.2/41.8%  60deg -52.9/38.8%
+  8 x 8 CFR 6.5 backoff 4: 0deg -53.0/34.9%  30deg -53.2/37.9%  60deg -53.1/35.3%
+  8 x 8 CFR 6.5 backoff 5: 0deg -53.0/31.5%  30deg -53.2/34.3%  60deg -53.2/32.0%
+
+  case: c1y_rel -3 dB, c1 -13 dB
+  8 x 8 CFR 8.5 backoff 0: 0deg -52.3/38.2%  30deg -51.7/45.5%  60deg -25.2/43.0%
+  8 x 8 CFR 8.5 backoff 1: 0deg -52.8/34.2%  30deg -53.0/41.3%  60deg -34.9/35.9%
+  8 x 8 CFR 8.5 backoff 2: 0deg -52.7/30.6%  30deg -53.0/37.4%  60deg -40.3/31.9%
+  8 x 8 CFR 8.5 backoff 3: 0deg -52.7/27.3%  30deg -53.0/33.7%  60deg -45.8/28.8%
+  8 x 8 CFR 8.5 backoff 4: 0deg -52.6/24.4%  30deg -52.9/30.4%  60deg -52.2/26.0%
+  8 x 8 CFR 8.5 backoff 5: 0deg -52.5/21.8%  30deg -52.8/27.4%  60deg -53.0/23.4%
+  8 x 8 CFR 6.5 backoff 0: 0deg -52.8/45.8%  30deg -52.0/53.2%  60deg -22.1/50.2%
+  8 x 8 CFR 6.5 backoff 1: 0deg -53.0/41.1%  30deg -53.2/48.5%  60deg -31.3/42.6%
+  8 x 8 CFR 6.5 backoff 2: 0deg -53.0/36.9%  30deg -53.2/44.1%  60deg -35.8/37.5%
+  8 x 8 CFR 6.5 backoff 3: 0deg -52.9/33.0%  30deg -53.2/39.9%  60deg -44.5/34.1%
+  8 x 8 CFR 6.5 backoff 4: 0deg -52.9/29.4%  30deg -53.2/36.1%  60deg -52.6/30.9%
+  8 x 8 CFR 6.5 backoff 5: 0deg -52.8/26.3%  30deg -53.1/32.6%  60deg -53.1/27.9%
+
+  8 x 8 summary:
+                                   case  backoff dB @ 0/30/60  CFR dB @ 0/30/60  eta @ 0 %  eta @ 60 %  eta min %  angles changed
+---------------------------------------  --------------------  ----------------  ---------  ----------  ---------  --------------
+baseline (c1 -16 dB, 180 deg, c1y 0 dB)             0 / 0 / 2   6.5 / 6.5 / 6.5      50.91       43.29      43.29               0
+                         c1 phase 0 deg             3 / 2 / 1   6.5 / 6.5 / 6.5      36.50       48.78      36.50               3
+                        c1 phase 90 deg             1 / 1 / 2   6.5 / 6.5 / 6.5      45.86       43.34      43.34               2
+                          c1y_rel -3 dB             0 / 0 / 3   6.5 / 6.5 / 6.5      51.93       38.82      38.82               1
+               c1y_rel -3 dB, c1 -13 dB             0 / 0 / 4   6.5 / 6.5 / 6.5      45.76       30.88      30.88               1
+
+plots -> /tmp/claude-0/s/348936392977/scratchpad/b2/main_wt/examples/out/ex18_coupling_shape.png   (12750.4 s)

@@ -1,0 +1,271 @@
+==============================================================================
+ex23  which ILA pass should the joint DPD keep? fixed 2, NMSE keep-best, spectrum keep-best (cairn/ila-pass-choice.md)
+==============================================================================
+engine: dtc_openloop (topology polar, os 16, 4 grid samples per update) — 采样网格已收敛（每次更新 ≥ 4 个网格点；ex22：ACLR、scalar / per-tone EVM、可见带模板 os 32 与 os 16 差 ≤ 0.15 dB） (grid converged, >= 4 grid samples per update: ACLR, EVM and the visible-band mask, ex22) / 全幅模板（sem_full）：时钟镜像未滤波（没有输出滤波器模型），镜像电平 os 16 → 32 还动 0.56 dB，不能背书 (full-span mask: the clock images are unfiltered and still move 0.56 dB from os 16 to 32, not evidence)
+standard fr2_nr400: f0 28.0 GHz, BW 400 MHz, fs 7.86432 GS/s, 8 OFDM symbols (561152 samples)
+array: 4 x lambda/2 linear, coupling survey, max |S_kj| -16.0 dB
+  passes 1-4; tolerances (pre-registered): NMSE 1.0 dB, spectrum 0.3 dB; gives up: EVM > 0.1, ACLR1 > 0.3, ACLR2 > 0.3, SL ACLR1 > 0.3, SL ACLR2 > 0.3, SL EVM > 0.1 dB worse than the best pass
+
+case A  30 deg, noise off
+  per_element                pass 1: ACLR2 -56.30 SL1 -51.78 EVM -36.56  pass 2: ACLR2 -54.15 SL1 -49.54 EVM -36.65  pass 3: ACLR2 -50.38 SL1 -46.85 EVM -36.42  pass 4: ACLR2 -44.78 SL1 -42.34 EVM -35.00
+  array                      pass 1: ACLR2 -55.71 SL1 -46.65 EVM -36.57  pass 2: ACLR2 -53.53 SL1 -46.04 EVM -36.65  pass 3: ACLR2 -50.12 SL1 -44.69 EVM -36.42  pass 4: ACLR2 -45.36 SL1 -41.14 EVM -35.28
+  per_element + load pull    pass 1: ACLR2 -58.94 SL1 -54.61 EVM -37.61  pass 2: ACLR2 -56.76 SL1 -52.99 EVM -37.69  pass 3: ACLR2 -54.40 SL1 -51.13 EVM -37.67  pass 4: ACLR2 -51.76 SL1 -48.94 EVM -37.47
+  array + load pull          pass 1: ACLR2 -57.94 SL1 -50.71 EVM -37.61  pass 2: ACLR2 -55.94 SL1 -50.02 EVM -37.70  pass 3: ACLR2 -53.84 SL1 -49.10 EVM -37.68  pass 4: ACLR2 -51.55 SL1 -47.49 EVM -37.50
+
+case B  30 deg, noise on
+  per_element                pass 1: ACLR2 -50.27 SL1 -41.83 EVM -27.96  pass 2: ACLR2 -49.84 SL1 -41.69 EVM -28.01  pass 3: ACLR2 -48.09 SL1 -41.22 EVM -27.97  pass 4: ACLR2 -44.13 SL1 -39.60 EVM -27.75
+  array                      pass 1: ACLR2 -50.10 SL1 -40.75 EVM -27.96  pass 2: ACLR2 -49.61 SL1 -40.93 EVM -28.00  pass 3: ACLR2 -47.94 SL1 -40.52 EVM -27.97  pass 4: ACLR2 -44.58 SL1 -38.85 EVM -27.79
+  per_element + load pull    pass 1: ACLR2 -50.98 SL1 -42.11 EVM -28.11  pass 2: ACLR2 -50.66 SL1 -42.08 EVM -28.13  pass 3: ACLR2 -49.98 SL1 -41.93 EVM -28.13  pass 4: ACLR2 -48.87 SL1 -41.63 EVM -28.11
+  array + load pull          pass 1: ACLR2 -50.82 SL1 -41.73 EVM -28.11  pass 2: ACLR2 -50.44 SL1 -41.78 EVM -28.13  pass 3: ACLR2 -49.76 SL1 -41.65 EVM -28.13  pass 4: ACLR2 -48.73 SL1 -41.33 EVM -28.11
+
+case C  60 deg, CFR 6.5, backoff 3 dB, noise off
+  per_element                pass 1: ACLR2 -69.65 SL1 -60.87 EVM -28.21  pass 2: ACLR2 -69.63 SL1 -60.90 EVM -28.23  pass 3: ACLR2 -69.64 SL1 -60.92 EVM -28.23  pass 4: ACLR2 -69.69 SL1 -60.89 EVM -28.23
+  array                      pass 1: ACLR2 -67.55 SL1 -57.75 EVM -28.21  pass 2: ACLR2 -67.60 SL1 -57.17 EVM -28.23  pass 3: ACLR2 -67.56 SL1 -57.18 EVM -28.23  pass 4: ACLR2 -67.60 SL1 -57.17 EVM -28.23
+  per_element + load pull    pass 1: ACLR2 -69.01 SL1 -58.53 EVM -28.14  pass 2: ACLR2 -69.52 SL1 -58.86 EVM -28.23  pass 3: ACLR2 -69.46 SL1 -58.78 EVM -28.24  pass 4: ACLR2 -69.46 SL1 -58.71 EVM -28.24
+  array + load pull          pass 1: ACLR2 -67.37 SL1 -42.15 EVM -28.14  pass 2: ACLR2 -67.59 SL1 -41.66 EVM -28.22  pass 3: ACLR2 -67.56 SL1 -41.64 EVM -28.23  pass 4: ACLR2 -67.59 SL1 -41.64 EVM -28.23
+
+Part 1 — the passes (OTA; the training readings are per predistorter: element 0..3, or the array's one):
+case                   scheme  pass     EVM   ACLR1   ACLR2  SL EVM  SL ACLR1  SL ACLR2               train NMSE                obs ACLR1                obs ACLR2
+----  -----------------------  ----  ------  ------  ------  ------  --------  --------  -----------------------  -----------------------  -----------------------
+   A              per_element     1  -36.56  -47.69  -56.30  -37.63    -51.78    -55.01  -41.2 -40.1 -38.0 -40.9  -49.2 -47.8 -45.3 -48.6  -56.4 -55.7 -54.5 -56.1
+   A              per_element     2  -36.65  -47.53  -54.15  -37.43    -49.54    -52.28  -41.0 -40.0 -38.1 -40.7  -48.9 -47.5 -45.2 -48.3  -54.3 -53.6 -52.5 -54.0
+   A              per_element     3  -36.42  -45.68  -50.38  -37.09    -46.85    -49.50  -39.8 -38.5 -35.8 -39.3  -47.3 -45.8 -42.7 -46.7  -51.4 -50.2 -47.4 -50.9
+   A              per_element     4  -35.00  -40.87  -44.78  -36.01    -42.34    -45.44  -37.1 -34.8 -29.3 -36.2  -44.2 -41.7 -36.1 -43.2  -47.9 -45.6 -40.0 -47.0
+   A                    array     1  -36.57  -47.70  -55.71  -36.46    -46.65    -54.83                    -39.8                    -47.7                    -55.7
+   A                    array     2  -36.65  -47.39  -53.53  -36.41    -46.04    -52.56                    -39.6                    -47.4                    -53.5
+   A                    array     3  -36.42  -45.62  -50.12  -36.30    -44.69    -49.29                    -38.1                    -45.6                    -50.1
+   A                    array     4  -35.28  -41.47  -45.36  -35.41    -41.14    -44.76                    -34.5                    -41.5                    -45.4
+   A  per_element + load pull     1  -37.61  -52.17  -58.94  -38.06    -54.61    -56.54  -44.1 -43.6 -41.5 -43.3  -53.9 -53.1 -49.5 -52.0  -58.9 -58.4 -56.7 -57.9
+   A  per_element + load pull     2  -37.69  -51.83  -56.76  -38.04    -52.99    -54.83  -43.9 -43.4 -41.3 -43.0  -53.5 -52.7 -49.1 -51.6  -57.0 -56.6 -54.5 -56.0
+   A  per_element + load pull     3  -37.67  -50.56  -54.40  -37.93    -51.13    -53.01  -43.3 -42.8 -40.0 -42.2  -52.4 -51.5 -47.5 -50.4  -55.3 -54.6 -51.6 -53.8
+   A  per_element + load pull     4  -37.47  -48.31  -51.76  -37.74    -48.94    -51.12  -42.4 -41.6 -37.3 -40.7  -50.9 -49.8 -44.4 -48.4  -53.5 -52.7 -48.1 -51.5
+   A        array + load pull     1  -37.61  -52.04  -57.94  -37.44    -50.71    -57.43                    -42.5                    -52.0                    -57.9
+   A        array + load pull     2  -37.70  -51.58  -55.94  -37.44    -50.02    -55.39                    -42.3                    -51.6                    -55.9
+   A        array + load pull     3  -37.68  -50.38  -53.84  -37.43    -49.10    -53.30                    -41.6                    -50.4                    -53.8
+   A        array + load pull     4  -37.50  -48.32  -51.55  -37.30    -47.49    -51.05                    -40.3                    -48.3                    -51.5
+   B              per_element     1  -27.96  -45.06  -50.27  -27.98    -41.83    -43.90  -28.1 -28.0 -27.8 -28.0  -44.6 -43.9 -42.5 -44.2  -48.0 -47.8 -47.7 -47.9
+   B              per_element     2  -28.01  -45.79  -49.84  -27.96    -41.69    -43.62  -28.1 -28.0 -27.9 -28.1  -45.0 -44.4 -43.2 -44.7  -47.7 -47.5 -47.3 -47.6
+   B              per_element     3  -27.97  -44.58  -48.09  -27.93    -41.22    -43.14  -28.0 -27.9 -27.6 -28.0  -44.4 -43.5 -41.6 -44.0  -47.0 -46.4 -45.1 -46.7
+   B              per_element     4  -27.75  -40.55  -44.13  -27.80    -39.60    -41.88  -27.8 -27.4 -25.8 -27.7  -42.6 -40.8 -35.9 -41.9  -45.4 -43.9 -39.6 -44.8
+   B                    array     1  -27.96  -45.08  -50.10  -27.80    -40.75    -43.86                    -28.1                    -45.1                    -50.1
+   B                    array     2  -28.00  -45.70  -49.61  -27.83    -40.93    -43.69                    -28.1                    -45.7                    -49.6
+   B                    array     3  -27.97  -44.53  -47.94  -27.82    -40.52    -43.12                    -28.0                    -44.5                    -47.9
+   B                    array     4  -27.79  -41.10  -44.58  -27.68    -38.85    -41.57                    -27.5                    -41.1                    -44.6
+   B  per_element + load pull     1  -28.11  -47.84  -50.98  -28.03    -42.11    -43.93  -28.2 -28.2 -28.1 -28.1  -46.2 -46.1 -44.9 -45.7  -48.3 -48.3 -48.1 -48.3
+   B  per_element + load pull     2  -28.13  -48.25  -50.66  -28.02    -42.08    -43.82  -28.2 -28.2 -28.1 -28.2  -46.4 -46.2 -45.1 -46.0  -48.2 -48.1 -47.9 -48.1
+   B  per_element + load pull     3  -28.13  -47.74  -49.98  -28.02    -41.93    -43.66  -28.2 -28.2 -28.0 -28.1  -46.2 -46.0 -44.5 -45.7  -47.9 -47.8 -47.1 -47.7
+   B  per_element + load pull     4  -28.11  -46.47  -48.87  -28.00    -41.63    -43.42  -28.1 -28.1 -27.8 -28.1  -45.9 -45.5 -42.7 -45.0  -47.6 -47.3 -45.5 -47.0
+   B        array + load pull     1  -28.11  -47.84  -50.82  -27.94    -41.73    -43.96                    -28.3                    -47.8                    -50.8
+   B        array + load pull     2  -28.13  -48.17  -50.44  -27.96    -41.78    -43.87                    -28.3                    -48.2                    -50.4
+   B        array + load pull     3  -28.13  -47.65  -49.76  -27.96    -41.65    -43.69                    -28.2                    -47.6                    -49.8
+   B        array + load pull     4  -28.11  -46.47  -48.73  -27.95    -41.33    -43.38                    -28.2                    -46.5                    -48.7
+   C              per_element     1  -28.21  -69.79  -69.65  -28.21    -60.87    -60.40  -46.5 -46.5 -46.8 -46.9  -64.6 -64.5 -64.5 -64.6  -64.0 -63.9 -63.9 -63.9
+   C              per_element     2  -28.23  -70.27  -69.63  -28.22    -60.90    -60.47  -46.5 -46.5 -46.9 -46.9  -64.7 -64.6 -64.7 -64.7  -64.0 -64.0 -64.0 -64.0
+   C              per_element     3  -28.23  -70.31  -69.64  -28.22    -60.92    -60.41  -46.5 -46.5 -46.9 -46.9  -64.7 -64.7 -64.7 -64.7  -63.9 -63.9 -64.0 -64.0
+   C              per_element     4  -28.23  -70.30  -69.69  -28.22    -60.89    -60.42  -46.5 -46.5 -46.9 -46.9  -64.7 -64.7 -64.7 -64.6  -63.9 -63.9 -64.0 -64.0
+   C                    array     1  -28.21  -66.84  -67.55  -28.38    -57.75    -61.36                    -45.8                    -66.8                    -67.5
+   C                    array     2  -28.23  -67.08  -67.60  -28.40    -57.17    -61.37                    -45.8                    -67.1                    -67.6
+   C                    array     3  -28.23  -67.10  -67.56  -28.40    -57.18    -61.38                    -45.8                    -67.1                    -67.6
+   C                    array     4  -28.23  -67.09  -67.60  -28.40    -57.17    -61.32                    -45.8                    -67.1                    -67.6
+   C  per_element + load pull     1  -28.14  -64.86  -69.01  -28.06    -58.53    -60.76  -46.4 -46.2 -46.0 -46.8  -64.0 -62.1 -58.9 -63.6  -63.9 -63.8 -62.5 -63.9
+   C  per_element + load pull     2  -28.23  -69.86  -69.52  -28.11    -58.86    -60.83  -46.5 -46.4 -46.7 -46.9  -64.7 -64.6 -63.7 -64.7  -63.9 -63.9 -63.3 -63.9
+   C  per_element + load pull     3  -28.24  -69.61  -69.46  -28.12    -58.78    -60.82  -46.5 -46.4 -46.7 -46.9  -64.7 -64.6 -63.5 -64.7  -64.0 -63.9 -63.2 -63.9
+   C  per_element + load pull     4  -28.24  -69.53  -69.46  -28.12    -58.71    -60.82  -46.5 -46.4 -46.7 -46.9  -64.7 -64.6 -63.5 -64.7  -63.9 -63.9 -63.2 -64.0
+   C        array + load pull     1  -28.14  -64.28  -67.37  -29.14    -42.15    -60.28                    -45.6                    -64.3                    -67.4
+   C        array + load pull     2  -28.22  -67.07  -67.59  -29.18    -41.66    -59.89                    -45.8                    -67.1                    -67.6
+   C        array + load pull     3  -28.23  -67.10  -67.56  -29.19    -41.64    -59.81                    -45.8                    -67.1                    -67.6
+   C        array + load pull     4  -28.23  -67.05  -67.59  -29.19    -41.64    -59.78                    -45.8                    -67.0                    -67.6
+
+Part 2 — what each rule keeps (upper bound 4 passes) and what it gives up against the best pass per reading:
+case                   scheme                rule    keeps     EVM   ACLR1   ACLR2  SL ACLR1  d EVM  d ACLR1  d ACLR2  d SL ACLR1                                       gives up
+----  -----------------------  ------------------  -------  ------  ------  ------  --------  -----  -------  -------  ----------  ---------------------------------------------
+   A              per_element             fixed 1  1/1/1/1  -36.56  -47.69  -56.30    -51.78   0.09     0.00     0.00        0.00                                              -
+   A              per_element             fixed 2  2/2/2/2  -36.65  -47.53  -54.15    -49.54   0.00     0.16     2.16        2.24              ACLR2, SL ACLR1, SL ACLR2, SL EVM
+   A              per_element                NMSE  2/2/2/2  -36.65  -47.53  -54.15    -49.54   0.00     0.16     2.16        2.24              ACLR2, SL ACLR1, SL ACLR2, SL EVM
+   A              per_element  spectrum, observed  1/1/1/1  -36.56  -47.69  -56.30    -51.78   0.09     0.00     0.00        0.00                                              -
+   A              per_element       spectrum, OTA  1/1/1/1  -36.56  -47.69  -56.30    -51.78   0.09     0.00     0.00        0.00                                              -
+   A                    array             fixed 1        1  -36.57  -47.70  -55.71    -46.65   0.08     0.00     0.00        0.00                                              -
+   A                    array             fixed 2        2  -36.65  -47.39  -53.53    -46.04   0.00     0.31     2.18        0.61               ACLR1, ACLR2, SL ACLR1, SL ACLR2
+   A                    array                NMSE        2  -36.65  -47.39  -53.53    -46.04   0.00     0.31     2.18        0.61               ACLR1, ACLR2, SL ACLR1, SL ACLR2
+   A                    array  spectrum, observed        1  -36.57  -47.70  -55.71    -46.65   0.08     0.00     0.00        0.00                                              -
+   A                    array       spectrum, OTA        1  -36.57  -47.70  -55.71    -46.65   0.08     0.00     0.00        0.00                                              -
+   A  per_element + load pull             fixed 1  1/1/1/1  -37.61  -52.17  -58.94    -54.61   0.09     0.00     0.00        0.00                                              -
+   A  per_element + load pull             fixed 2  2/2/2/2  -37.69  -51.83  -56.76    -52.99   0.00     0.34     2.18        1.62               ACLR1, ACLR2, SL ACLR1, SL ACLR2
+   A  per_element + load pull                NMSE  3/3/2/2  -37.71  -51.41  -55.71    -52.35  -0.01     0.75     3.23        2.26               ACLR1, ACLR2, SL ACLR1, SL ACLR2
+   A  per_element + load pull  spectrum, observed  1/1/1/1  -37.61  -52.17  -58.94    -54.61   0.09     0.00     0.00        0.00                                              -
+   A  per_element + load pull       spectrum, OTA  1/1/1/1  -37.61  -52.17  -58.94    -54.61   0.09     0.00     0.00        0.00                                              -
+   A        array + load pull             fixed 1        1  -37.61  -52.04  -57.94    -50.71   0.09     0.00     0.00        0.00                                              -
+   A        array + load pull             fixed 2        2  -37.70  -51.58  -55.94    -50.02   0.00     0.45     1.99        0.69               ACLR1, ACLR2, SL ACLR1, SL ACLR2
+   A        array + load pull                NMSE        3  -37.68  -50.38  -53.84    -49.10   0.02     1.65     4.10        1.60               ACLR1, ACLR2, SL ACLR1, SL ACLR2
+   A        array + load pull  spectrum, observed        1  -37.61  -52.04  -57.94    -50.71   0.09     0.00     0.00        0.00                                              -
+   A        array + load pull       spectrum, OTA        1  -37.61  -52.04  -57.94    -50.71   0.09     0.00     0.00        0.00                                              -
+   B              per_element             fixed 1  1/1/1/1  -27.96  -45.06  -50.27    -41.83   0.04     0.73     0.00        0.00                                          ACLR1
+   B              per_element             fixed 2  2/2/2/2  -28.01  -45.79  -49.84    -41.69   0.00     0.00     0.43        0.14                                          ACLR2
+   B              per_element                NMSE  4/4/3/4  -27.88  -42.54  -46.01    -39.83   0.12     3.25     4.26        1.99  EVM, ACLR1, ACLR2, SL ACLR1, SL ACLR2, SL EVM
+   B              per_element  spectrum, observed  2/2/1/2  -28.00  -45.64  -49.97    -41.92   0.01     0.16     0.29       -0.09                                              -
+   B              per_element       spectrum, OTA  1/1/1/1  -27.96  -45.06  -50.27    -41.83   0.04     0.73     0.00        0.00                                          ACLR1
+   B                    array             fixed 1        1  -27.96  -45.08  -50.10    -40.75   0.04     0.61     0.00        0.18                                          ACLR1
+   B                    array             fixed 2        2  -28.00  -45.70  -49.61    -40.93   0.00     0.00     0.49        0.00                                          ACLR2
+   B                    array                NMSE        4  -27.79  -41.10  -44.58    -38.85   0.21     4.60     5.52        2.09  EVM, ACLR1, ACLR2, SL ACLR1, SL ACLR2, SL EVM
+   B                    array  spectrum, observed        1  -27.96  -45.08  -50.10    -40.75   0.04     0.61     0.00        0.18                                          ACLR1
+   B                    array       spectrum, OTA        1  -27.96  -45.08  -50.10    -40.75   0.04     0.61     0.00        0.18                                          ACLR1
+   B  per_element + load pull             fixed 1  1/1/1/1  -28.11  -47.84  -50.98    -42.11   0.02     0.40     0.00        0.00                                          ACLR1
+   B  per_element + load pull             fixed 2  2/2/2/2  -28.13  -48.25  -50.66    -42.08   0.00     0.00     0.33        0.03                                          ACLR2
+   B  per_element + load pull                NMSE  4/4/4/4  -28.11  -46.47  -48.87    -41.63   0.02     1.77     2.11        0.48               ACLR1, ACLR2, SL ACLR1, SL ACLR2
+   B  per_element + load pull  spectrum, observed  2/2/2/2  -28.13  -48.25  -50.66    -42.08   0.00     0.00     0.33        0.03                                          ACLR2
+   B  per_element + load pull       spectrum, OTA  1/1/1/1  -28.11  -47.84  -50.98    -42.11   0.02     0.40     0.00        0.00                                          ACLR1
+   B        array + load pull             fixed 1        1  -28.11  -47.84  -50.82    -41.73   0.02     0.33     0.00        0.05                                          ACLR1
+   B        array + load pull             fixed 2        2  -28.13  -48.17  -50.44    -41.78   0.00     0.00     0.38        0.00                                          ACLR2
+   B        array + load pull                NMSE        4  -28.11  -46.47  -48.73    -41.33   0.02     1.69     2.09        0.45               ACLR1, ACLR2, SL ACLR1, SL ACLR2
+   B        array + load pull  spectrum, observed        1  -28.11  -47.84  -50.82    -41.73   0.02     0.33     0.00        0.05                                          ACLR1
+   B        array + load pull       spectrum, OTA        1  -28.11  -47.84  -50.82    -41.73   0.02     0.33     0.00        0.05                                          ACLR1
+   C              per_element             fixed 1  1/1/1/1  -28.21  -69.79  -69.65    -60.87   0.02     0.52     0.04        0.05                                          ACLR1
+   C              per_element             fixed 2  2/2/2/2  -28.23  -70.27  -69.63    -60.90   0.00     0.03     0.06        0.02                                              -
+   C              per_element                NMSE  4/4/4/4  -28.23  -70.30  -69.69    -60.89   0.00     0.01     0.00        0.03                                              -
+   C              per_element  spectrum, observed  4/4/4/4  -28.23  -70.30  -69.69    -60.89   0.00     0.01     0.00        0.03                                              -
+   C              per_element       spectrum, OTA  4/4/4/4  -28.23  -70.30  -69.69    -60.89   0.00     0.01     0.00        0.03                                              -
+   C                    array             fixed 1        1  -28.21  -66.84  -67.55    -57.75   0.02     0.26     0.06        0.00                                              -
+   C                    array             fixed 2        2  -28.23  -67.08  -67.60    -57.17   0.00     0.02     0.00        0.59                                       SL ACLR1
+   C                    array                NMSE        4  -28.23  -67.09  -67.60    -57.17   0.00     0.01     0.01        0.59                                       SL ACLR1
+   C                    array  spectrum, observed        4  -28.23  -67.09  -67.60    -57.17   0.00     0.01     0.01        0.59                                       SL ACLR1
+   C                    array       spectrum, OTA        1  -28.21  -66.84  -67.55    -57.75   0.02     0.26     0.06        0.00                                              -
+   C  per_element + load pull             fixed 1  1/1/1/1  -28.14  -64.86  -69.01    -58.53   0.10     5.00     0.51        0.34                         ACLR1, ACLR2, SL ACLR1
+   C  per_element + load pull             fixed 2  2/2/2/2  -28.23  -69.86  -69.52    -58.86   0.01     0.00     0.00        0.00                                              -
+   C  per_element + load pull                NMSE  4/4/4/4  -28.24  -69.53  -69.46    -58.71   0.00     0.32     0.07        0.16                                          ACLR1
+   C  per_element + load pull  spectrum, observed  4/4/4/4  -28.24  -69.53  -69.46    -58.71   0.00     0.32     0.07        0.16                                          ACLR1
+   C  per_element + load pull       spectrum, OTA  4/4/4/4  -28.24  -69.53  -69.46    -58.71   0.00     0.32     0.07        0.16                                          ACLR1
+   C        array + load pull             fixed 1        1  -28.14  -64.28  -67.37    -42.15   0.08     2.82     0.22        0.00                                          ACLR1
+   C        array + load pull             fixed 2        2  -28.22  -67.07  -67.59    -41.66   0.00     0.03     0.00        0.49                             SL ACLR1, SL ACLR2
+   C        array + load pull                NMSE        4  -28.23  -67.05  -67.59    -41.64   0.00     0.05     0.00        0.51                             SL ACLR1, SL ACLR2
+   C        array + load pull  spectrum, observed        4  -28.23  -67.05  -67.59    -41.64   0.00     0.05     0.00        0.51                             SL ACLR1, SL ACLR2
+   C        array + load pull       spectrum, OTA        1  -28.14  -64.28  -67.37    -42.15   0.08     2.82     0.22        0.00                                          ACLR1
+
+Part 3 — the same with the walk bounded at 2 passes (dpd.n_iterations as it is today, read as an upper bound):
+case                   scheme                rule    keeps     EVM   ACLR1   ACLR2  SL ACLR1  d EVM  d ACLR1  d ACLR2  d SL ACLR1                           gives up
+----  -----------------------  ------------------  -------  ------  ------  ------  --------  -----  -------  -------  ----------  ---------------------------------
+   A              per_element             fixed 1  1/1/1/1  -36.56  -47.69  -56.30    -51.78   0.09     0.00     0.00        0.00                                  -
+   A              per_element             fixed 2  2/2/2/2  -36.65  -47.53  -54.15    -49.54   0.00     0.16     2.16        2.24  ACLR2, SL ACLR1, SL ACLR2, SL EVM
+   A              per_element                NMSE  2/2/2/2  -36.65  -47.53  -54.15    -49.54   0.00     0.16     2.16        2.24  ACLR2, SL ACLR1, SL ACLR2, SL EVM
+   A              per_element  spectrum, observed  1/1/1/1  -36.56  -47.69  -56.30    -51.78   0.09     0.00     0.00        0.00                                  -
+   A              per_element       spectrum, OTA  1/1/1/1  -36.56  -47.69  -56.30    -51.78   0.09     0.00     0.00        0.00                                  -
+   A                    array             fixed 1        1  -36.57  -47.70  -55.71    -46.65   0.08     0.00     0.00        0.00                                  -
+   A                    array             fixed 2        2  -36.65  -47.39  -53.53    -46.04   0.00     0.31     2.18        0.61   ACLR1, ACLR2, SL ACLR1, SL ACLR2
+   A                    array                NMSE        2  -36.65  -47.39  -53.53    -46.04   0.00     0.31     2.18        0.61   ACLR1, ACLR2, SL ACLR1, SL ACLR2
+   A                    array  spectrum, observed        1  -36.57  -47.70  -55.71    -46.65   0.08     0.00     0.00        0.00                                  -
+   A                    array       spectrum, OTA        1  -36.57  -47.70  -55.71    -46.65   0.08     0.00     0.00        0.00                                  -
+   A  per_element + load pull             fixed 1  1/1/1/1  -37.61  -52.17  -58.94    -54.61   0.09     0.00     0.00        0.00                                  -
+   A  per_element + load pull             fixed 2  2/2/2/2  -37.69  -51.83  -56.76    -52.99   0.00     0.34     2.18        1.62   ACLR1, ACLR2, SL ACLR1, SL ACLR2
+   A  per_element + load pull                NMSE  2/2/2/2  -37.69  -51.83  -56.76    -52.99   0.00     0.34     2.18        1.62   ACLR1, ACLR2, SL ACLR1, SL ACLR2
+   A  per_element + load pull  spectrum, observed  1/1/1/1  -37.61  -52.17  -58.94    -54.61   0.09     0.00     0.00        0.00                                  -
+   A  per_element + load pull       spectrum, OTA  1/1/1/1  -37.61  -52.17  -58.94    -54.61   0.09     0.00     0.00        0.00                                  -
+   A        array + load pull             fixed 1        1  -37.61  -52.04  -57.94    -50.71   0.09     0.00     0.00        0.00                                  -
+   A        array + load pull             fixed 2        2  -37.70  -51.58  -55.94    -50.02   0.00     0.45     1.99        0.69   ACLR1, ACLR2, SL ACLR1, SL ACLR2
+   A        array + load pull                NMSE        2  -37.70  -51.58  -55.94    -50.02   0.00     0.45     1.99        0.69   ACLR1, ACLR2, SL ACLR1, SL ACLR2
+   A        array + load pull  spectrum, observed        1  -37.61  -52.04  -57.94    -50.71   0.09     0.00     0.00        0.00                                  -
+   A        array + load pull       spectrum, OTA        1  -37.61  -52.04  -57.94    -50.71   0.09     0.00     0.00        0.00                                  -
+   B              per_element             fixed 1  1/1/1/1  -27.96  -45.06  -50.27    -41.83   0.04     0.73     0.00        0.00                              ACLR1
+   B              per_element             fixed 2  2/2/2/2  -28.01  -45.79  -49.84    -41.69   0.00     0.00     0.43        0.14                              ACLR2
+   B              per_element                NMSE  2/2/2/2  -28.01  -45.79  -49.84    -41.69   0.00     0.00     0.43        0.14                              ACLR2
+   B              per_element  spectrum, observed  2/2/1/2  -28.00  -45.64  -49.97    -41.92   0.01     0.16     0.29       -0.09                                  -
+   B              per_element       spectrum, OTA  1/1/1/1  -27.96  -45.06  -50.27    -41.83   0.04     0.73     0.00        0.00                              ACLR1
+   B                    array             fixed 1        1  -27.96  -45.08  -50.10    -40.75   0.04     0.61     0.00        0.18                              ACLR1
+   B                    array             fixed 2        2  -28.00  -45.70  -49.61    -40.93   0.00     0.00     0.49        0.00                              ACLR2
+   B                    array                NMSE        2  -28.00  -45.70  -49.61    -40.93   0.00     0.00     0.49        0.00                              ACLR2
+   B                    array  spectrum, observed        1  -27.96  -45.08  -50.10    -40.75   0.04     0.61     0.00        0.18                              ACLR1
+   B                    array       spectrum, OTA        1  -27.96  -45.08  -50.10    -40.75   0.04     0.61     0.00        0.18                              ACLR1
+   B  per_element + load pull             fixed 1  1/1/1/1  -28.11  -47.84  -50.98    -42.11   0.02     0.40     0.00        0.00                              ACLR1
+   B  per_element + load pull             fixed 2  2/2/2/2  -28.13  -48.25  -50.66    -42.08   0.00     0.00     0.33        0.03                              ACLR2
+   B  per_element + load pull                NMSE  2/2/2/2  -28.13  -48.25  -50.66    -42.08   0.00     0.00     0.33        0.03                              ACLR2
+   B  per_element + load pull  spectrum, observed  2/2/2/2  -28.13  -48.25  -50.66    -42.08   0.00     0.00     0.33        0.03                              ACLR2
+   B  per_element + load pull       spectrum, OTA  1/1/1/1  -28.11  -47.84  -50.98    -42.11   0.02     0.40     0.00        0.00                              ACLR1
+   B        array + load pull             fixed 1        1  -28.11  -47.84  -50.82    -41.73   0.02     0.33     0.00        0.05                              ACLR1
+   B        array + load pull             fixed 2        2  -28.13  -48.17  -50.44    -41.78   0.00     0.00     0.38        0.00                              ACLR2
+   B        array + load pull                NMSE        2  -28.13  -48.17  -50.44    -41.78   0.00     0.00     0.38        0.00                              ACLR2
+   B        array + load pull  spectrum, observed        1  -28.11  -47.84  -50.82    -41.73   0.02     0.33     0.00        0.05                              ACLR1
+   B        array + load pull       spectrum, OTA        1  -28.11  -47.84  -50.82    -41.73   0.02     0.33     0.00        0.05                              ACLR1
+   C              per_element             fixed 1  1/1/1/1  -28.21  -69.79  -69.65    -60.87   0.02     0.52     0.04        0.05                              ACLR1
+   C              per_element             fixed 2  2/2/2/2  -28.23  -70.27  -69.63    -60.90   0.00     0.03     0.06        0.02                                  -
+   C              per_element                NMSE  2/2/2/2  -28.23  -70.27  -69.63    -60.90   0.00     0.03     0.06        0.02                                  -
+   C              per_element  spectrum, observed  2/2/2/2  -28.23  -70.27  -69.63    -60.90   0.00     0.03     0.06        0.02                                  -
+   C              per_element       spectrum, OTA  2/2/2/2  -28.23  -70.27  -69.63    -60.90   0.00     0.03     0.06        0.02                                  -
+   C                    array             fixed 1        1  -28.21  -66.84  -67.55    -57.75   0.02     0.26     0.06        0.00                                  -
+   C                    array             fixed 2        2  -28.23  -67.08  -67.60    -57.17   0.00     0.02     0.00        0.59                           SL ACLR1
+   C                    array                NMSE        2  -28.23  -67.08  -67.60    -57.17   0.00     0.02     0.00        0.59                           SL ACLR1
+   C                    array  spectrum, observed        2  -28.23  -67.08  -67.60    -57.17   0.00     0.02     0.00        0.59                           SL ACLR1
+   C                    array       spectrum, OTA        1  -28.21  -66.84  -67.55    -57.75   0.02     0.26     0.06        0.00                                  -
+   C  per_element + load pull             fixed 1  1/1/1/1  -28.14  -64.86  -69.01    -58.53   0.10     5.00     0.51        0.34             ACLR1, ACLR2, SL ACLR1
+   C  per_element + load pull             fixed 2  2/2/2/2  -28.23  -69.86  -69.52    -58.86   0.01     0.00     0.00        0.00                                  -
+   C  per_element + load pull                NMSE  2/2/2/2  -28.23  -69.86  -69.52    -58.86   0.01     0.00     0.00        0.00                                  -
+   C  per_element + load pull  spectrum, observed  2/2/2/2  -28.23  -69.86  -69.52    -58.86   0.01     0.00     0.00        0.00                                  -
+   C  per_element + load pull       spectrum, OTA  2/2/2/2  -28.23  -69.86  -69.52    -58.86   0.01     0.00     0.00        0.00                                  -
+   C        array + load pull             fixed 1        1  -28.14  -64.28  -67.37    -42.15   0.08     2.82     0.22        0.00                              ACLR1
+   C        array + load pull             fixed 2        2  -28.22  -67.07  -67.59    -41.66   0.00     0.03     0.00        0.49                 SL ACLR1, SL ACLR2
+   C        array + load pull                NMSE        2  -28.22  -67.07  -67.59    -41.66   0.00     0.03     0.00        0.49                 SL ACLR1, SL ACLR2
+   C        array + load pull  spectrum, observed        2  -28.22  -67.07  -67.59    -41.66   0.00     0.03     0.00        0.49                 SL ACLR1, SL ACLR2
+   C        array + load pull       spectrum, OTA        1  -28.14  -64.28  -67.37    -42.15   0.08     2.82     0.22        0.00                              ACLR1
+
+Part 4 — per rule over every case and scheme: the worst it gives up, and in how many of the cells
+              rule  bound  cells  cells giving up  worst d EVM  worst d ACLR1  worst d ACLR2  worst d SL ACLR1
+------------------  -----  -----  ---------------  -----------  -------------  -------------  ----------------
+           fixed 1      2     12                7         0.10           5.00           0.51              0.34
+           fixed 2      2     12               10         0.01           0.45           2.18              2.24
+              NMSE      2     12               10         0.01           0.45           2.18              2.24
+spectrum, observed      2     12                5         0.09           0.61           0.33              0.59
+     spectrum, OTA      2     12                5         0.09           2.82           0.22              0.18
+           fixed 1      4     12                7         0.10           5.00           0.51              0.34
+           fixed 2      4     12               10         0.01           0.45           2.18              2.24
+              NMSE      4     12               11         0.21           4.60           5.52              2.26
+spectrum, observed      4     12                6         0.09           0.61           0.33              0.59
+     spectrum, OTA      4     12                6         0.09           2.82           0.22              0.18
+
+Part 5 — POST HOC, not pre-registered: the observed-spectrum walk watching one reading (same 0.3 dB)
+case                   scheme                                 rule    keeps     EVM   ACLR1   ACLR2  SL ACLR1  d EVM  d ACLR1  d ACLR2  d SL ACLR1                           gives up
+----  -----------------------  -----------------------------------  -------  ------  ------  ------  --------  -----  -------  -------  ----------  ---------------------------------
+   A              per_element             post hoc: observed ACLR1  1/2/2/2  -36.64  -47.64  -54.78    -49.98   0.02     0.05     1.52        1.80  ACLR2, SL ACLR1, SL ACLR2, SL EVM
+   A              per_element             post hoc: observed ACLR2  1/1/1/1  -36.56  -47.69  -56.30    -51.78   0.09     0.00     0.00        0.00                                  -
+   A              per_element  post hoc: observed worse of the two  1/2/2/2  -36.64  -47.64  -54.78    -49.98   0.02     0.05     1.52        1.80  ACLR2, SL ACLR1, SL ACLR2, SL EVM
+   A                    array             post hoc: observed ACLR1        1  -36.57  -47.70  -55.71    -46.65   0.08     0.00     0.00        0.00                                  -
+   A                    array             post hoc: observed ACLR2        1  -36.57  -47.70  -55.71    -46.65   0.08     0.00     0.00        0.00                                  -
+   A                    array  post hoc: observed worse of the two        1  -36.57  -47.70  -55.71    -46.65   0.08     0.00     0.00        0.00                                  -
+   A  per_element + load pull             post hoc: observed ACLR1  1/1/1/1  -37.61  -52.17  -58.94    -54.61   0.09     0.00     0.00        0.00                                  -
+   A  per_element + load pull             post hoc: observed ACLR2  1/1/1/1  -37.61  -52.17  -58.94    -54.61   0.09     0.00     0.00        0.00                                  -
+   A  per_element + load pull  post hoc: observed worse of the two  1/1/1/1  -37.61  -52.17  -58.94    -54.61   0.09     0.00     0.00        0.00                                  -
+   A        array + load pull             post hoc: observed ACLR1        1  -37.61  -52.04  -57.94    -50.71   0.09     0.00     0.00        0.00                                  -
+   A        array + load pull             post hoc: observed ACLR2        1  -37.61  -52.04  -57.94    -50.71   0.09     0.00     0.00        0.00                                  -
+   A        array + load pull  post hoc: observed worse of the two        1  -37.61  -52.04  -57.94    -50.71   0.09     0.00     0.00        0.00                                  -
+   B              per_element             post hoc: observed ACLR1  2/2/2/2  -28.01  -45.79  -49.84    -41.69   0.00     0.00     0.43        0.14                              ACLR2
+   B              per_element             post hoc: observed ACLR2  2/2/1/2  -28.00  -45.64  -49.97    -41.92   0.01     0.16     0.29       -0.09                                  -
+   B              per_element  post hoc: observed worse of the two  2/2/2/2  -28.01  -45.79  -49.84    -41.69   0.00     0.00     0.43        0.14                              ACLR2
+   B                    array             post hoc: observed ACLR1        2  -28.00  -45.70  -49.61    -40.93   0.00     0.00     0.49        0.00                              ACLR2
+   B                    array             post hoc: observed ACLR2        1  -27.96  -45.08  -50.10    -40.75   0.04     0.61     0.00        0.18                              ACLR1
+   B                    array  post hoc: observed worse of the two        2  -28.00  -45.70  -49.61    -40.93   0.00     0.00     0.49        0.00                              ACLR2
+   B  per_element + load pull             post hoc: observed ACLR1  2/2/2/2  -28.13  -48.25  -50.66    -42.08   0.00     0.00     0.33        0.03                              ACLR2
+   B  per_element + load pull             post hoc: observed ACLR2  2/2/2/2  -28.13  -48.25  -50.66    -42.08   0.00     0.00     0.33        0.03                              ACLR2
+   B  per_element + load pull  post hoc: observed worse of the two  2/2/2/2  -28.13  -48.25  -50.66    -42.08   0.00     0.00     0.33        0.03                              ACLR2
+   B        array + load pull             post hoc: observed ACLR1        2  -28.13  -48.17  -50.44    -41.78   0.00     0.00     0.38        0.00                              ACLR2
+   B        array + load pull             post hoc: observed ACLR2        1  -28.11  -47.84  -50.82    -41.73   0.02     0.33     0.00        0.05                              ACLR1
+   B        array + load pull  post hoc: observed worse of the two        2  -28.13  -48.17  -50.44    -41.78   0.00     0.00     0.38        0.00                              ACLR2
+   C              per_element             post hoc: observed ACLR1  2/2/2/2  -28.23  -70.27  -69.63    -60.90   0.00     0.03     0.06        0.02                                  -
+   C              per_element             post hoc: observed ACLR2  2/2/2/2  -28.23  -70.27  -69.63    -60.90   0.00     0.03     0.06        0.02                                  -
+   C              per_element  post hoc: observed worse of the two  2/2/2/2  -28.23  -70.27  -69.63    -60.90   0.00     0.03     0.06        0.02                                  -
+   C                    array             post hoc: observed ACLR1        2  -28.23  -67.08  -67.60    -57.17   0.00     0.02     0.00        0.59                           SL ACLR1
+   C                    array             post hoc: observed ACLR2        2  -28.23  -67.08  -67.60    -57.17   0.00     0.02     0.00        0.59                           SL ACLR1
+   C                    array  post hoc: observed worse of the two        2  -28.23  -67.08  -67.60    -57.17   0.00     0.02     0.00        0.59                           SL ACLR1
+   C  per_element + load pull             post hoc: observed ACLR1  2/2/2/2  -28.23  -69.86  -69.52    -58.86   0.01     0.00     0.00        0.00                                  -
+   C  per_element + load pull             post hoc: observed ACLR2  2/2/2/2  -28.23  -69.86  -69.52    -58.86   0.01     0.00     0.00        0.00                                  -
+   C  per_element + load pull  post hoc: observed worse of the two  2/2/2/2  -28.23  -69.86  -69.52    -58.86   0.01     0.00     0.00        0.00                                  -
+   C        array + load pull             post hoc: observed ACLR1        2  -28.22  -67.07  -67.59    -41.66   0.00     0.03     0.00        0.49                 SL ACLR1, SL ACLR2
+   C        array + load pull             post hoc: observed ACLR2        2  -28.22  -67.07  -67.59    -41.66   0.00     0.03     0.00        0.49                 SL ACLR1, SL ACLR2
+   C        array + load pull  post hoc: observed worse of the two        2  -28.22  -67.07  -67.59    -41.66   0.00     0.03     0.00        0.49                 SL ACLR1, SL ACLR2
+                               rule  bound  cells  cells giving up  worst d EVM  worst d ACLR1  worst d ACLR2  worst d SL ACLR1
+-----------------------------------  -----  -----  ---------------  -----------  -------------  -------------  ----------------
+           post hoc: observed ACLR1      2     12                7         0.09           0.05           1.52              1.80
+           post hoc: observed ACLR2      2     12                5         0.09           0.61           0.33              0.59
+post hoc: observed worse of the two      2     12                7         0.09           0.05           1.52              1.80
+           post hoc: observed ACLR1      4     12                8         0.09           0.32           1.52              1.80
+           post hoc: observed ACLR2      4     12                6         0.09           0.61           0.33              0.59
+post hoc: observed worse of the two      4     12                8         0.09           0.32           1.52              1.80
+
+Part 6 — POST HOC: pass 2 - pass 1 and pass 3 - pass 2 at the beam, over seeds and burst lengths (30 deg)
+  noise off  4 symbols per_element : ACLR1 2-1 -0.19 (-0.39..-0.01), ACLR2 2-1 +2.13 (+1.50..+2.76), ACLR2 3-2 +5.42
+  noise off  4 symbols array       : ACLR1 2-1 +0.02 (-0.10..+0.12), ACLR2 2-1 +2.23 (+2.01..+2.61), ACLR2 3-2 +4.68

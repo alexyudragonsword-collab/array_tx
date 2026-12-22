@@ -1,0 +1,18 @@
+==============================================================================
+ex04  ACLR vs direction (beam 30 deg)
+==============================================================================
+engine: dtc_openloop (topology polar, os 16, 4 grid samples per update) — 采样网格已收敛（每次更新 ≥ 4 个网格点；ex22：ACLR、scalar / per-tone EVM、可见带模板 os 32 与 os 16 差 ≤ 0.15 dB） (grid converged, >= 4 grid samples per update: ACLR, EVM and the visible-band mask, ex22) / 全幅模板（sem_full）：时钟镜像未滤波（没有输出滤波器模型），镜像电平 os 16 → 32 还动 0.56 dB，不能背书 (full-span mask: the clock images are unfiltered and still move 0.56 dB from os 16 to 32, not evidence)
+standard fr2_nr400: f0 28.0 GHz, BW 400 MHz, fs 7.86432 GS/s, 8 OFDM symbols (561152 samples)
+array: 4 x lambda/2 linear, coupling survey, max |S_kj| -16.0 dB
+
+[analytic]  beam 30 deg, |S21| -16.0 dB
+  no DPD                  : ACLR1 at beam  -38.1 dBc | worst lit direction (pattern >= -15 dB)   +71 deg:  -33.4 dBc | sidelobe -13.4 deg:  -38.2 dBc | in the nulls up to  -16.5 dBc
+  per-element ILA-GMP     : ACLR1 at beam  -45.8 dBc | worst lit direction (pattern >= -15 dB)   +71 deg:  -35.6 dBc | sidelobe -13.4 deg:  -41.7 dBc | in the nulls up to  -16.5 dBc
+  array ILA-GMP (OTA)     : ACLR1 at beam  -45.7 dBc | worst lit direction (pattern >= -15 dB)   +71 deg:  -35.7 dBc | sidelobe -13.4 deg:  -40.9 dBc | in the nulls up to  -16.4 dBc
+
+[survey]  beam 30 deg, |S21| -16.0 dB
+  no DPD                  : ACLR1 at beam  -38.1 dBc | worst lit direction (pattern >= -15 dB)   +71 deg:  -33.4 dBc | sidelobe -13.4 deg:  -38.2 dBc | in the nulls up to  -16.5 dBc
+  per-element ILA-GMP     : ACLR1 at beam  -45.8 dBc | worst lit direction (pattern >= -15 dB)   +71 deg:  -35.6 dBc | sidelobe -13.4 deg:  -41.7 dBc | in the nulls up to  -16.5 dBc
+  array ILA-GMP (OTA)     : ACLR1 at beam  -45.7 dBc | worst lit direction (pattern >= -15 dB)   +71 deg:  -35.7 dBc | sidelobe -13.4 deg:  -40.9 dBc | in the nulls up to  -16.5 dBc
+
+plots -> /tmp/claude-0/s/348936392977/scratchpad/b2/b2_wt/examples/out/ex04_aclr_vs_direction.png   (304.8 s)

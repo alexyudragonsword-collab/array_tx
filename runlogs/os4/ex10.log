@@ -1,0 +1,92 @@
+==============================================================================
+ex10  8 x 8 under load modulation; buying the 60 deg ACLR back with backoff / CFR
+==============================================================================
+engine: dtc_openloop (topology polar, os 4) — 采样网格未收敛（每次更新 < 4 个网格点，即 4× 时钟上 os < 16；ex22：ACLR1 偏保守 0.3–0.5 dB、ACLR2 偏保守约 2.1 dB、可见带模板偏保守 0.4–0.6 dB，可作上界；scalar EVM 少算保持下垂，偏乐观至多 0.5 dB；看不到时钟镜像；per-tone EVM 已收敛），不能背书：杂散 / 模板结论只做趋势比较 (grid not converged, < 4 grid samples per update: ACLR and mask read pessimistic, scalar EVM optimistic, per-tone EVM converged; spur / mask conclusions are trend-only, not evidence)
+standard fr2_nr400: f0 28.0 GHz, BW 400 MHz, fs 1.96608 GS/s, 4 OFDM symbols (70144 samples)
+array: 8 x 8 grid (0.5 / 0.5 lambda), scan plane phi 0 deg, coupling survey, max |S_kj| -16.0 dB
+  grid runs use 4 OFDM symbols (70144 samples per element)
+
+Part A — 8 x 8, three schemes at their training angle, load pull off vs on (OTA beam ACLR1 dBc / EVM dB):
+    0 deg no DPD                : off  -36.85  on  -44.74 dBc   EVM -25.99 / -27.68   [4 + 15 s]
+    0 deg per-element ILA-GMP   : off  -43.39  on  -52.21 dBc   EVM -27.72 / -28.08   [34 + 53 s]
+    0 deg array ILA-GMP (OTA)   : off  -43.34  on  -52.08 dBc   EVM -27.73 / -28.08   [11 + 43 s]
+   30 deg no DPD                : off  -37.05  on  -43.42 dBc   EVM -26.00 / -27.53   [5 + 18 s]
+   30 deg per-element ILA-GMP   : off  -43.63  on  -51.43 dBc   EVM -27.75 / -28.08   [35 + 55 s]
+   30 deg array ILA-GMP (OTA)   : off  -43.51  on  -51.45 dBc   EVM -27.76 / -28.09   [12 + 36 s]
+   60 deg no DPD                : off  -37.13  on  -32.09 dBc   EVM -25.99 / -23.40   [4 + 14 s]
+   60 deg per-element ILA-GMP   : off  -43.67  on  -36.02 dBc   EVM -27.75 / -26.26   [31 + 50 s]
+   60 deg array ILA-GMP (OTA)   : off  -43.49  on  -36.22 dBc   EVM -27.75 / -26.52   [12 + 35 s]
+beam deg               scheme  ACLR1 off  ACLR1 on  EVM off  EVM on  |1+G| max  eta matched %  eta loaded %      s
+--------  -------------------  ---------  --------  -------  ------  ---------  -------------  ------------  -----
+    0.00               no DPD     -36.85    -44.74   -25.99  -27.68       0.86          48.58         43.25  15.17
+    0.00  per-element ILA-GMP     -43.39    -52.21   -27.72  -28.08       0.86          48.55         43.25  52.63
+    0.00  array ILA-GMP (OTA)     -43.34    -52.08   -27.73  -28.08       0.86          48.55         43.26  43.04
+   30.00               no DPD     -37.05    -43.42   -26.00  -27.53       0.95          48.58         46.75  17.91
+   30.00  per-element ILA-GMP     -43.63    -51.43   -27.75  -28.08       0.95          48.56         46.77  55.21
+   30.00  array ILA-GMP (OTA)     -43.51    -51.45   -27.76  -28.09       0.95          48.57         46.79  35.92
+   60.00               no DPD     -37.13    -32.09   -25.99  -23.40       1.41          48.58         44.02  14.24
+   60.00  per-element ILA-GMP     -43.67    -36.02   -27.75  -26.26       1.42          49.34         44.29  49.94
+   60.00  array ILA-GMP (OTA)     -43.49    -36.22   -27.75  -26.52       1.41          49.29         44.34  34.69
+  0 deg: array - per-element ACLR1 = +0.13 dB with load pull (+0.05 without)   (4 x 1 in ex09: +0.09 / +0.09 / +0.33 at 0 / 30 / 60)
+  30 deg: array - per-element ACLR1 = -0.02 dB with load pull (+0.12 without)   (4 x 1 in ex09: +0.09 / +0.09 / +0.33 at 0 / 30 / 60)
+  60 deg: array - per-element ACLR1 = -0.20 dB with load pull (+0.18 without)   (4 x 1 in ex09: +0.09 / +0.09 / +0.33 at 0 / 30 / 60)
+
+Part A' — 8 x 8, DPD trained at 0 deg used at 60 deg (load pull on) vs retrained:
+  per-element ILA-GMP   : trained@0 used@60  -33.31  retrained  -36.02  penalty +2.72 dB   (4 x 1: +2.87 per-element / +2.51 array)
+  array ILA-GMP (OTA)   : trained@0 used@60  -33.33  retrained  -36.22  penalty +2.89 dB   (4 x 1: +2.87 per-element / +2.51 array)
+
+Part B — 60 deg, per-element DPD, load pull on: output backoff vs CFR depth, priced in drain efficiency (4 x 1, full burst):
+  reference, load pull OFF, no backoff: ACLR1 -45.44 dBc  eta 47.9 % (matched = loaded without Gamma)
+  CFR 8.5 dB  backoff 0 dB: ACLR1  -37.74  EVM -27.02  eta  48.4 % matched /  44.6 % loaded   [5.8 s]
+  CFR 8.5 dB  backoff 1 dB: ACLR1  -42.89  EVM -27.91  eta  44.3 % matched /  41.0 % loaded   [5.8 s]
+  CFR 8.5 dB  backoff 2 dB: ACLR1  -48.87  EVM -28.28  eta  40.2 % matched /  37.4 % loaded   [6.0 s]
+  CFR 8.5 dB  backoff 3 dB: ACLR1  -50.65  EVM -28.35  eta  36.4 % matched /  34.0 % loaded   [5.7 s]
+  CFR 8.5 dB  backoff 4 dB: ACLR1  -50.66  EVM -28.35  eta  33.0 % matched /  30.8 % loaded   [6.2 s]
+  CFR 8.5 dB  backoff 6 dB: ACLR1  -50.59  EVM -28.35  eta  26.9 % matched /  25.1 % loaded   [5.9 s]
+  CFR 7.5 dB  backoff 0 dB: ACLR1  -35.43  EVM -25.31  eta  52.2 % matched /  47.9 % loaded   [5.1 s]
+  CFR 7.5 dB  backoff 1 dB: ACLR1  -40.83  EVM -26.61  eta  48.0 % matched /  44.3 % loaded   [5.2 s]
+  CFR 7.5 dB  backoff 2 dB: ACLR1  -48.51  EVM -27.31  eta  43.8 % matched /  40.6 % loaded   [6.0 s]
+  CFR 7.5 dB  backoff 3 dB: ACLR1  -50.70  EVM -27.46  eta  39.7 % matched /  37.0 % loaded   [6.1 s]
+  CFR 7.5 dB  backoff 4 dB: ACLR1  -50.70  EVM -27.46  eta  36.0 % matched /  33.6 % loaded   [6.6 s]
+  CFR 7.5 dB  backoff 6 dB: ACLR1  -50.68  EVM -27.46  eta  29.5 % matched /  27.5 % loaded   [7.2 s]
+  CFR 6.5 dB  backoff 0 dB: ACLR1  -33.75  EVM -23.04  eta  55.8 % matched /  51.1 % loaded   [7.3 s]
+  CFR 6.5 dB  backoff 1 dB: ACLR1  -39.35  EVM -24.45  eta  51.9 % matched /  47.7 % loaded   [8.1 s]
+  CFR 6.5 dB  backoff 2 dB: ACLR1  -48.46  EVM -25.29  eta  47.5 % matched /  43.9 % loaded   [6.1 s]
+  CFR 6.5 dB  backoff 3 dB: ACLR1  -50.72  EVM -25.46  eta  43.2 % matched /  40.2 % loaded   [5.8 s]
+  CFR 6.5 dB  backoff 4 dB: ACLR1  -50.73  EVM -25.46  eta  39.2 % matched /  36.6 % loaded   [5.8 s]
+  CFR 6.5 dB  backoff 6 dB: ACLR1  -50.71  EVM -25.45  eta  32.1 % matched /  30.1 % loaded   [6.0 s]
+CFR PAPR dB  backoff dB   ACLR1     EVM  eta %  eta loaded %  |1+G| max     s
+-----------  ----------  ------  ------  -----  ------------  ---------  ----
+       8.50        0.00  -37.74  -27.02  48.41         44.63       1.33  5.84
+       8.50        1.00  -42.89  -27.91  44.25         41.01       1.32  5.81
+       8.50        2.00  -48.87  -28.28  40.22         37.43       1.32  5.97
+       8.50        3.00  -50.65  -28.35  36.45         34.02       1.32  5.73
+       8.50        4.00  -50.66  -28.35  32.99         30.82       1.31  6.16
+       8.50        6.00  -50.59  -28.35  26.92         25.14       1.31  5.87
+       7.50        0.00  -35.43  -25.31  52.16         47.90       1.33  5.07
+       7.50        1.00  -40.83  -26.61  48.03         44.32       1.33  5.16
+       7.50        2.00  -48.51  -27.31  43.81         40.64       1.32  5.97
+       7.50        3.00  -50.70  -27.46  39.75         37.04       1.32  6.08
+       7.50        4.00  -50.70  -27.46  36.02         33.65       1.32  6.64
+       7.50        6.00  -50.68  -27.46  29.46         27.54       1.31  7.18
+       6.50        0.00  -33.75  -23.04  55.84         51.13       1.33  7.31
+       6.50        1.00  -39.35  -24.45  51.89         47.69       1.33  8.07
+       6.50        2.00  -48.46  -25.29  47.53         43.94       1.32  6.11
+       6.50        3.00  -50.72  -25.46  43.18         40.18       1.32  5.81
+       6.50        4.00  -50.73  -25.46  39.18         36.58       1.32  5.82
+       6.50        6.00  -50.71  -25.45  32.14         30.07       1.31  5.99
+  CFR 8.5 dB: the first backoff that recovers the no-load-pull ACLR1 (-45.44) is 2 dB, eta 48.4 -> 40.2 % matched (-8.2 points), 44.6 -> 37.4 % loaded (-7.2); vs the load-pull-off reference 47.9 %: -10.4 points
+  CFR 7.5 dB: the first backoff that recovers the no-load-pull ACLR1 (-45.44) is 2 dB, eta 52.2 -> 43.8 % matched (-8.3 points), 47.9 -> 40.6 % loaded (-7.3); vs the load-pull-off reference 47.9 %: -7.2 points
+  CFR 6.5 dB: the first backoff that recovers the no-load-pull ACLR1 (-45.44) is 2 dB, eta 55.8 -> 47.5 % matched (-8.3 points), 51.1 -> 43.9 % loaded (-7.2); vs the load-pull-off reference 47.9 %: -3.9 points
+
+Part B' — the same three points on 8 x 8 (60 deg, per-element DPD, load pull on):
+  8 x 8 backoff 0 dB: ACLR1  -36.02  EVM -26.26  eta  49.3 % matched /  44.3 % loaded   [54 s]
+  8 x 8 backoff 2 dB: ACLR1  -47.33  EVM -28.01  eta  41.1 % matched /  37.1 % loaded   [60 s]
+  8 x 8 backoff 3 dB: ACLR1  -52.67  EVM -28.14  eta  37.2 % matched /  33.7 % loaded   [55 s]
+backoff dB   ACLR1     EVM  eta %  eta loaded %      s
+----------  ------  ------  -----  ------------  -----
+      0.00  -36.02  -26.26  49.34         44.29  54.28
+      2.00  -47.33  -28.01  41.09         37.12  60.32
+      3.00  -52.67  -28.14  37.25         33.71  54.78
+
+plots -> /tmp/claude-0/s/348936392977/scratchpad/b2/main_wt/examples/out/ex10_grid_load_pull_backoff.png   (778.9 s)

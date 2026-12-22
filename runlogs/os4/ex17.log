@@ -139,3 +139,30 @@ Part 3 — 8 x 8 (4 symbols), the same physical cases on a coarser grid (table m
   8 x 8 CFR 8.5 backoff 0: 0deg -50.6/47.0%  30deg -49.3/48.2%  60deg -39.3/46.8%
   8 x 8 CFR 8.5 backoff 1: 0deg -53.0/42.7%  30deg -53.1/44.0%  60deg -45.1/43.0%
   8 x 8 CFR 8.5 backoff 2: 0deg -53.0/38.8%  30deg -53.1/40.0%  60deg -52.2/39.3%
+  8 x 8 CFR 8.5 backoff 3: 0deg -52.9/35.1%  30deg -53.0/36.3%  60deg -53.1/35.7%
+  8 x 8 CFR 8.5 backoff 4: 0deg -52.8/31.7%  30deg -53.0/32.8%  60deg -53.0/32.4%
+  8 x 8 CFR 6.5 backoff 0: 0deg -51.2/54.5%  30deg -49.1/55.6%  60deg -35.9/53.3%
+  8 x 8 CFR 6.5 backoff 1: 0deg -53.2/50.0%  30deg -53.3/51.1%  60deg -43.3/49.6%
+  8 x 8 CFR 6.5 backoff 2: 0deg -53.2/45.5%  30deg -53.3/46.8%  60deg -53.0/45.7%
+  8 x 8 CFR 6.5 backoff 3: 0deg -53.2/41.4%  30deg -53.3/42.6%  60deg -53.2/41.8%
+  8 x 8 CFR 6.5 backoff 4: 0deg -53.1/37.5%  30deg -53.3/38.7%  60deg -53.2/38.1%
+
+  case: kappa 0.5
+  8 x 8 CFR 8.5 backoff 0: 0deg -49.3/43.0%  30deg -48.2/46.6%  60deg -40.2/44.9%
+  8 x 8 CFR 8.5 backoff 1: 0deg -52.9/38.9%  30deg -53.0/42.4%  60deg -46.5/41.1%
+  8 x 8 CFR 8.5 backoff 2: 0deg -52.8/35.1%  30deg -53.0/38.5%  60deg -52.8/37.4%
+  8 x 8 CFR 8.5 backoff 3: 0deg -52.8/31.6%  30deg -53.0/34.8%  60deg -53.0/33.9%
+  8 x 8 CFR 8.5 backoff 4: 0deg -52.7/28.4%  30deg -52.9/31.5%  60deg -53.0/30.6%
+  8 x 8 CFR 6.5 backoff 0: 0deg -49.4/50.5%  30deg -47.5/54.0%  60deg -36.8/51.6%
+  8 x 8 CFR 6.5 backoff 1: 0deg -53.1/46.0%  30deg -53.3/49.5%  60deg -45.7/47.8%
+  8 x 8 CFR 6.5 backoff 2: 0deg -53.1/41.6%  30deg -53.3/45.2%  60deg -53.2/43.8%
+  8 x 8 CFR 6.5 backoff 3: 0deg -53.1/37.6%  30deg -53.2/41.1%  60deg -53.2/39.9%
+  8 x 8 CFR 6.5 backoff 4: 0deg -53.0/33.9%  30deg -53.2/37.2%  60deg -53.2/36.2%
+                           case  schedule (backoff dB @ 0/30/60)  CFR @ 60  eta @ 0 %  eta @ 60 %  angles changed
+-------------------------------  -------------------------------  --------  ---------  ----------  --------------
+  baseline (c1 -16 dB, kappa 1)                        0 / 0 / 2      6.50      50.91       43.29               0
+coupling -14.5 dB (8 x 8 limit)                        0 / 0 / 3      6.50      47.92       37.97               1
+                coupling -20 dB                        0 / 0 / 2      6.50      54.54       45.69               0
+                      kappa 0.5                        0 / 1 / 2      6.50      50.50       43.76               1
+
+plots -> /tmp/claude-0/s/348936392977/scratchpad/b2/main_wt/examples/out/ex17_design_sensitivity.png   (9114.2 s)

@@ -1,0 +1,24 @@
+==============================================================================
+ex15  the DPD table on the 8 x 8 grid: step and interpolation rule (the former ROADMAP B8, closed by ex15)
+==============================================================================
+engine: dtc_openloop (topology polar, os 16, 4 grid samples per update) — 采样网格已收敛（每次更新 ≥ 4 个网格点；ex22：ACLR、scalar / per-tone EVM、可见带模板 os 32 与 os 16 差 ≤ 0.15 dB） (grid converged, >= 4 grid samples per update: ACLR, EVM and the visible-band mask, ex22) / 全幅模板（sem_full）：时钟镜像未滤波（没有输出滤波器模型），镜像电平 os 16 → 32 还动 0.56 dB，不能背书 (full-span mask: the clock images are unfiltered and still move 0.56 dB from os 16 to 32, not evidence)
+standard fr2_nr400: f0 28.0 GHz, BW 400 MHz, fs 7.86432 GS/s, 4 OFDM symbols (280576 samples)
+array: 8 x 8 grid (0.5 / 0.5 lambda), scan plane phi 0 deg, coupling survey, max |S_kj| -16.0 dB
+    0.0 deg: retrained ACLR1  -52.25 dBc   |1+G| edge 0.732  inner 0.635   [200 s]
+    2.5 deg: retrained ACLR1  -52.27 dBc   |1+G| edge 0.730  inner 0.633   [196 s]
+    5.0 deg: retrained ACLR1  -52.32 dBc   |1+G| edge 0.726  inner 0.626   [197 s]
+    7.5 deg: retrained ACLR1  -52.38 dBc   |1+G| edge 0.720  inner 0.617   [194 s]
+   10.0 deg: retrained ACLR1  -52.44 dBc   |1+G| edge 0.714  inner 0.605   [178 s]
+   12.5 deg: retrained ACLR1  -52.49 dBc   |1+G| edge 0.707  inner 0.594   [176 s]
+   15.0 deg: retrained ACLR1  -52.52 dBc   |1+G| edge 0.703  inner 0.584   [184 s]
+   17.5 deg: retrained ACLR1  -52.54 dBc   |1+G| edge 0.703  inner 0.580   [187 s]
+   20.0 deg: retrained ACLR1  -52.53 dBc   |1+G| edge 0.709  inner 0.583   [192 s]
+   22.5 deg: retrained ACLR1  -52.48 dBc   |1+G| edge 0.720  inner 0.595   [169 s]
+   25.0 deg: retrained ACLR1  -52.36 dBc   |1+G| edge 0.739  inner 0.617   [162 s]
+   27.5 deg: retrained ACLR1  -52.11 dBc   |1+G| edge 0.764  inner 0.649   [177 s]
+   30.0 deg: retrained ACLR1  -51.56 dBc   |1+G| edge 0.794  inner 0.691   [182 s]
+   32.5 deg: retrained ACLR1  -50.64 dBc   |1+G| edge 0.830  inner 0.741   [180 s]
+   35.0 deg: retrained ACLR1  -49.33 dBc   |1+G| edge 0.869  inner 0.797   [164 s]
+   37.5 deg: retrained ACLR1  -47.70 dBc   |1+G| edge 0.910  inner 0.858   [173 s]
+   40.0 deg: retrained ACLR1  -45.94 dBc   |1+G| edge 0.951  inner 0.920   [165 s]
+   42.5 deg: retrained ACLR1  -44.26 dBc   |1+G| edge 0.992  inner 0.981   [189 s]

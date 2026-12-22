@@ -1,0 +1,66 @@
+==============================================================================
+ex13  does the |Gamma| guard (gamma_max) decide any load-pull number?
+==============================================================================
+engine: dtc_openloop (topology polar, os 4) — 采样网格未收敛（每次更新 < 4 个网格点，即 4× 时钟上 os < 16；ex22：ACLR1 偏保守 0.3–0.5 dB、ACLR2 偏保守约 2.1 dB、可见带模板偏保守 0.4–0.6 dB，可作上界；scalar EVM 少算保持下垂，偏乐观至多 0.5 dB；看不到时钟镜像；per-tone EVM 已收敛），不能背书：杂散 / 模板结论只做趋势比较 (grid not converged, < 4 grid samples per update: ACLR and mask read pessimistic, scalar EVM optimistic, per-tone EVM converged; spur / mask conclusions are trend-only, not evidence)
+standard fr2_nr400: f0 28.0 GHz, BW 400 MHz, fs 1.96608 GS/s, 4 OFDM symbols (70144 samples)
+array: 8 x 8 grid (0.5 / 0.5 lambda), scan plane phi 0 deg, coupling survey, max |S_kj| -16.0 dB
+
+Part 1 — 4 x 1 at full size: how often the guard acts at gamma_max 0.5 (no DPD):
+array            topology  beam deg  clip mean %  clip max elem %  |G| max
+-----  ------------------  --------  -----------  ---------------  -------
+4 x 1               polar      0.00         0.00             0.00     0.27
+4 x 1               polar     30.00         0.00             0.00     0.24
+4 x 1               polar     60.00         0.00             0.00     0.42
+4 x 1  outphasing rho 0.1      0.00         0.00             0.00     0.42
+4 x 1  outphasing rho 0.1     30.00         0.00             0.00     0.28
+4 x 1  outphasing rho 0.1     60.00         0.00             0.00     0.50
+
+Part 2 — 8 x 8 (4 symbols), polar, load pull on, vs gamma_max:
+  gmax 0.5   0 deg no DPD                : ACLR1  -44.44  eta 44.33 %  clip 40.74 % (max 100.0)  deltas 0.0342/0.00039  [12 s]
+  gmax 0.5   0 deg per-element ILA-GMP   : ACLR1  -52.14  eta 44.33 %  clip 40.77 % (max 100.0)  deltas 0.0357/0.00045  [47 s]
+  gmax 0.5   0 deg array ILA-GMP (OTA)   : ACLR1  -51.97  eta 44.34 %  clip 40.74 % (max 100.0)  deltas 0.0359/0.00046  [35 s]
+  gmax 0.5  60 deg no DPD                : ACLR1  -32.09  eta 44.02 %  clip  0.57 % (max  24.5)  deltas 0.0475/0.00267  [13 s]
+  gmax 0.5  60 deg per-element ILA-GMP   : ACLR1  -36.13  eta 44.31 %  clip  1.82 % (max  39.5)  deltas 0.0705/0.00542  [52 s]
+  gmax 0.5  60 deg array ILA-GMP (OTA)   : ACLR1  -36.23  eta 44.34 %  clip  0.60 % (max  25.4)  deltas 0.0662/0.00549  [35 s]
+  gmax 0.8   0 deg no DPD                : ACLR1  -44.74  eta 43.25 %  clip  0.00 % (max   0.0)  deltas 0.0352/0.00060  [11 s]
+  gmax 0.8   0 deg per-element ILA-GMP   : ACLR1  -52.21  eta 43.25 %  clip  0.00 % (max   0.0)  deltas 0.0367/0.00067  [48 s]
+  gmax 0.8   0 deg array ILA-GMP (OTA)   : ACLR1  -52.08  eta 43.26 %  clip  0.00 % (max   0.0)  deltas 0.0370/0.00071  [33 s]
+  gmax 0.8  60 deg no DPD                : ACLR1  -32.09  eta 44.02 %  clip  0.00 % (max   0.0)  deltas 0.0475/0.00269  [12 s]
+  gmax 0.8  60 deg per-element ILA-GMP   : ACLR1  -36.06  eta 44.30 %  clip  0.05 % (max   2.4)  deltas 0.0710/0.00593  [53 s]
+  gmax 0.8  60 deg array ILA-GMP (OTA)   : ACLR1  -36.22  eta 44.34 %  clip  0.00 % (max   0.0)  deltas 0.0662/0.00553  [45 s]
+  gmax 1.0   0 deg no DPD                : ACLR1  -44.74  eta 43.25 %  clip  0.00 % (max   0.0)  deltas 0.0352/0.00060  [15 s]
+  gmax 1.0   0 deg per-element ILA-GMP   : ACLR1  -52.21  eta 43.25 %  clip  0.00 % (max   0.0)  deltas 0.0367/0.00067  [56 s]
+  gmax 1.0   0 deg array ILA-GMP (OTA)   : ACLR1  -52.08  eta 43.26 %  clip  0.00 % (max   0.0)  deltas 0.0370/0.00071  [42 s]
+  gmax 1.0  60 deg no DPD                : ACLR1  -32.09  eta 44.02 %  clip  0.00 % (max   0.0)  deltas 0.0475/0.00269  [17 s]
+  gmax 1.0  60 deg per-element ILA-GMP   : ACLR1  -36.02  eta 44.29 %  clip  0.00 % (max   0.3)  deltas 0.0710/0.00673  [58 s]
+  gmax 1.0  60 deg array ILA-GMP (OTA)   : ACLR1  -36.22  eta 44.34 %  clip  0.00 % (max   0.0)  deltas 0.0662/0.00553  [42 s]
+gamma_max  beam deg               scheme   ACLR1     EVM  eta loaded %  inner %  edge %  clip mean %  clip max %  delta 2      s
+---------  --------  -------------------  ------  ------  ------------  -------  ------  -----------  ----------  -------  -----
+     0.50      0.00               no DPD  -44.44  -27.65         44.33    42.47   46.47        40.74      100.00     0.00  11.93
+     0.50      0.00  per-element ILA-GMP  -52.14  -28.07         44.33    42.46   46.48        40.77      100.00     0.00  47.09
+     0.50      0.00  array ILA-GMP (OTA)  -51.97  -28.07         44.34    42.49   46.47        40.74      100.00     0.00  34.83
+     0.50     60.00               no DPD  -32.09  -23.40         44.02    42.80   45.34         0.57       24.50     0.00  13.08
+     0.50     60.00  per-element ILA-GMP  -36.13  -26.30         44.31    43.16   45.53         1.82       39.47     0.01  52.07
+     0.50     60.00  array ILA-GMP (OTA)  -36.23  -26.52         44.34    43.02   45.76         0.60       25.45     0.01  35.34
+     0.80      0.00               no DPD  -44.74  -27.68         43.25    40.31   46.46         0.00        0.00     0.00  11.35
+     0.80      0.00  per-element ILA-GMP  -52.21  -28.08         43.25    40.30   46.48         0.00        0.00     0.00  48.43
+     0.80      0.00  array ILA-GMP (OTA)  -52.08  -28.08         43.26    40.32   46.47         0.00        0.00     0.00  32.61
+     0.80     60.00               no DPD  -32.09  -23.40         44.02    42.80   45.34         0.00        0.00     0.00  12.50
+     0.80     60.00  per-element ILA-GMP  -36.06  -26.27         44.30    43.15   45.51         0.05        2.36     0.01  52.66
+     0.80     60.00  array ILA-GMP (OTA)  -36.22  -26.52         44.34    43.02   45.77         0.00        0.00     0.01  45.44
+     1.00      0.00               no DPD  -44.74  -27.68         43.25    40.31   46.46         0.00        0.00     0.00  15.31
+     1.00      0.00  per-element ILA-GMP  -52.21  -28.08         43.25    40.30   46.48         0.00        0.00     0.00  55.86
+     1.00      0.00  array ILA-GMP (OTA)  -52.08  -28.08         43.26    40.32   46.47         0.00        0.00     0.00  42.25
+     1.00     60.00               no DPD  -32.09  -23.40         44.02    42.80   45.34         0.00        0.00     0.00  16.50
+     1.00     60.00  per-element ILA-GMP  -36.02  -26.26         44.29    43.14   45.51         0.00        0.28     0.01  57.79
+     1.00     60.00  array ILA-GMP (OTA)  -36.22  -26.52         44.34    43.02   45.77         0.00        0.00     0.01  41.68
+gamma_max               scheme  trained@0 used@60  retrained  penalty dB
+---------  -------------------  -----------------  ---------  ----------
+     0.50  per-element ILA-GMP             -33.37     -36.13        2.76
+     0.50  array ILA-GMP (OTA)             -33.38     -36.23        2.84
+     0.80  per-element ILA-GMP             -33.31     -36.06        2.75
+     0.80  array ILA-GMP (OTA)             -33.33     -36.22        2.89
+     1.00  per-element ILA-GMP             -33.31     -36.02        2.72
+     1.00  array ILA-GMP (OTA)             -33.33     -36.22        2.89
+
+plots -> /tmp/claude-0/s/348936392977/scratchpad/b2/main_wt/examples/out/ex13_gamma_guard_sensitivity.png   (720.1 s)
