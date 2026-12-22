@@ -95,3 +95,4 @@ beam deg  |1+G| mean  least backoff dB
   8 x 8 CFR 6.5 backoff 0: 0deg -22.5/53.0%  30deg -31.9/51.1%  60deg -49.1/53.2%
   8 x 8 CFR 6.5 backoff 1: 0deg -32.2/45.2%  30deg -38.1/47.6%  60deg -53.0/48.7%
   8 x 8 CFR 6.5 backoff 2: 0deg -38.3/40.0%  30deg -47.2/44.0%  60deg -53.0/44.3%
+  8 x 8 CFR 6.5 backoff 3: 0deg -48.3/36.5%  30deg -53.1/40.3%  60deg -53.0/40.2%

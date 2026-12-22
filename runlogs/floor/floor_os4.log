@@ -1,0 +1,15 @@
+ROW decomp: ideal PA, noise off, no DPD | -33.231 -40.844 -61.756
+ROW decomp: ideal PA, noise on, no DPD | -27.350 -40.413 -50.668
+ROW decomp: Rapp, noise off, no DPD | -30.063 -37.646 -60.187
+ROW decomp: Rapp, noise off, array DPD | -36.886 -46.153 -51.044
+ROW decomp: Rapp, noise on, array DPD | -28.041 -44.856 -48.011
+ROW decomp: Rapp, noise on, per-element DPD | -28.041 -44.872 -48.112
+ROW gmp: no DPD | -26.397 -37.755 -50.519
+ROW gmp: order 3 memory 1 | -28.032 -44.766 -49.013
+ROW gmp: order 5 memory 1 | -28.071 -45.131 -48.017
+ROW gmp: order 5 memory 3 | -28.074 -44.961 -47.482
+ROW gmp: order 5 memory 5 | -28.076 -44.913 -47.388
+ROW gmp: order 7 memory 1 | -28.067 -45.364 -48.126
+ROW gmp: order 9 memory 1 | -28.062 -45.412 -48.301
+ROW gmp: order 9 memory 3 | -27.900 -45.102 -45.037
+ROW gmp: order 9 memory 5 | -27.896 -44.752 -44.766

@@ -1,0 +1,7 @@
+2026-12-22T08:54:41Z — written before running floor.py (os 16 - os 4, today's code on both grids):
+- noise-on rows: inside the B2 bands (ACLR1 -0.8...0.0, ACLR2 -2.5...-0.8, scalar EVM 0.0...+0.6).
+- noise-off rows: B2 registered no band for noise off; reported as measured.  Direction expected: ACLR1 not higher on os 16.
+- statements expected to hold on os 16: (a) EVM with noise on is set by the LO / jitter (ideal PA within 0.5 dB of Rapp + DPD);
+  (b) ACLR1 after DPD with noise on = power sum of (DPD residual, noise off) and (ideal PA, noise on) within 0.2 dB;
+  (c) order 7 on the plateau (order 9 - order 7 ACLR1 within 0.1 dB); (d) memory taps raise ACLR2 (order 9: 3 and 5 taps worse than 1 tap by > 1 dB).
+- os 4 today need not equal the 2026-10-13 numbers (pins, clock reading P, LO chain changed since); differences are reported, not explained away.
