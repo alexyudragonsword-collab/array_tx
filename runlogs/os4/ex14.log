@@ -1,0 +1,11 @@
+==============================================================================
+ex14  how many predistorters does a scanning array need? (the former ROADMAP B8, closed by ex15)
+==============================================================================
+engine: dtc_openloop (topology polar, os 4) — 采样网格未收敛（每次更新 < 4 个网格点，即 4× 时钟上 os < 16；ex22：ACLR1 偏保守 0.3–0.5 dB、ACLR2 偏保守约 2.1 dB、可见带模板偏保守 0.4–0.6 dB，可作上界；scalar EVM 少算保持下垂，偏乐观至多 0.5 dB；看不到时钟镜像；per-tone EVM 已收敛），不能背书：杂散 / 模板结论只做趋势比较 (grid not converged, < 4 grid samples per update: ACLR and mask read pessimistic, scalar EVM optimistic, per-tone EVM converged; spur / mask conclusions are trend-only, not evidence)
+standard fr2_nr400: f0 28.0 GHz, BW 400 MHz, fs 1.96608 GS/s, 8 OFDM symbols (140288 samples)
+array: 4 x lambda/2 linear, coupling survey, max |S_kj| -16.0 dB
+
+Part 1 — 4 x 1, per-element ILA-GMP, worst ACLR1 loss vs retraining over 0-60 deg (25 angles):
+  4 x 1: curvature 5 grid = 0, 20, 30, 47.5, 60
+  4 x 1: curvature 6 grid = 0, 17.5, 25, 35, 50, 60
+  4 x 1: curvature 7 grid = 0, 15, 22.5, 30, 42.5, 52.5, 60

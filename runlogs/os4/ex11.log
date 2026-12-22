@@ -1,0 +1,54 @@
+==============================================================================
+ex11  one DPD for every scan angle, or one per angle (load modulation on)
+==============================================================================
+engine: dtc_openloop (topology polar, os 4) — 采样网格未收敛（每次更新 < 4 个网格点，即 4× 时钟上 os < 16；ex22：ACLR1 偏保守 0.3–0.5 dB、ACLR2 偏保守约 2.1 dB、可见带模板偏保守 0.4–0.6 dB，可作上界；scalar EVM 少算保持下垂，偏乐观至多 0.5 dB；看不到时钟镜像；per-tone EVM 已收敛），不能背书：杂散 / 模板结论只做趋势比较 (grid not converged, < 4 grid samples per update: ACLR and mask read pessimistic, scalar EVM optimistic, per-tone EVM converged; spur / mask conclusions are trend-only, not evidence)
+standard fr2_nr400: f0 28.0 GHz, BW 400 MHz, fs 1.96608 GS/s, 8 OFDM symbols (140288 samples)
+array: 4 x lambda/2 linear, coupling survey, max |S_kj| -16.0 dB
+
+Part 1 — 4 x 1, OTA beam ACLR1 dBc by training strategy (15 / 45 deg: no strategy trained there):
+  per-element ILA-GMP      0 deg: retrained  -49.47  trained@0  -49.47  joint  -42.79  table nearest  -49.47  interp  -49.47
+  per-element ILA-GMP     15 deg: retrained  -49.66  trained@0  -49.49  joint  -42.47  table nearest  -46.60  interp  -48.12
+  per-element ILA-GMP     30 deg: retrained  -47.92  trained@0  -47.28  joint  -44.04  table nearest  -47.92  interp  -47.92
+  per-element ILA-GMP     45 deg: retrained  -41.79  trained@0  -38.89  joint  -40.97  table nearest  -36.62  interp  -39.47
+  per-element ILA-GMP     60 deg: retrained  -37.74  trained@0  -34.88  joint  -36.45  table nearest  -37.74  interp  -37.74
+  array ILA-GMP (OTA)      0 deg: retrained  -49.38  trained@0  -49.38  joint  -42.40  table nearest  -49.38  interp  -49.38
+  array ILA-GMP (OTA)     15 deg: retrained  -49.63  trained@0  -49.47  joint  -42.13  table nearest  -46.55  interp  -48.14
+  array ILA-GMP (OTA)     30 deg: retrained  -47.83  trained@0  -47.37  joint  -43.74  table nearest  -47.83  interp  -47.83
+  array ILA-GMP (OTA)     45 deg: retrained  -41.61  trained@0  -38.96  joint  -41.03  table nearest  -36.18  interp  -38.92
+  array ILA-GMP (OTA)     60 deg: retrained  -37.41  trained@0  -34.90  joint  -36.50  table nearest  -37.41  interp  -37.41
+             scheme  beam deg  retrained  trained@0  joint 0/30/60  table nearest  table interp
+-------------------  --------  ---------  ---------  -------------  -------------  ------------
+per-element ILA-GMP      0.00     -49.47     -49.47         -42.79         -49.47        -49.47
+per-element ILA-GMP     15.00     -49.66     -49.49         -42.47         -46.60        -48.12
+per-element ILA-GMP     30.00     -47.92     -47.28         -44.04         -47.92        -47.92
+per-element ILA-GMP     45.00     -41.79     -38.89         -40.97         -36.62        -39.47
+per-element ILA-GMP     60.00     -37.74     -34.88         -36.45         -37.74        -37.74
+array ILA-GMP (OTA)      0.00     -49.38     -49.38         -42.40         -49.38        -49.38
+array ILA-GMP (OTA)     15.00     -49.63     -49.47         -42.13         -46.55        -48.14
+array ILA-GMP (OTA)     30.00     -47.83     -47.37         -43.74         -47.83        -47.83
+array ILA-GMP (OTA)     45.00     -41.61     -38.96         -41.03         -36.18        -38.92
+array ILA-GMP (OTA)     60.00     -37.41     -34.90         -36.50         -37.41        -37.41
+  per-element ILA-GMP: worst loss vs retrained over 0, 15, 30, 45, 60 deg -> trained@0 +2.90 dB  joint 0/30/60 +7.18 dB  table nearest +5.17 dB  table interp +2.32 dB
+  array ILA-GMP (OTA): worst loss vs retrained over 0, 15, 30, 45, 60 deg -> trained@0 +2.65 dB  joint 0/30/60 +7.50 dB  table nearest +5.43 dB  table interp +2.69 dB
+
+Part 1' — control, load pull OFF (4 x 1, 60 deg): the strategies should agree
+  per-element ILA-GMP   : retrained  -45.44  trained@0  -45.44  joint  -45.44
+  array ILA-GMP (OTA)   : retrained  -45.36  trained@0  -45.43  joint  -45.40
+
+Part 2 — 8 x 8 (4 symbols), grid angles only:
+  per-element ILA-GMP      0 deg: retrained  -52.21  trained@0  -52.21  joint  -42.11  table nearest  -52.21  interp  -52.21
+  per-element ILA-GMP     30 deg: retrained  -51.43  trained@0  -50.96  joint  -43.29  table nearest  -51.43  interp  -51.43
+  per-element ILA-GMP     60 deg: retrained  -36.02  trained@0  -33.31  joint  -34.77  table nearest  -36.02  interp  -36.02
+  array ILA-GMP (OTA)      0 deg: retrained  -52.08  trained@0  -52.08  joint  -41.75  table nearest  -52.08  interp  -52.08
+  array ILA-GMP (OTA)     30 deg: retrained  -51.45  trained@0  -51.04  joint  -42.87  table nearest  -51.45  interp  -51.45
+  array ILA-GMP (OTA)     60 deg: retrained  -36.22  trained@0  -33.33  joint  -34.88  table nearest  -36.22  interp  -36.22
+             scheme  beam deg  retrained  trained@0  joint 0/30/60
+-------------------  --------  ---------  ---------  -------------
+per-element ILA-GMP      0.00     -52.21     -52.21         -42.11
+per-element ILA-GMP     30.00     -51.43     -50.96         -43.29
+per-element ILA-GMP     60.00     -36.02     -33.31         -34.77
+array ILA-GMP (OTA)      0.00     -52.08     -52.08         -41.75
+array ILA-GMP (OTA)     30.00     -51.45     -51.04         -42.87
+array ILA-GMP (OTA)     60.00     -36.22     -33.33         -34.88
+
+plots -> /tmp/claude-0/s/348936392977/scratchpad/b2/main_wt/examples/out/ex11_multi_angle_dpd.png   (872.8 s)

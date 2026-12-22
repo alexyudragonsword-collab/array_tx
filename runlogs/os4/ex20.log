@@ -1,0 +1,94 @@
+==============================================================================
+ex20  per-element backoff from |1 + Gamma_k| (ROADMAP B9): each element gives up only what it must
+==============================================================================
+engine: dtc_openloop (topology polar, os 4) — 采样网格未收敛（每次更新 < 4 个网格点，即 4× 时钟上 os < 16；ex22：ACLR1 偏保守 0.3–0.5 dB、ACLR2 偏保守约 2.1 dB、可见带模板偏保守 0.4–0.6 dB，可作上界；scalar EVM 少算保持下垂，偏乐观至多 0.5 dB；看不到时钟镜像；per-tone EVM 已收敛），不能背书：杂散 / 模板结论只做趋势比较 (grid not converged, < 4 grid samples per update: ACLR and mask read pessimistic, scalar EVM optimistic, per-tone EVM converged; spur / mask conclusions are trend-only, not evidence)
+standard fr2_nr400: f0 28.0 GHz, BW 400 MHz, fs 1.96608 GS/s, 8 OFDM symbols (140288 samples)
+array: 4 x lambda/2 linear, coupling survey, max |S_kj| -16.0 dB
+
+4 x 1 — training at 180 deg (uniform backoff, CFR 6.5 dB), as ex19:
+  4 x 1 CFR 6.5 backoff 0: 0deg -48.8/55.3%  8deg -49.0/55.2%  15deg -49.2/55.2%  22deg -48.6/55.3%  30deg -45.7/55.2%  38deg -41.2/54.7%  45deg -37.5/53.5%  52deg -35.1/52.2%  60deg -33.7/51.1%
+  4 x 1 CFR 6.5 backoff 1: 0deg -50.8/50.8%  8deg -50.8/50.7%  15deg -50.8/50.7%  22deg -50.8/50.8%  30deg -50.7/50.9%  38deg -50.6/50.5%  45deg -47.5/49.7%  52deg -42.2/48.6%  60deg -39.3/47.7%
+  4 x 1 CFR 6.5 backoff 2: 0deg -50.8/46.4%  8deg -50.8/46.4%  15deg -50.7/46.3%  22deg -50.8/46.5%  30deg -50.7/46.5%  38deg -50.7/46.3%  45deg -50.7/45.6%  52deg -50.5/44.7%  60deg -48.5/43.9%
+  4 x 1 CFR 6.5 backoff 3: 0deg -50.8/42.3%  8deg -50.8/42.2%  15deg -50.7/42.2%  22deg -50.7/42.3%  30deg -50.7/42.4%  38deg -50.7/42.2%  45deg -50.7/41.6%  52deg -50.7/40.9%  60deg -50.7/40.2%
+  4 x 1 CFR 6.5 backoff 4: 0deg -50.8/38.4%  8deg -50.7/38.3%  15deg -50.7/38.3%  22deg -50.7/38.4%  30deg -50.7/38.6%  38deg -50.7/38.4%  45deg -50.7/37.9%  52deg -50.7/37.2%  60deg -50.7/36.6%
+  4 x 1 CFR 6.5 backoff 5: 0deg -50.7/34.8%  8deg -50.7/34.7%  15deg -50.7/34.7%  22deg -50.7/34.8%  30deg -50.7/35.0%  38deg -50.7/34.9%  45deg -50.7/34.4%  52deg -50.7/33.8%  60deg -50.7/33.2%
+  rule: 0.835->0 dB, 0.840->0 dB, 0.844->0 dB, 0.856->0 dB, 0.919->0 dB, 1.016->1 dB, 1.119->1 dB, 1.204->2 dB, 1.261->2 dB; above: 4.99 dB per unit
+  4 x 1 phase   180 deg,  0.0 deg: uniform 0 dB ok 55.27 %  |  per element 0/0 dB ok 55.27 %  beam +0.00 dB
+  4 x 1 phase   180 deg, 15.0 deg: uniform 0 dB ok 55.23 %  |  per element 0/0 dB ok 55.23 %  beam +0.00 dB
+  4 x 1 phase   180 deg, 30.0 deg: uniform 0 dB ok 55.23 %  |  per element 0/1 dB ok 53.16 %  beam -0.49 dB
+  4 x 1 phase   180 deg, 45.0 deg: uniform 1 dB ok 49.66 %  |  per element 1/2 dB ok 47.86 %  beam -0.49 dB
+  4 x 1 phase   180 deg, 60.0 deg: uniform 2 dB ok 43.94 %  |  per element 2/3 dB ok 42.27 %  beam -0.49 dB
+  4 x 1 phase     0 deg,  0.0 deg: uniform 2 dB ok 45.69 %  |  per element 1/2 dB ok 47.92 %  beam +0.51 dB
+  4 x 1 phase     0 deg, 15.0 deg: uniform 2 dB ok 45.59 %  |  per element 1/2 dB ok 47.74 %  beam +0.51 dB
+  4 x 1 phase     0 deg, 30.0 deg: uniform 1 dB ok 50.29 %  |  per element 1/1 dB ok 50.29 %  beam +0.00 dB
+  4 x 1 phase     0 deg, 45.0 deg: uniform 0 dB ok 54.80 %  |  per element 0/1 dB ok 52.74 %  beam -0.49 dB
+  4 x 1 phase     0 deg, 60.0 deg: uniform 0 dB ok 54.15 %  |  per element 0/0 dB ok 54.15 %  beam +0.00 dB
+  4 x 1 phase    90 deg,  0.0 deg: uniform 1 dB ok 50.30 %  |  per element 1/1 dB ok 50.30 %  beam +0.00 dB
+  4 x 1 phase    90 deg, 15.0 deg: uniform 1 dB ok 50.20 %  |  per element 1/1 dB ok 50.20 %  beam +0.00 dB
+  4 x 1 phase    90 deg, 30.0 deg: uniform 1 dB ok 50.60 %  |  per element 0/2 dB ok 51.00 %  beam +0.03 dB
+  4 x 1 phase    90 deg, 45.0 deg: uniform 1 dB ok 50.04 %  |  per element 0/2 dB ok 50.50 %  beam +0.03 dB
+  4 x 1 phase    90 deg, 60.0 deg: uniform 1 dB ok 48.80 %  |  per element 0/2 dB ok 49.21 %  beam +0.03 dB
+  4 x 1 phase   270 deg,  0.0 deg: uniform 1 dB ok 50.30 %  |  per element 1/1 dB ok 50.30 %  beam +0.00 dB
+  4 x 1 phase   270 deg, 15.0 deg: uniform 1 dB ok 50.23 %  |  per element 1/1 dB ok 50.23 %  beam +0.00 dB
+  4 x 1 phase   270 deg, 30.0 deg: uniform 1 dB ok 50.53 %  |  per element 0/2 dB ok 50.92 %  beam +0.03 dB
+  4 x 1 phase   270 deg, 45.0 deg: uniform 1 dB ok 49.96 %  |  per element 0/2 dB ok 50.39 %  beam +0.03 dB
+  4 x 1 phase   270 deg, 60.0 deg: uniform 1 dB ok 48.74 %  |  per element 0/2 dB ok 48.21 %  beam -0.21 dB
+phase deg  beam deg  |1+G| min/max  uniform BO  uniform ok  uniform eta %  per-elem BO min/max  +1 needed  per-elem ok  per-elem eta %  per-elem ACLR1  per-elem EVM  beam power vs uniform dB
+---------  --------  -------------  ----------  ----------  -------------  -------------------  ---------  -----------  --------------  --------------  ------------  ------------------------
+   180.00      0.00      0.77/0.92        0.00        True          55.27                  0/0      False         True           55.27          -48.77        -25.22                      0.00
+   180.00     15.00      0.77/0.88        0.00        True          55.23                  0/0      False         True           55.23          -49.20        -25.24                      0.00
+   180.00     30.00      0.90/0.94        0.00        True          55.23                  0/1      False         True           53.16          -49.15        -25.25                     -0.49
+   180.00     45.00      1.07/1.16        1.00        True          49.66                  1/2      False         True           47.86          -50.67        -25.43                     -0.49
+   180.00     60.00      1.19/1.32        2.00        True          43.94                  2/3      False         True           42.27          -50.72        -25.45                     -0.49
+     0.00      0.00      1.08/1.23        2.00        True          45.69                  1/2      False         True           47.92          -50.58        -25.43                      0.51
+     0.00     15.00      1.12/1.23        2.00        True          45.59                  1/2      False         True           47.74          -50.50        -25.41                      0.51
+     0.00     30.00      1.07/1.11        1.00        True          50.29                  1/1      False         True           50.29          -49.71        -25.33                      0.00
+     0.00     45.00      0.85/0.98        0.00        True          54.80                  0/1      False         True           52.74          -49.67        -25.29                     -0.49
+     0.00     60.00      0.69/0.84        0.00        True          54.15                  0/0      False         True           54.15          -50.40        -25.33                      0.00
+    90.00      0.00      0.99/1.04        1.00        True          50.30                  1/1      False         True           50.30          -50.69        -25.43                      0.00
+    90.00     15.00      0.97/1.09        1.00        True          50.20                  1/1      False         True           50.20          -50.32        -25.39                      0.00
+    90.00     30.00      0.83/1.15        1.00        True          50.60                  0/2      False         True           51.00          -50.45        -25.39                      0.03
+    90.00     45.00      0.79/1.21        1.00        True          50.04                  0/2      False         True           50.50          -50.42        -25.42                      0.03
+    90.00     60.00      0.90/1.17        1.00        True          48.80                  0/2      False         True           49.21          -49.86        -25.32                      0.03
+   270.00      0.00      1.01/1.03        1.00        True          50.30                  1/1      False         True           50.30          -50.70        -25.43                      0.00
+   270.00     15.00      0.95/1.08        1.00        True          50.23                  1/1      False         True           50.23          -50.66        -25.43                      0.00
+   270.00     30.00      0.86/1.17        1.00        True          50.53                  0/2      False         True           50.92          -50.29        -25.37                      0.03
+   270.00     45.00      0.79/1.22        1.00        True          49.96                  0/2      False         True           50.39          -49.56        -25.35                      0.03
+   270.00     60.00      0.86/1.15        1.00        True          48.74                  0/2      False         True           48.21          -50.40        -25.39                     -0.21
+  4 x 1 uniform  : meets 20/20; mean efficiency 50.48 %
+  4 x 1 per-elem : meets 20/20; mean efficiency 50.39 %; +1 dB needed at 0
+  4 x 1 beam power vs uniform: mean -0.05 dB, range -0.49 .. +0.51 dB
+
+8 x 8 — training at 180 deg (uniform backoff, CFR 6.5 dB), as ex19:
+  8 x 8 CFR 6.5 backoff 0: 0deg -52.8/50.9%  15deg -52.9/51.5%  30deg -51.9/54.4%  45deg -39.4/54.3%  60deg -32.2/50.5%
+  8 x 8 CFR 6.5 backoff 1: 0deg -53.1/46.2%  15deg -53.1/46.8%  30deg -53.3/49.8%  45deg -50.7/50.3%  60deg -38.3/47.0%
+  8 x 8 CFR 6.5 backoff 2: 0deg -53.1/41.8%  15deg -53.1/42.3%  30deg -53.3/45.3%  45deg -53.2/46.1%  60deg -46.6/43.3%
+  8 x 8 CFR 6.5 backoff 3: 0deg -53.0/37.7%  15deg -53.1/38.2%  30deg -53.2/41.2%  45deg -53.2/42.1%  60deg -53.0/39.5%
+  8 x 8 CFR 6.5 backoff 4: 0deg -53.0/34.0%  15deg -53.0/34.4%  30deg -53.2/37.3%  45deg -53.2/38.3%  60deg -53.2/36.0%
+  8 x 8 CFR 6.5 backoff 5: 0deg -53.0/30.5%  15deg -53.0/31.0%  30deg -53.2/33.7%  45deg -53.2/34.8%  60deg -53.2/32.6%
+  rule: 0.636->0 dB, 0.677->0 dB, 0.736->0 dB, 1.037->1 dB, 1.253->2 dB; above: 3.31 dB per unit
+  8 x 8 phase   180 deg,  0.0 deg: uniform 0 dB ok 50.91 %  |  per element 0/1 dB ok 49.94 %  beam -0.21 dB
+  8 x 8 phase   180 deg, 30.0 deg: uniform 0 dB ok 54.38 %  |  per element 0/1 dB ok 52.48 %  beam -0.44 dB
+  8 x 8 phase   180 deg, 60.0 deg: uniform 2 dB ok 43.29 %  |  per element 1/3 dB ok 41.62 %  beam -0.54 dB
+  8 x 8 phase     0 deg,  0.0 deg: uniform 3 dB ok 36.50 %  |  per element 2/4 dB ok 36.71 %  beam -0.00 dB
+  8 x 8 phase     0 deg, 30.0 deg: uniform 3 dB ok 40.28 %  |  per element 2/3 dB ok 41.87 %  beam +0.39 dB
+  8 x 8 phase     0 deg, 60.0 deg: uniform 1 dB ok 48.78 %  |  per element 0/2 dB ok 50.01 %  beam +0.25 dB
+  8 x 8 phase    90 deg,  0.0 deg: uniform 1 dB ok 45.86 %  |  per element 0/1 dB ok 46.01 %  beam +0.03 dB
+  8 x 8 phase    90 deg, 30.0 deg: uniform 2 dB ok 44.80 %  |  per element 1/3 dB ok 47.01 %  beam +0.50 dB
+  8 x 8 phase    90 deg, 60.0 deg: uniform 2 dB ok 43.34 %  |  per element 1/3 dB ok 42.10 %  beam -0.41 dB
+phase deg  beam deg  |1+G| min/max  uniform BO  uniform ok  uniform eta %  per-elem BO min/max  +1 needed  per-elem ok  per-elem eta %  per-elem ACLR1  per-elem EVM  beam power vs uniform dB
+---------  --------  -------------  ----------  ----------  -------------  -------------------  ---------  -----------  --------------  --------------  ------------  ------------------------
+   180.00      0.00      0.50/0.86        0.00        True          50.91                  0/1      False         True           49.94          -52.99        -25.30                     -0.21
+   180.00     30.00      0.51/0.95        0.00        True          54.38                  0/1      False         True           52.48          -53.21        -25.32                     -0.44
+   180.00     60.00      0.92/1.41        2.00        True          43.29                  1/3      False         True           41.62          -52.97        -25.33                     -0.54
+     0.00      0.00      1.14/1.62        3.00        True          36.50                  2/4      False         True           36.71          -49.64        -25.33                     -0.00
+     0.00     30.00      1.08/1.49        3.00        True          40.28                  2/3      False         True           41.87          -52.83        -25.36                      0.39
+     0.00     60.00      0.62/1.12        1.00        True          48.78                  0/2      False         True           50.01          -53.01        -25.25                      0.25
+    90.00      0.00      0.69/0.97        1.00        True          45.86                  0/1      False         True           46.01          -53.17        -25.34                      0.03
+    90.00     30.00      0.76/1.32        2.00        True          44.80                  1/3      False         True           47.01          -52.87        -25.35                      0.50
+    90.00     60.00      0.92/1.41        2.00        True          43.34                  1/3      False         True           42.10          -53.01        -25.34                     -0.41
+  8 x 8 uniform  : meets 9/9; mean efficiency 45.35 %
+  8 x 8 per-elem : meets 9/9; mean efficiency 45.31 %; +1 dB needed at 0
+  8 x 8 beam power vs uniform: mean -0.05 dB, range -0.54 .. +0.50 dB
+
+plots -> /tmp/claude-0/s/348936392977/scratchpad/b2/main_wt/examples/out/ex20_per_element_backoff.png   (3502.1 s)

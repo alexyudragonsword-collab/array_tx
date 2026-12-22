@@ -25,3 +25,20 @@
 02:22:12 started os4 ex19 (est mem 4.0 GB; running 3, est 12.0 GB)
 02:31:31 scheduler v2 start; adopted: [('os4', 'ex17'), ('os4', 'ex18'), ('os4', 'ex19')]
 02:31:31 started os16 ex15 (est mem 4.8 GB; running 4, est 12.6 GB, available 12.5 GB)
+02:44:30 CONTAINER RESTARTED: lost in flight os4 ex17, ex18, ex19 and os16 ex15
+02:46:07 scheduler v2 start; adopted: []; hold ['ex15', 'ex16', 'ex17', 'ex18', 'ex19', 'ex20', 'ex21']
+02:46:07 started os4 ex17 (est mem 2.6 GB; running 1, est 2.6 GB, available 16.1 GB)
+02:46:37 started os4 ex18 (est mem 2.6 GB; running 2, est 5.2 GB, available 15.7 GB)
+02:47:07 started os4 ex19 (est mem 2.6 GB; running 3, est 7.8 GB, available 15.4 GB)
+02:47:37 started os4 ex20 (est mem 2.6 GB; running 4, est 10.4 GB, available 14.7 GB)
+02:56:50 scheduler v2 start; adopted: [('os4', 'ex17'), ('os4', 'ex18'), ('os4', 'ex19'), ('os4', 'ex20')]; hold []
+03:46:11 finished os4 ex20: ex20 exit 0  3504.2 s  peak 2.24 GB
+03:46:11 started os16 ex21 (est mem 1.2 GB; running 4, est 9.0 GB, available 10.4 GB)
+04:06:42 finished os4 ex19: ex19 exit 0  4766.9 s  peak 2.25 GB
+04:06:42 started os4 ex08 (est mem 2.6 GB; running 4, est 9.0 GB, available 11.5 GB)
+04:13:12 finished os4 ex08: ex08 exit 0  387.1 s  peak 3.18 GB
+04:13:12 started os4 ex11 (est mem 2.6 GB; running 4, est 9.0 GB, available 11.9 GB)
+04:27:52 finished os4 ex11: ex11 exit 0  875.4 s  peak 4.39 GB
+04:27:52 started os4 ex14 (est mem 2.6 GB; running 4, est 9.0 GB, available 11.7 GB)
+04:28:22 BLOCKED os16 ex11: estimated peak 12.3 GB
+04:30:23 scheduler v2 start; adopted: [('os16', 'ex21'), ('os4', 'ex14'), ('os4', 'ex17'), ('os4', 'ex18')]; hold []
