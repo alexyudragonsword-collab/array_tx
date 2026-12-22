@@ -103,3 +103,14 @@
 15:17:41 scheduler restarted: ex08 / ex09 / ex10 released (ex18 still has about 35 min to go); os16 ex06 still held for a hand start
 15:17:41 scheduler v2 start; adopted: [('os16', 'ex14'), ('os16', 'ex18')]; hold ['ex06']
 15:17:41 started os16 ex09 (est mem 8.2 GB; running 3, est 14.1 GB, available 12.4 GB)
+15:37:52 finished os16 ex09: ex09 exit 0  1209.6 s  peak 7.64 GB
+15:39:26 scheduler restarted: os16 ex06 released (starts by itself once ex18 is done and its 11 GB fit), ex08 / ex10 held until ex06 is over, so that ex06 is finished before ex14 reaches its 8 x 8 part
+15:39:26 scheduler v2 start; adopted: [('os16', 'ex14'), ('os16', 'ex18')]; hold ['ex08', 'ex10']
+15:42:46 finished os16 ex18: ex18 exit 0  5760.2 s  peak 4.23 GB
+15:42:46 started os16 ex06 (est mem 11.0 GB; running 2, est 12.0 GB, available 15.1 GB)
+17:59:00 CONTAINER RESTARTED (last file write 15:46:39, back up 17:58; the session was waiting on a question dialog, as at the 13:46 restart); os16 ex06 (4 min in) and ex14 (rerun, 1 h 36 min in) lost. ex14 held until it has a checkpoint.
+18:01:56 scheduler v2 start; adopted: []; hold ['ex14']
+18:01:56 started os16 ex06 (est mem 11.0 GB; running 1, est 11.0 GB, available 15.9 GB)
+18:07:26 ex14 has a checkpoint now (78aa049); b2_wt moved there; hold released; ex08 / ex10 wait for ex06's memory by the scheduler's own estimate
+18:07:26 scheduler v2 start; adopted: [('os16', 'ex06')]; hold []
+18:08:18 started os16 ex14 by hand (0.6 GB through its 4 x 1 parts; checkpointed now)

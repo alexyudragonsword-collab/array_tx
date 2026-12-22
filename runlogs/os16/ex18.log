@@ -189,3 +189,17 @@ Part 4 — 8 x 8 (4 symbols) design table, 0 / 30 / 60 deg, table margin 0.37 dB
   8 x 8 CFR 6.5 backoff 0: 0deg -52.8/46.0%  30deg -52.1/53.2%  60deg -19.5/52.0%
   8 x 8 CFR 6.5 backoff 1: 0deg -53.0/41.4%  30deg -53.2/48.6%  60deg -31.0/41.3%
   8 x 8 CFR 6.5 backoff 2: 0deg -52.9/37.1%  30deg -53.2/44.1%  60deg -37.7/37.4%
+  8 x 8 CFR 6.5 backoff 3: 0deg -52.9/33.2%  30deg -53.2/40.0%  60deg -45.7/34.2%
+  8 x 8 CFR 6.5 backoff 4: 0deg -52.9/29.7%  30deg -53.2/36.1%  60deg -52.9/30.9%
+  8 x 8 CFR 6.5 backoff 5: 0deg -52.8/26.5%  30deg -53.1/32.6%  60deg -53.1/27.9%
+
+  8 x 8 summary:
+                                   case  backoff dB @ 0/30/60  CFR dB @ 0/30/60  eta @ 0 %  eta @ 60 %  eta min %  angles changed
+---------------------------------------  --------------------  ----------------  ---------  ----------  ---------  --------------
+baseline (c1 -16 dB, 180 deg, c1y 0 dB)             0 / 0 / 2   6.5 / 6.5 / 6.5      50.90       43.21      43.21               0
+                         c1 phase 0 deg             3 / 2 / 1   6.5 / 6.5 / 6.5      36.48       48.72      36.48               3
+                        c1 phase 90 deg             1 / 1 / 2   6.5 / 6.5 / 6.5      45.85       43.26      43.26               2
+                          c1y_rel -3 dB             0 / 0 / 3   6.5 / 6.5 / 6.5      51.91       38.74      38.74               1
+             c1y_rel -3 dB, c1 -13.1 dB             0 / 0 / 3   6.5 / 6.5 / 6.5      46.04       34.16      34.16               1
+
+plots -> /tmp/claude-0/s/348936392977/scratchpad/b2/b2_wt/examples/out/ex18_coupling_shape.png   (5758.5 s)

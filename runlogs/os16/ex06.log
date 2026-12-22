@@ -1,0 +1,21 @@
+==============================================================================
+ex06  element count vs squint: when the pointing error becomes a beam EVM
+==============================================================================
+engine: dtc_openloop (topology polar, os 16, 4 grid samples per update) — 采样网格已收敛（每次更新 ≥ 4 个网格点；ex22：ACLR、scalar / per-tone EVM、可见带模板 os 32 与 os 16 差 ≤ 0.15 dB） (grid converged, >= 4 grid samples per update: ACLR, EVM and the visible-band mask, ex22) / 全幅模板（sem_full）：时钟镜像未滤波（没有输出滤波器模型），镜像电平 os 16 → 32 还动 0.56 dB，不能背书 (full-span mask: the clock images are unfiltered and still move 0.56 dB from os 16 to 32, not evidence)
+standard fr2_nr400: f0 28.0 GHz, BW 400 MHz, fs 7.86432 GS/s, 8 OFDM symbols (561152 samples)
+array: 4 x lambda/2 linear, coupling survey, max |S_kj| -16.0 dB
+  n=   4    0 deg: EVM ttd  -26.38  phase  -26.38  penalty +0.00 (pred +0.00)  per-tone phase  -27.00  [2.4 s]
+  n=   4   30 deg: EVM ttd  -26.35  phase  -26.36  penalty -0.01 (pred +0.00)  per-tone phase  -26.99  [3.0 s]
+  n=   4   60 deg: EVM ttd  -26.35  phase  -26.36  penalty -0.00 (pred +0.00)  per-tone phase  -26.98  [3.4 s]
+  n=   8    0 deg: EVM ttd  -26.23  phase  -26.23  penalty +0.00 (pred +0.00)  per-tone phase  -26.85  [5.5 s]
+  n=   8   30 deg: EVM ttd  -26.22  phase  -26.22  penalty -0.00 (pred +0.00)  per-tone phase  -26.86  [6.3 s]
+  n=   8   60 deg: EVM ttd  -26.20  phase  -26.19  penalty +0.00 (pred +0.00)  per-tone phase  -26.84  [4.8 s]
+  n=  16    0 deg: EVM ttd  -26.27  phase  -26.27  penalty +0.00 (pred +0.00)  per-tone phase  -26.88  [8.6 s]
+  n=  16   30 deg: EVM ttd  -26.23  phase  -26.23  penalty +0.01 (pred +0.00)  per-tone phase  -26.88  [9.8 s]
+  n=  16   60 deg: EVM ttd  -26.22  phase  -26.21  penalty +0.01 (pred +0.00)  per-tone phase  -26.88  [9.3 s]
+  n=  32    0 deg: EVM ttd  -26.23  phase  -26.23  penalty +0.00 (pred +0.00)  per-tone phase  -26.85  [16.6 s]
+  n=  32   30 deg: EVM ttd  -26.19  phase  -26.17  penalty +0.02 (pred +0.00)  per-tone phase  -26.85  [20.3 s]
+  n=  32   60 deg: EVM ttd  -26.19  phase  -26.10  penalty +0.09 (pred +0.03)  per-tone phase  -26.85  [18.7 s]
+  n=  64    0 deg: EVM ttd  -26.22  phase  -26.22  penalty +0.00 (pred +0.00)  per-tone phase  -26.84  [35.7 s]
+  n=  64   30 deg: EVM ttd  -26.17  phase  -26.03  penalty +0.15 (pred +0.06)  per-tone phase  -26.84  [42.9 s]
+  n=  64   60 deg: EVM ttd  -26.18  phase  -25.42  penalty +0.76 (pred +0.52)  per-tone phase  -26.83  [36.8 s]

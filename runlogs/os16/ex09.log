@@ -12,3 +12,55 @@ Part 1 — |1 + Gamma_k| per element (mean / std over time), no DPD:
   4 x 1 errors=True    0 deg: |1+G| edge 0.844  std max 0.0277  deltas 0.0203/0.00027  [6.2 s]
   4 x 1 errors=True   30 deg: |1+G| edge 0.919  std max 0.0142  deltas 0.0104/0.00008  [6.2 s]
   4 x 1 errors=True   60 deg: |1+G| edge 1.261  std max 0.0411  deltas 0.0441/0.00158  [6.3 s]
+  8 x 8 errors=False   0 deg: |1+G| edge 0.730 inner 0.633  std max 0.0601  deltas 0.0337/0.00041  [107.5 s]
+  8 x 8 errors=False  30 deg: |1+G| edge 0.791 inner 0.688  std max 0.0562  deltas 0.0298/0.00024  [100.8 s]
+  8 x 8 errors=False  60 deg: |1+G| edge 1.195 inner 1.298  std max 0.0501  deltas 0.0460/0.00194  [101.6 s]
+  8 x 8 errors=True    0 deg: |1+G| edge 0.732 inner 0.635  std max 0.0702  deltas 0.0341/0.00056  [122.4 s]
+  8 x 8 errors=True   30 deg: |1+G| edge 0.794 inner 0.691  std max 0.0682  deltas 0.0301/0.00040  [143.9 s]
+  8 x 8 errors=True   60 deg: |1+G| edge 1.195 inner 1.297  std max 0.0640  deltas 0.0470/0.00257  [134.2 s]
+array  errors  beam deg  mean edge  mean inner  max std  max |Gamma|  delta 1  delta 2     EVM   ACLR1       s
+-----  ------  --------  ---------  ----------  -------  -----------  -------  -------  ------  ------  ------
+4 x 1   False      0.00       0.84         nan     0.03         0.42     0.02     0.00  -27.24  -41.09    5.11
+4 x 1   False     30.00       0.93         nan     0.01         0.43     0.01     0.00  -26.79  -39.38    5.56
+4 x 1   False     60.00       1.27         nan     0.04         0.82     0.05     0.00  -23.53  -32.48    5.70
+4 x 1    True      0.00       0.84         nan     0.03         0.42     0.02     0.00  -27.33  -41.53    6.19
+4 x 1    True     30.00       0.92         nan     0.01         0.46     0.01     0.00  -26.94  -39.93    6.24
+4 x 1    True     60.00       1.26         nan     0.04         0.77     0.04     0.00  -23.81  -32.92    6.30
+8 x 8   False      0.00       0.73        0.63     0.06         1.00     0.03     0.00  -27.79  -45.55  107.48
+8 x 8   False     30.00       0.79        0.69     0.06         1.00     0.03     0.00  -27.67  -44.32  100.79
+8 x 8   False     60.00       1.20        1.30     0.05         1.00     0.05     0.00  -23.60  -32.59  101.65
+8 x 8    True      0.00       0.73        0.64     0.07         1.00     0.03     0.00  -27.77  -45.32  122.38
+8 x 8    True     30.00       0.79        0.69     0.07         1.00     0.03     0.00  -27.63  -44.06  143.91
+8 x 8    True     60.00       1.19        1.30     0.06         1.00     0.05     0.00  -23.55  -32.52  134.18
+
+Part 2 — three schemes at their training angle, load pull off vs on (4 x 1, errors on; OTA beam ACLR1 dBc / EVM dB):
+beam deg               scheme  ACLR1 off  ACLR1 on  EVM off  EVM on
+--------  -------------------  ---------  --------  -------  ------
+    0.00               no DPD     -38.11    -41.53   -26.38  -27.33
+    0.00  per-element ILA-GMP     -45.86    -49.73   -28.02  -28.21
+    0.00  array ILA-GMP (OTA)     -45.78    -49.67   -28.02  -28.21
+   30.00               no DPD     -38.07    -39.93   -26.36  -26.94
+   30.00  per-element ILA-GMP     -45.79    -48.25   -28.01  -28.13
+   30.00  array ILA-GMP (OTA)     -45.70    -48.17   -28.00  -28.13
+   60.00               no DPD     -38.06    -32.92   -26.36  -23.81
+   60.00  per-element ILA-GMP     -45.77    -37.68   -28.01  -26.89
+   60.00  array ILA-GMP (OTA)     -45.68    -37.60   -28.01  -26.89
+  0 deg: array - per-element ACLR1 = +0.06 dB with load pull (+0.08 without)
+  30 deg: array - per-element ACLR1 = +0.08 dB with load pull (+0.10 without)
+  60 deg: array - per-element ACLR1 = +0.09 dB with load pull (+0.09 without)
+
+Part 3 — DPD trained at 0 deg, applied at 30 / 60 deg without retraining (load pull on), vs retrained:
+             scheme  beam deg  ACLR1 trained@0  ACLR1 retrained  penalty  EVM trained@0  EVM retrained
+-------------------  --------  ---------------  ---------------  -------  -------------  -------------
+per-element ILA-GMP     30.00           -47.64           -48.25     0.61         -28.04         -28.13
+per-element ILA-GMP     60.00           -35.16           -37.68     2.52         -25.08         -26.89
+array ILA-GMP (OTA)     30.00           -47.74           -48.17     0.43         -28.05         -28.13
+array ILA-GMP (OTA)     60.00           -35.19           -37.60     2.41         -25.09         -26.89
+  control, load pull OFF: per-element ILA-GMP trained@0 used@60: -0.00 dB vs retrained
+  control, load pull OFF: array ILA-GMP (OTA) trained@0 used@60: -0.07 dB vs retrained
+
+Part 4 — the deviation-driven residual: errors on vs off, 60 deg, load pull on:
+  errors=False: per-element -36.79  array -36.77  diff +0.02 dBc  (|1+G| std max 0.0486)
+  errors=True : per-element -37.68  array -37.60  diff +0.09 dBc  (|1+G| std max 0.0437)
+
+plots -> /tmp/claude-0/s/348936392977/scratchpad/b2/b2_wt/examples/out/ex09_load_pull.png   (1207.8 s)
