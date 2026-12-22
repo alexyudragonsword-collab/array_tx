@@ -10,8 +10,8 @@ limits): ACLR1 <= -45 dBc at the beam (about what the array reaches without
 load modulation), EVM <= -25 dB (3 dB inside the 64-QAM 8 % limit, -21.9 dB,
 TS 38.101-2).  The per-element DPD is retrained at each angle (the table
 entry); the table's interpolation loss between entries is carried as an ACLR
-margin per array (ex14: +0.30 dB on 4 x 1 with nine banks; ex15: +0.35 dB on
-8 x 8 with ten).  The 60 deg setting used as the fixed baseline is checked
+margin per array (on os 16 -- ex14: +0.31 dB on 4 x 1 with nine banks; ex15:
++0.37 dB on 8 x 8 with ten).  The 60 deg setting used as the fixed baseline is checked
 against the targets at every angle; where it fails, no gain is claimed.
 
 For each angle: the Pareto front of ACLR1 vs array efficiency over

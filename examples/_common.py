@@ -250,9 +250,11 @@ def edge_mask(geom):
 #: design targets (source: assumed -- design choices, not specification limits)
 ACLR_TARGET_DBC = -45.0
 EVM_TARGET_DB = -25.0
-#: the DPD table's worst interpolation loss, per array (ex14: 4 x 1 nine banks;
-#: ex15: 8 x 8 ten banks) -- carried as an ACLR margin
-TABLE_MARGIN_DB = {"4 x 1": 0.30, "8 x 8": 0.35}
+#: the DPD table's worst interpolation loss, per array, as measured on the
+#: examples' grid (os 16; ex14: 4 x 1 nine banks +0.31 dB; ex15: 8 x 8 ten
+#: banks +0.37 dB) -- carried as an ACLR margin.  On os 4 the same two tables
+#: lose 0.30 / 0.35 dB.
+TABLE_MARGIN_DB = {"4 x 1": 0.31, "8 x 8": 0.37}
 
 
 def design_sweep(cfg_path, angles, backoffs, cfrs, *, n_symbols=None, label="", tweak=None):
