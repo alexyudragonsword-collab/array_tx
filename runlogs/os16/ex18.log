@@ -118,10 +118,10 @@ Part 3 — 4 x 1 design table (per-element DPD retrained per angle, load pull on
 ----------------  --------------------------  ---------------------------  ---------  ----------  ---------  --------------
 c1 phase 180 deg           0 / 0 / 0 / 1 / 2  6.5 / 6.5 / 7.5 / 6.5 / 6.5      55.27       43.91      43.91               0
  c1 phase 90 deg           1 / 1 / 1 / 1 / 1  6.5 / 6.5 / 6.5 / 6.5 / 6.5      50.30       48.77      48.77               4
-  c1 phase 0 deg           1 / 1 / 1 / 0 / 0  7.5 / 7.5 / 6.5 / 6.5 / 6.5      46.14       54.13      46.03               5
+  c1 phase 0 deg           1 / 2 / 1 / 0 / 0  7.5 / 6.5 / 6.5 / 6.5 / 6.5      46.14       54.13      45.58               5
 c1 phase 270 deg           1 / 1 / 1 / 1 / 1  6.5 / 6.5 / 6.5 / 6.5 / 6.5      50.30       48.71      48.71               4
 
-Part 4 — 8 x 8 (4 symbols) design table, 0 / 30 / 60 deg, table margin 0.35 dB:
+Part 4 — 8 x 8 (4 symbols) design table, 0 / 30 / 60 deg, table margin 0.37 dB:
 
   case: baseline (c1 -16 dB, 180 deg, c1y 0 dB)
   8 x 8 CFR 8.5 backoff 0: 0deg -52.3/43.2%  30deg -51.6/46.8%  60deg -36.4/44.1%
@@ -171,3 +171,12 @@ Part 4 — 8 x 8 (4 symbols) design table, 0 / 30 / 60 deg, table margin 0.35 dB
   8 x 8 CFR 8.5 backoff 2: 0deg -52.9/36.2%  30deg -53.0/39.2%  60deg -45.7/36.3%
   8 x 8 CFR 8.5 backoff 3: 0deg -52.8/32.6%  30deg -53.0/35.5%  60deg -52.2/33.0%
   8 x 8 CFR 8.5 backoff 4: 0deg -52.7/29.3%  30deg -53.0/32.1%  60deg -53.0/29.9%
+  8 x 8 CFR 8.5 backoff 5: 0deg -52.7/26.4%  30deg -52.9/28.9%  60deg -53.0/27.0%
+  8 x 8 CFR 6.5 backoff 0: 0deg -52.5/51.9%  30deg -51.0/54.9%  60deg -30.1/49.4%
+  8 x 8 CFR 6.5 backoff 1: 0deg -53.1/47.3%  30deg -53.2/50.4%  60deg -37.1/45.9%
+  8 x 8 CFR 6.5 backoff 2: 0deg -53.1/42.8%  30deg -53.3/45.9%  60deg -44.5/42.4%
+  8 x 8 CFR 6.5 backoff 3: 0deg -53.1/38.7%  30deg -53.2/41.8%  60deg -53.0/38.7%
+  8 x 8 CFR 6.5 backoff 4: 0deg -53.0/34.9%  30deg -53.2/37.9%  60deg -53.2/35.2%
+  8 x 8 CFR 6.5 backoff 5: 0deg -53.0/31.4%  30deg -53.2/34.3%  60deg -53.2/31.9%
+
+  case: c1y_rel -3 dB, c1 -13.1 dB

@@ -93,3 +93,4 @@ uniform 7.5      9  angle           0.35   40.00          0.08
  uniform 30      3  angle           5.42   35.00          1.66
 
 Part 3 — the winner on 8 x 8 (4 symbols, per-element DPD, at its 9 grid angles and the 8 midpoints):
+  8 x 8: m(theta) = mean |1+Gamma|: 0.0:0.677  7.5:0.662  15.0:0.637  22.5:0.650  30.0:0.736  37.5:0.880  45.0:1.037  52.5:1.166  60.0:1.253

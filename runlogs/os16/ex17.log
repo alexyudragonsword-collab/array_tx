@@ -4,7 +4,7 @@ ex17  design-table sensitivity: coupling, kappa, targets
 engine: dtc_openloop (topology polar, os 16, 4 grid samples per update) — 采样网格已收敛（每次更新 ≥ 4 个网格点；ex22：ACLR、scalar / per-tone EVM、可见带模板 os 32 与 os 16 差 ≤ 0.15 dB） (grid converged, >= 4 grid samples per update: ACLR, EVM and the visible-band mask, ex22) / 全幅模板（sem_full）：时钟镜像未滤波（没有输出滤波器模型），镜像电平 os 16 → 32 还动 0.56 dB，不能背书 (full-span mask: the clock images are unfiltered and still move 0.56 dB from os 16 to 32, not evidence)
 standard fr2_nr400: f0 28.0 GHz, BW 400 MHz, fs 7.86432 GS/s, 8 OFDM symbols (561152 samples)
 array: 4 x lambda/2 linear, coupling survey, max |S_kj| -16.0 dB
-  baseline targets: ACLR1 <= -45.0 dBc (+0.3 dB table margin), EVM <= -25.0 dB; all assumed
+  baseline targets: ACLR1 <= -45.0 dBc (+0.31 dB table margin), EVM <= -25.0 dB; all assumed
 
   case: baseline (c1 -16 dB, kappa 1)
   4 x 1 CFR 8.5 backoff 0: 0deg -49.7/47.4%  15deg -49.9/47.4%  30deg -48.2/47.5%  45deg -42.1/46.4%  60deg -37.7/44.6%
@@ -106,7 +106,7 @@ ACLR -45 dBc (baseline)                      0 / 0 / 0 / 1 / 2             6.50 
   coupling -20 dB                 : 0deg CFR 6.5 BO 0.0 -> 55.5%  15deg CFR 6.5 BO 0.0 -> 55.5%  30deg CFR 7.5 BO 0.0 -> 51.6%  45deg CFR 6.5 BO 1.0 -> 50.5%  60deg CFR 7.5 BO 1.0 -> 46.1%
   kappa 0.5                       : 0deg CFR 7.5 BO 0.0 -> 51.1%  15deg CFR 7.5 BO 0.0 -> 51.0%  30deg CFR 7.5 BO 0.0 -> 51.2%  45deg CFR 6.5 BO 1.0 -> 49.9%  60deg CFR 6.5 BO 1.0 -> 48.4%
 
-Part 3 — 8 x 8 (4 symbols), the same physical cases on a coarser grid (table margin 0.35 dB):
+Part 3 — 8 x 8 (4 symbols), the same physical cases on a coarser grid (table margin 0.37 dB):
 
   case: baseline (c1 -16 dB, kappa 1)
   8 x 8 CFR 8.5 backoff 0: 0deg -52.3/43.2%  30deg -51.6/46.8%  60deg -36.4/44.1%
@@ -149,3 +149,10 @@ Part 3 — 8 x 8 (4 symbols), the same physical cases on a coarser grid (table m
 
   case: kappa 0.5
   8 x 8 CFR 8.5 backoff 0: 0deg -49.5/43.0%  30deg -48.5/46.5%  60deg -40.3/44.8%
+  8 x 8 CFR 8.5 backoff 1: 0deg -52.8/38.9%  30deg -53.0/42.4%  60deg -46.6/41.0%
+  8 x 8 CFR 8.5 backoff 2: 0deg -52.8/35.1%  30deg -53.0/38.5%  60deg -52.7/37.3%
+  8 x 8 CFR 8.5 backoff 3: 0deg -52.8/31.6%  30deg -53.0/34.8%  60deg -53.0/33.8%
+  8 x 8 CFR 8.5 backoff 4: 0deg -52.7/28.4%  30deg -53.0/31.4%  60deg -53.0/30.6%
+  8 x 8 CFR 6.5 backoff 0: 0deg -49.6/50.5%  30deg -47.8/54.0%  60deg -36.9/51.5%
+  8 x 8 CFR 6.5 backoff 1: 0deg -53.0/46.0%  30deg -53.2/49.5%  60deg -46.0/47.7%
+  8 x 8 CFR 6.5 backoff 2: 0deg -53.0/41.6%  30deg -53.2/45.2%  60deg -53.2/43.7%

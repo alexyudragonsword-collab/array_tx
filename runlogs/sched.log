@@ -81,3 +81,12 @@
 11:29:47 finished os16 ex20: ex20 exit 0  4451.1 s  peak 4.20 GB
 11:30:25 started os16 ex13 by hand (a core idle)
 12:21:09 finished os16 ex13: ex13 exit 0  3042.1 s  peak 5.19 GB
+13:46:01 finished os16 ex18: ex18 exit 1  16946.1 s  peak 4.39 GB
+14:03:12 b2_wt moved to eb8f020 (os 16 table margins 0.31 / 0.37); os16/ex16, ex19, ex20, ex21 logs replaced by their cache re-derivations with the new margins (os16m)
+14:03:12 os16 ex18 FAILED at its last case (c1y_rel -3 dB, c1 -13 dB: not passive on the os 16 band); held (B2_HOLD) until the user decides
+14:03:12 CONTAINER RESTARTED (uptime 55 s); scheduler restarted
+14:03:12 scheduler v2 start; adopted: []; hold ['ex18']
+14:03:12 started os16 ex17 (est mem 4.8 GB; running 1, est 4.8 GB, available 16.1 GB)
+14:06:43 user ruled: ex18's last case moves to -13.1 dB (42aefc9); b2_wt moved there; hold on ex18 released; scheduler restarted
+14:06:43 scheduler v2 start; adopted: [('os16', 'ex17')]; hold []
+14:06:43 started os16 ex18 (est mem 4.9 GB; running 2, est 9.7 GB, available 14.2 GB)

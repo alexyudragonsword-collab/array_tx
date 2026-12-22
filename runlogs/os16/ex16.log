@@ -4,7 +4,7 @@ ex16  scan design table: backoff / CFR / DPD table per scan angle, priced in dra
 engine: dtc_openloop (topology polar, os 16, 4 grid samples per update) — 采样网格已收敛（每次更新 ≥ 4 个网格点；ex22：ACLR、scalar / per-tone EVM、可见带模板 os 32 与 os 16 差 ≤ 0.15 dB） (grid converged, >= 4 grid samples per update: ACLR, EVM and the visible-band mask, ex22) / 全幅模板（sem_full）：时钟镜像未滤波（没有输出滤波器模型），镜像电平 os 16 → 32 还动 0.56 dB，不能背书 (full-span mask: the clock images are unfiltered and still move 0.56 dB from os 16 to 32, not evidence)
 standard fr2_nr400: f0 28.0 GHz, BW 400 MHz, fs 7.86432 GS/s, 8 OFDM symbols (561152 samples)
 array: 4 x lambda/2 linear, coupling survey, max |S_kj| -16.0 dB
-  targets (assumed design choices): ACLR1 <= -45.0 dBc with the DPD table margin (4 x 1 0.3 dB, 8 x 8 0.35 dB: ex14 / ex15), EVM <= -25.0 dB
+  targets (assumed design choices): ACLR1 <= -45.0 dBc with the DPD table margin (4 x 1 0.31 dB, 8 x 8 0.37 dB: ex14 / ex15), EVM <= -25.0 dB
 
 Part 1 — 4 x 1 full burst, per-element DPD retrained per angle, load pull on (ACLR1 dBc / array efficiency, Gamma in):
   4 x 1 CFR 8.5 backoff 0: 0deg -49.7/47.4%  15deg -49.9/47.4%  30deg -48.2/47.5%  45deg -42.1/46.4%  60deg -37.7/44.6%
@@ -42,4 +42,4 @@ array  beam deg  CFR dB  backoff dB   ACLR1     EVM  eta %  eta fixed %  fixed m
   4 x 1: adapting backoff / CFR to the scan angle instead of the 60 deg setting everywhere gains 0 deg +8.9, 15 deg +8.9, 30 deg +4.8, 45 deg +4.1, 60 deg +0.0 efficiency points
   8 x 8: adapting backoff / CFR to the scan angle instead of the 60 deg setting everywhere gains 0 deg +9.1, 30 deg +9.0, 60 deg +0.0 efficiency points
 
-plots -> /tmp/claude-0/s/348936392977/scratchpad/b2/b2_wt/examples/out/ex16_scan_design.png   (0.4 s)
+plots -> /tmp/claude-0/s/348936392977/scratchpad/b2/b2m_wt/examples/out/ex16_scan_design.png   (0.5 s)

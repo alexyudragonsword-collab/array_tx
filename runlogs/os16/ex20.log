@@ -91,4 +91,4 @@ phase deg  beam deg  |1+G| min/max  uniform BO  uniform ok  uniform eta %  per-e
   8 x 8 per-elem : meets 9/9; mean efficiency 45.27 %; +1 dB needed at 0
   8 x 8 beam power vs uniform: mean -0.05 dB, range -0.54 .. +0.50 dB
 
-plots -> /tmp/claude-0/s/348936392977/scratchpad/b2/b2_wt/examples/out/ex20_per_element_backoff.png   (4449.0 s)
+plots -> /tmp/claude-0/s/348936392977/scratchpad/b2/b2m_wt/examples/out/ex20_per_element_backoff.png   (16.2 s)

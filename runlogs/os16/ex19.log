@@ -119,4 +119,4 @@ phase deg  beam deg  |1+G|  extrapolated  angle table BO  angle table ok  angle 
   8 x 8 worst case  : meets the targets at 6/6 (phase, angle) points; efficiency where it meets: worst 36.48 %, mean 41.74 %
   8 x 8 oracle      : meets the targets at 6/6 (phase, angle) points; efficiency where it meets: worst 36.48 %, mean 44.54 %
 
-plots -> /tmp/claude-0/s/348936392977/scratchpad/b2/b2_wt/examples/out/ex19_phase_robust_design.png   (13217.2 s)
+plots -> /tmp/claude-0/s/348936392977/scratchpad/b2/b2m_wt/examples/out/ex19_phase_robust_design.png   (11.9 s)
