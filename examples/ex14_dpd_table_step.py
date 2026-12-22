@@ -28,7 +28,8 @@ with the array DPD and on 8 x 8.
 """
 import numpy as np
 
-from _common import aclr_at, bracket, element_loads, SCHEME_LABELS, banner, done, plt, smoke, study_config
+from _common import (aclr_at, bank_in, bank_out, bracket, element_loads, SCHEME_LABELS, banner, done, plt, resumable, smoke,
+                     study_config)
 from arraytx import ArraySim
 from arraytx.dpd import blend_banks
 from arraytx.report import table
@@ -110,9 +111,12 @@ def study(path, scheme, grids, evals, n_symbols=None, label="", curvature=(), mo
     angles = sorted({float(a) for g in grids.values() for a in g} | {float(a) for a in evals})
     retrained = {}
     for th in angles:
-        r = sim.run(th, scheme, conducted_diagnostics=False)
-        retrained[th] = (r.dpd, r.beam.aclr1_db)            # only what the tables use: not the 64-element results
-        del r                                                # ... and not during the next run either (2 GB on the os 16 grid)
+        def retrain(th=th):
+            r = sim.run(th, scheme, conducted_diagnostics=False)
+            return bank_out(r.dpd), r.beam.aclr1_db          # only what the tables use: not the 64-element results (2 GB on os 16)
+        # checkpointed (opt-in, ARRAYTX_RESUME): this example runs for five hours on the os 16 grid
+        dpd, aclr = resumable("ex14_retrain", sim.cfg, (n_symbols, scheme, th), retrain)
+        retrained[th] = (bank_in(dpd, sim.cfg), aclr)
         if th not in mload:
             mload[th] = m_of(sim, th)
     print(f"  {label}: m(theta) = mean |1+Gamma|: " + "  ".join(f"{t:.1f}:{mload[t]:.3f}" for t in angles if t in evals[::2]), flush=True)
@@ -126,7 +130,9 @@ def study(path, scheme, grids, evals, n_symbols=None, label="", curvature=(), mo
             losses = []
             for th in evals:
                 ref = retrained[float(th)][1]
-                losses.append(aclr_at(sim, table_bank(banks, grid, float(th), mode, m), float(th)) - ref)
+                bank = table_bank(banks, grid, float(th), mode, m)
+                losses.append(resumable("ex14_score", sim.cfg, (n_symbols, scheme, tuple(grid), mode, float(th)),
+                                        lambda: aclr_at(sim, bank, float(th))) - ref)
             worst = int(np.argmax(losses))
             rows.append({"table": name, "banks": len(grid), "rule": mode, "worst loss dB": losses[worst], "at deg": evals[worst],
                          "mean loss dB": float(np.mean(losses)), "losses": losses})
