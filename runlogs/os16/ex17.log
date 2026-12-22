@@ -1,0 +1,114 @@
+==============================================================================
+ex17  design-table sensitivity: coupling, kappa, targets
+==============================================================================
+engine: dtc_openloop (topology polar, os 16, 4 grid samples per update) — 采样网格已收敛（每次更新 ≥ 4 个网格点；ex22：ACLR、scalar / per-tone EVM、可见带模板 os 32 与 os 16 差 ≤ 0.15 dB） (grid converged, >= 4 grid samples per update: ACLR, EVM and the visible-band mask, ex22) / 全幅模板（sem_full）：时钟镜像未滤波（没有输出滤波器模型），镜像电平 os 16 → 32 还动 0.56 dB，不能背书 (full-span mask: the clock images are unfiltered and still move 0.56 dB from os 16 to 32, not evidence)
+standard fr2_nr400: f0 28.0 GHz, BW 400 MHz, fs 7.86432 GS/s, 8 OFDM symbols (561152 samples)
+array: 4 x lambda/2 linear, coupling survey, max |S_kj| -16.0 dB
+  baseline targets: ACLR1 <= -45.0 dBc (+0.3 dB table margin), EVM <= -25.0 dB; all assumed
+
+  case: baseline (c1 -16 dB, kappa 1)
+  4 x 1 CFR 8.5 backoff 0: 0deg -49.7/47.4%  15deg -49.9/47.4%  30deg -48.2/47.5%  45deg -42.1/46.4%  60deg -37.7/44.6%
+  4 x 1 CFR 8.5 backoff 1: 0deg -50.9/43.3%  15deg -50.9/43.2%  30deg -50.9/43.4%  45deg -48.6/42.6%  60deg -43.2/41.0%
+  4 x 1 CFR 8.5 backoff 2: 0deg -50.9/39.3%  15deg -50.9/39.3%  30deg -50.9/39.5%  45deg -50.9/38.8%  60deg -49.2/37.4%
+  4 x 1 CFR 8.5 backoff 3: 0deg -50.9/35.7%  15deg -50.9/35.6%  30deg -50.8/35.9%  45deg -50.9/35.2%  60deg -50.9/34.0%
+  4 x 1 CFR 8.5 backoff 4: 0deg -50.9/32.3%  15deg -50.8/32.2%  30deg -50.8/32.5%  45deg -50.8/31.9%  60deg -50.9/30.8%
+  4 x 1 CFR 8.5 backoff 5: 0deg -50.8/29.2%  15deg -50.8/29.1%  30deg -50.8/29.4%  45deg -50.8/28.9%  60deg -50.9/27.8%
+  4 x 1 CFR 7.5 backoff 0: 0deg -49.4/51.3%  15deg -49.7/51.3%  30deg -47.1/51.4%  45deg -39.7/50.0%  60deg -35.3/47.8%
+  4 x 1 CFR 7.5 backoff 1: 0deg -51.0/47.0%  15deg -51.0/46.9%  30deg -51.0/47.1%  45deg -48.2/46.1%  60deg -41.2/44.3%
+  4 x 1 CFR 7.5 backoff 2: 0deg -51.0/42.8%  15deg -51.0/42.7%  30deg -50.9/43.0%  45deg -50.9/42.1%  60deg -48.9/40.6%
+  4 x 1 CFR 7.5 backoff 3: 0deg -51.0/38.9%  15deg -51.0/38.8%  30deg -50.9/39.1%  45deg -50.9/38.4%  60deg -51.0/37.0%
+  4 x 1 CFR 7.5 backoff 4: 0deg -50.9/35.3%  15deg -50.9/35.2%  30deg -50.9/35.5%  45deg -50.9/34.9%  60deg -51.0/33.6%
+  4 x 1 CFR 7.5 backoff 5: 0deg -50.9/31.9%  15deg -50.9/31.8%  30deg -50.8/32.1%  45deg -50.9/31.6%  60deg -51.0/30.5%
+  4 x 1 CFR 6.5 backoff 0: 0deg -49.1/55.3%  15deg -49.5/55.2%  30deg -46.2/55.2%  45deg -37.8/53.5%  60deg -33.6/51.0%
+  4 x 1 CFR 6.5 backoff 1: 0deg -51.0/50.8%  15deg -51.0/50.7%  30deg -51.0/50.9%  45deg -47.9/49.6%  60deg -39.7/47.6%
+  4 x 1 CFR 6.5 backoff 2: 0deg -51.0/46.4%  15deg -51.0/46.3%  30deg -51.0/46.5%  45deg -50.9/45.6%  60deg -49.0/43.9%
+  4 x 1 CFR 6.5 backoff 3: 0deg -51.0/42.3%  15deg -51.0/42.2%  30deg -51.0/42.4%  45deg -50.9/41.6%  60deg -51.0/40.1%
+  4 x 1 CFR 6.5 backoff 4: 0deg -51.0/38.4%  15deg -51.0/38.3%  30deg -50.9/38.6%  45deg -50.9/37.9%  60deg -51.0/36.6%
+  4 x 1 CFR 6.5 backoff 5: 0deg -51.0/34.8%  15deg -50.9/34.7%  30deg -50.9/35.0%  45deg -50.9/34.4%  60deg -51.0/33.2%
+
+  case: coupling -13 dB
+  4 x 1 CFR 8.5 backoff 0: 0deg -50.4/46.7%  15deg -50.6/46.6%  30deg -49.0/47.1%  45deg -40.5/45.2%  60deg -32.4/41.4%
+  4 x 1 CFR 8.5 backoff 1: 0deg -50.9/42.5%  15deg -50.9/42.4%  30deg -50.8/42.9%  45deg -46.6/41.4%  60deg -39.4/38.3%
+  4 x 1 CFR 8.5 backoff 2: 0deg -50.9/38.6%  15deg -50.9/38.4%  30deg -50.8/39.0%  45deg -50.7/37.7%  60deg -44.9/34.9%
+  4 x 1 CFR 8.5 backoff 3: 0deg -50.9/34.9%  15deg -50.9/34.8%  30deg -50.8/35.4%  45deg -50.8/34.2%  60deg -50.1/31.7%
+  4 x 1 CFR 8.5 backoff 4: 0deg -50.9/31.6%  15deg -50.8/31.4%  30deg -50.8/32.0%  45deg -50.8/31.0%  60deg -50.9/28.7%
+  4 x 1 CFR 8.5 backoff 5: 0deg -50.8/28.5%  15deg -50.8/28.4%  30deg -50.7/28.9%  45deg -50.8/28.0%  60deg -50.9/25.9%
+  4 x 1 CFR 7.5 backoff 0: 0deg -50.3/50.6%  15deg -50.6/50.5%  30deg -48.2/50.9%  45deg -38.0/48.6%  60deg -27.5/44.7%
+  4 x 1 CFR 7.5 backoff 1: 0deg -51.0/46.2%  15deg -51.0/46.1%  30deg -50.9/46.6%  45deg -45.3/44.8%  60deg -37.1/41.3%
+  4 x 1 CFR 7.5 backoff 2: 0deg -51.0/42.1%  15deg -51.0/41.9%  30deg -50.9/42.5%  45deg -50.8/41.0%  60deg -43.2/37.9%
+  4 x 1 CFR 7.5 backoff 3: 0deg -51.0/38.2%  15deg -50.9/38.0%  30deg -50.9/38.6%  45deg -50.9/37.3%  60deg -50.4/34.6%
+  4 x 1 CFR 7.5 backoff 4: 0deg -50.9/34.5%  15deg -50.9/34.4%  30deg -50.8/35.0%  45deg -50.8/33.8%  60deg -50.9/31.3%
+  4 x 1 CFR 7.5 backoff 5: 0deg -50.9/31.2%  15deg -50.9/31.1%  30deg -50.8/31.6%  45deg -50.8/30.6%  60deg -50.9/28.3%
+  4 x 1 CFR 6.5 backoff 0: 0deg -50.2/54.6%  15deg -50.6/54.5%  30deg -47.6/54.8%  45deg -36.1/52.0%  60deg -25.2/48.5%
+  4 x 1 CFR 6.5 backoff 1: 0deg -51.0/50.1%  15deg -51.0/49.9%  30deg -50.9/50.4%  45deg -44.4/48.3%  60deg -35.5/44.5%
+  4 x 1 CFR 6.5 backoff 2: 0deg -51.0/45.7%  15deg -51.0/45.5%  30deg -50.9/46.1%  45deg -50.8/44.4%  60deg -41.8/41.1%
+  4 x 1 CFR 6.5 backoff 3: 0deg -51.0/41.5%  15deg -51.0/41.4%  30deg -50.9/41.9%  45deg -50.9/40.5%  60deg -50.6/37.5%
+  4 x 1 CFR 6.5 backoff 4: 0deg -51.0/37.6%  15deg -51.0/37.5%  30deg -50.9/38.1%  45deg -50.9/36.8%  60deg -50.9/34.1%
+  4 x 1 CFR 6.5 backoff 5: 0deg -50.9/34.1%  15deg -50.9/33.9%  30deg -50.8/34.5%  45deg -50.9/33.4%  60deg -50.9/30.9%
+
+  case: coupling -20 dB
+  4 x 1 CFR 8.5 backoff 0: 0deg -48.7/47.8%  15deg -48.8/47.8%  30deg -47.5/47.8%  45deg -43.5/47.2%  60deg -40.6/46.4%
+  4 x 1 CFR 8.5 backoff 1: 0deg -50.9/43.7%  15deg -50.9/43.6%  30deg -50.9/43.7%  45deg -50.0/43.3%  60deg -47.0/42.6%
+  4 x 1 CFR 8.5 backoff 2: 0deg -50.9/39.7%  15deg -50.9/39.7%  30deg -50.9/39.8%  45deg -50.9/39.5%  60deg -50.9/38.9%
+  4 x 1 CFR 8.5 backoff 3: 0deg -50.9/36.1%  15deg -50.9/36.0%  30deg -50.9/36.1%  45deg -50.9/35.9%  60deg -50.9/35.4%
+  4 x 1 CFR 8.5 backoff 4: 0deg -50.9/32.7%  15deg -50.8/32.7%  30deg -50.9/32.7%  45deg -50.9/32.5%  60deg -50.9/32.1%
+  4 x 1 CFR 8.5 backoff 5: 0deg -50.8/29.5%  15deg -50.8/29.5%  30deg -50.8/29.6%  45deg -50.8/29.4%  60deg -50.9/29.0%
+  4 x 1 CFR 7.5 backoff 0: 0deg -47.7/51.6%  15deg -48.0/51.6%  30deg -46.0/51.6%  45deg -41.2/50.8%  60deg -38.3/49.9%
+  4 x 1 CFR 7.5 backoff 1: 0deg -51.0/47.3%  15deg -51.0/47.3%  30deg -51.0/47.4%  45deg -50.1/46.8%  60deg -45.9/46.1%
+  4 x 1 CFR 7.5 backoff 2: 0deg -51.0/43.2%  15deg -51.0/43.2%  30deg -51.0/43.2%  45deg -51.0/42.8%  60deg -51.0/42.2%
+  4 x 1 CFR 7.5 backoff 3: 0deg -51.0/39.3%  15deg -51.0/39.3%  30deg -51.0/39.4%  45deg -51.0/39.0%  60deg -51.0/38.5%
+  4 x 1 CFR 7.5 backoff 4: 0deg -50.9/35.7%  15deg -50.9/35.6%  30deg -50.9/35.7%  45deg -51.0/35.5%  60deg -51.0/35.0%
+  4 x 1 CFR 7.5 backoff 5: 0deg -50.9/32.3%  15deg -50.9/32.3%  30deg -50.9/32.4%  45deg -50.9/32.1%  60deg -51.0/31.7%
+  4 x 1 CFR 6.5 backoff 0: 0deg -47.0/55.5%  15deg -47.3/55.5%  30deg -44.8/55.4%  45deg -39.4/54.5%  60deg -36.4/53.3%
+  4 x 1 CFR 6.5 backoff 1: 0deg -51.0/51.1%  15deg -51.0/51.1%  30deg -51.0/51.1%  45deg -50.2/50.5%  60deg -45.1/49.6%
+  4 x 1 CFR 6.5 backoff 2: 0deg -51.0/46.8%  15deg -51.0/46.8%  30deg -51.0/46.8%  45deg -51.0/46.3%  60deg -51.0/45.6%
+  4 x 1 CFR 6.5 backoff 3: 0deg -51.0/42.7%  15deg -51.0/42.6%  30deg -51.0/42.7%  45deg -51.0/42.3%  60deg -51.0/41.7%
+  4 x 1 CFR 6.5 backoff 4: 0deg -51.0/38.8%  15deg -51.0/38.8%  30deg -51.0/38.9%  45deg -51.0/38.5%  60deg -51.0/38.0%
+  4 x 1 CFR 6.5 backoff 5: 0deg -50.9/35.2%  15deg -50.9/35.2%  30deg -50.9/35.3%  45deg -51.0/35.0%  60deg -51.0/34.5%
+
+  case: kappa 0.5
+  4 x 1 CFR 8.5 backoff 0: 0deg -48.1/47.3%  15deg -48.3/47.2%  30deg -47.1/47.4%  45deg -44.0/46.7%  60deg -41.6/45.2%
+  4 x 1 CFR 8.5 backoff 1: 0deg -50.9/43.2%  15deg -50.9/43.1%  30deg -50.9/43.4%  45deg -50.3/42.7%  60deg -48.3/41.4%
+  4 x 1 CFR 8.5 backoff 2: 0deg -50.9/39.3%  15deg -50.9/39.2%  30deg -50.9/39.5%  45deg -50.9/38.9%  60deg -50.9/37.6%
+  4 x 1 CFR 8.5 backoff 3: 0deg -50.9/35.6%  15deg -50.9/35.6%  30deg -50.9/35.8%  45deg -50.9/35.3%  60deg -50.9/34.2%
+  4 x 1 CFR 8.5 backoff 4: 0deg -50.8/32.2%  15deg -50.8/32.2%  30deg -50.8/32.5%  45deg -50.8/32.0%  60deg -50.9/30.9%
+  4 x 1 CFR 8.5 backoff 5: 0deg -50.8/29.1%  15deg -50.8/29.1%  30deg -50.8/29.3%  45deg -50.8/28.9%  60deg -50.8/27.9%
+  4 x 1 CFR 7.5 backoff 0: 0deg -47.0/51.1%  15deg -47.2/51.0%  30deg -45.6/51.2%  45deg -41.7/50.3%  60deg -39.3/48.7%
+  4 x 1 CFR 7.5 backoff 1: 0deg -51.0/46.8%  15deg -51.0/46.8%  30deg -50.9/47.0%  45deg -50.4/46.3%  60deg -47.7/44.8%
+  4 x 1 CFR 7.5 backoff 2: 0deg -51.0/42.7%  15deg -51.0/42.6%  30deg -50.9/42.9%  45deg -50.9/42.3%  60deg -51.0/40.9%
+  4 x 1 CFR 7.5 backoff 3: 0deg -51.0/38.8%  15deg -51.0/38.8%  30deg -50.9/39.1%  45deg -50.9/38.5%  60deg -51.0/37.2%
+  4 x 1 CFR 7.5 backoff 4: 0deg -50.9/35.2%  15deg -50.9/35.1%  30deg -50.9/35.4%  45deg -50.9/34.9%  60deg -51.0/33.8%
+  4 x 1 CFR 7.5 backoff 5: 0deg -50.9/31.9%  15deg -50.9/31.8%  30deg -50.8/32.1%  45deg -50.9/31.6%  60deg -50.9/30.5%
+  4 x 1 CFR 6.5 backoff 0: 0deg -46.0/55.0%  15deg -46.3/54.9%  30deg -44.3/55.0%  45deg -39.9/54.0%  60deg -37.4/52.2%
+  4 x 1 CFR 6.5 backoff 1: 0deg -51.0/50.6%  15deg -51.0/50.5%  30deg -51.0/50.7%  45deg -50.5/49.9%  60deg -47.3/48.4%
+  4 x 1 CFR 6.5 backoff 2: 0deg -51.0/46.3%  15deg -51.0/46.2%  30deg -51.0/46.5%  45deg -50.9/45.7%  60deg -51.0/44.4%
+  4 x 1 CFR 6.5 backoff 3: 0deg -51.0/42.2%  15deg -51.0/42.1%  30deg -51.0/42.4%  45deg -50.9/41.8%  60deg -51.0/40.5%
+  4 x 1 CFR 6.5 backoff 4: 0deg -51.0/38.3%  15deg -51.0/38.3%  30deg -50.9/38.5%  45deg -50.9/38.0%  60deg -51.0/36.8%
+  4 x 1 CFR 6.5 backoff 5: 0deg -50.9/34.7%  15deg -50.9/34.7%  30deg -50.9/35.0%  45deg -50.9/34.5%  60deg -51.0/33.3%
+
+Part 1 — one physical assumption moved at a time (4 x 1):
+                         case  schedule (backoff dB @ 0/15/30/45/60)  CFR @ max angle  eta @ 0 %  eta @ 60 %  angles changed  max adaptive gain pts
+-----------------------------  -------------------------------------  ---------------  ---------  ----------  --------------  ---------------------
+baseline (c1 -16 dB, kappa 1)                      0 / 0 / 0 / 1 / 2             6.50      55.27       43.91               0                   8.89
+              coupling -13 dB                      0 / 0 / 0 / 1 / 3             6.50      54.65       37.55               3                  13.17
+              coupling -20 dB                      0 / 0 / 0 / 1 / 1             7.50      55.53       46.06               1                   8.19
+                    kappa 0.5                      0 / 0 / 0 / 1 / 1             6.50      51.10       48.40               3                   0.51
+
+Part 2 — the targets moved, same baseline sweep (no new runs):
+                   case  schedule (backoff dB @ 0/15/30/45/60)  CFR @ max angle  eta @ 0 %  eta @ 60 %  angles changed  max adaptive gain pts
+-----------------------  -------------------------------------  ---------------  ---------  ----------  --------------  ---------------------
+           ACLR -43 dBc                      0 / 0 / 0 / 1 / 2             6.50      55.27       43.91               0                   8.89
+ACLR -45 dBc (baseline)                      0 / 0 / 0 / 1 / 2             6.50      55.27       43.91               0                   8.89
+           ACLR -47 dBc                      0 / 0 / 1 / 1 / 2             6.50      55.27       43.91               1                   8.89
+             EVM -23 dB                      0 / 0 / 0 / 1 / 2             6.50      55.27       43.91               1                   8.89
+  baseline (c1 -16 dB, kappa 1)   : 0deg CFR 6.5 BO 0.0 -> 55.3%  15deg CFR 6.5 BO 0.0 -> 55.2%  30deg CFR 7.5 BO 0.0 -> 51.4%  45deg CFR 6.5 BO 1.0 -> 49.6%  60deg CFR 6.5 BO 2.0 -> 43.9%
+  coupling -13 dB                 : 0deg CFR 6.5 BO 0.0 -> 54.6%  15deg CFR 6.5 BO 0.0 -> 54.5%  30deg CFR 6.5 BO 0.0 -> 54.8%  45deg CFR 7.5 BO 1.0 -> 44.8%  60deg CFR 6.5 BO 3.0 -> 37.5%
+  coupling -20 dB                 : 0deg CFR 6.5 BO 0.0 -> 55.5%  15deg CFR 6.5 BO 0.0 -> 55.5%  30deg CFR 7.5 BO 0.0 -> 51.6%  45deg CFR 6.5 BO 1.0 -> 50.5%  60deg CFR 7.5 BO 1.0 -> 46.1%
+  kappa 0.5                       : 0deg CFR 7.5 BO 0.0 -> 51.1%  15deg CFR 7.5 BO 0.0 -> 51.0%  30deg CFR 7.5 BO 0.0 -> 51.2%  45deg CFR 6.5 BO 1.0 -> 49.9%  60deg CFR 6.5 BO 1.0 -> 48.4%
+
+Part 3 — 8 x 8 (4 symbols), the same physical cases on a coarser grid (table margin 0.35 dB):
+
+  case: baseline (c1 -16 dB, kappa 1)
+  8 x 8 CFR 8.5 backoff 0: 0deg -52.3/43.2%  30deg -51.6/46.8%  60deg -36.4/44.1%
+  8 x 8 CFR 8.5 backoff 1: 0deg -52.9/39.1%  30deg -53.0/42.5%  60deg -41.4/40.6%
+  8 x 8 CFR 8.5 backoff 2: 0deg -52.8/35.2%  30deg -53.0/38.5%  60deg -47.4/37.0%

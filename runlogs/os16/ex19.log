@@ -46,3 +46,52 @@ beam deg  |1+G| mean  least backoff dB
 
   phase 270 deg:
   4 x 1 CFR 6.5 backoff 0: 0deg -41.6/54.5%  15deg -41.6/54.4%  30deg -41.7/54.6%  45deg -40.9/54.0%  60deg -40.2/52.8%
+  4 x 1 CFR 6.5 backoff 1: 0deg -50.9/50.3%  15deg -50.9/50.2%  30deg -50.6/50.5%  45deg -48.7/49.9%  60deg -49.1/48.7%
+  4 x 1 CFR 6.5 backoff 2: 0deg -51.0/46.1%  15deg -51.0/46.0%  30deg -50.9/46.3%  45deg -50.9/45.8%  60deg -50.9/44.6%
+  4 x 1 CFR 6.5 backoff 3: 0deg -51.0/42.1%  15deg -51.0/42.0%  30deg -50.9/42.3%  45deg -50.9/41.8%  60deg -50.9/40.6%
+  4 x 1 CFR 6.5 backoff 4: 0deg -51.0/38.2%  15deg -51.0/38.2%  30deg -50.9/38.5%  45deg -50.9/38.0%  60deg -50.9/36.9%
+  4 x 1 CFR 6.5 backoff 5: 0deg -50.9/34.7%  15deg -50.9/34.6%  30deg -50.9/34.9%  45deg -50.9/34.5%  60deg -50.9/33.4%
+phase deg  beam deg  |1+G|  extrapolated  angle table BO  angle table ok  angle table eta %  |1+G| rule BO  |1+G| rule ok  |1+G| rule eta %  worst case BO  worst case ok  worst case eta %  oracle BO  oracle ok  oracle eta %
+---------  --------  -----  ------------  --------------  --------------  -----------------  -------------  -------------  ----------------  -------------  -------------  ----------------  ---------  ---------  ------------
+     0.00      0.00   1.16         False            0.00           False              53.41           2.00           True             45.69           2.00           True             45.69       2.00       True         45.69
+     0.00     15.00   1.17         False            0.00           False              53.25           2.00           True             45.58           2.00           True             45.58       2.00       True         45.58
+     0.00     30.00   1.09         False            1.00            True              50.28           1.00           True             50.28           1.00           True             50.28       1.00       True         50.28
+     0.00     45.00   0.91         False            1.00            True              50.38           1.00           True             50.38           1.00           True             50.38       0.00       True         54.78
+     0.00     60.00   0.75         False            2.00            True              45.09           0.00           True             54.13           2.00           True             45.09       0.00       True         54.13
+    90.00      0.00   1.01         False            0.00           False              54.46           1.00           True             50.30           2.00           True             46.08       1.00       True         50.30
+    90.00     15.00   1.01         False            0.00           False              54.32           1.00           True             50.19           2.00           True             45.99       1.00       True         50.19
+    90.00     30.00   1.00         False            1.00            True              50.59           1.00           True             50.59           1.00           True             50.59       1.00       True         50.59
+    90.00     45.00   1.00         False            1.00            True              50.03           1.00           True             50.03           1.00           True             50.03       1.00       True         50.03
+    90.00     60.00   1.03         False            2.00            True              44.60           1.00           True             48.77           2.00           True             44.60       1.00       True         48.77
+   270.00      0.00   1.02         False            0.00           False              54.45           1.00           True             50.30           2.00           True             46.08       1.00       True         50.30
+   270.00     15.00   1.02         False            0.00           False              54.37           1.00           True             50.22           2.00           True             46.00       1.00       True         50.22
+   270.00     30.00   1.01         False            1.00            True              50.53           1.00           True             50.53           1.00           True             50.53       1.00       True         50.53
+   270.00     45.00   1.02         False            1.00            True              49.95           1.00           True             49.95           1.00           True             49.95       1.00       True         49.95
+   270.00     60.00   1.04         False            2.00            True              44.57           1.00           True             48.71           2.00           True             44.57       1.00       True         48.71
+  4 x 1 angle table : meets the targets at 9/15 (phase, angle) points; efficiency where it meets: worst 44.57 %, mean 48.44 %
+  4 x 1 |1+G| rule  : meets the targets at 15/15 (phase, angle) points; efficiency where it meets: worst 45.58 %, mean 49.71 %
+  4 x 1 worst case  : meets the targets at 15/15 (phase, angle) points; efficiency where it meets: worst 44.57 %, mean 47.43 %
+  4 x 1 oracle      : meets the targets at 15/15 (phase, angle) points; efficiency where it meets: worst 45.58 %, mean 50.00 %
+
+8 x 8 — Part 1: train on the nominal phase (180 deg):
+  8 x 8 CFR 6.5 backoff 0: 0deg -52.8/50.9%  15deg -52.9/51.5%  30deg -52.0/54.4%  45deg -39.7/54.3%  60deg -32.7/50.3%
+  8 x 8 CFR 6.5 backoff 1: 0deg -53.1/46.2%  15deg -53.1/46.8%  30deg -53.2/49.7%  45deg -50.7/50.3%  60deg -38.5/46.9%
+  8 x 8 CFR 6.5 backoff 2: 0deg -53.0/41.8%  15deg -53.1/42.3%  30deg -53.2/45.3%  45deg -53.2/46.1%  60deg -47.1/43.2%
+  8 x 8 CFR 6.5 backoff 3: 0deg -53.0/37.7%  15deg -53.0/38.2%  30deg -53.2/41.1%  45deg -53.2/42.1%  60deg -53.1/39.5%
+  8 x 8 CFR 6.5 backoff 4: 0deg -53.0/33.9%  15deg -53.0/34.4%  30deg -53.2/37.3%  45deg -53.2/38.3%  60deg -53.2/35.9%
+  8 x 8 CFR 6.5 backoff 5: 0deg -53.0/30.5%  15deg -53.0/31.0%  30deg -53.2/33.7%  45deg -53.2/34.7%  60deg -53.2/32.5%
+beam deg  |1+G| mean  least backoff dB
+--------  ----------  ----------------
+    0.00        0.68              0.00
+   15.00        0.64              0.00
+   30.00        0.74              0.00
+   45.00        1.04              1.00
+   60.00        1.25              2.00
+  rule: monotone steps at |1+G| 0.637->0 dB, 0.677->0 dB, 0.736->0 dB, 1.037->1 dB, 1.253->2 dB; above 1.253: 3.31 dB per unit, rounded up
+
+8 x 8 — Part 2: test phases 0, 90 deg (never trained on):
+
+  phase 0 deg:
+  8 x 8 CFR 6.5 backoff 0: 0deg -22.5/53.0%  30deg -31.9/51.1%  60deg -49.1/53.2%
+  8 x 8 CFR 6.5 backoff 1: 0deg -32.2/45.2%  30deg -38.1/47.6%  60deg -53.0/48.7%
+  8 x 8 CFR 6.5 backoff 2: 0deg -38.3/40.0%  30deg -47.2/44.0%  60deg -53.0/44.3%

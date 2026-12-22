@@ -4,3 +4,28 @@ ex05  the shared LO: EVM / ACLR vs pll_simulator clock profiles (28 GHz)
 engine: dtc_openloop (topology polar, os 16, 4 grid samples per update) — 采样网格已收敛（每次更新 ≥ 4 个网格点；ex22：ACLR、scalar / per-tone EVM、可见带模板 os 32 与 os 16 差 ≤ 0.15 dB） (grid converged, >= 4 grid samples per update: ACLR, EVM and the visible-band mask, ex22) / 全幅模板（sem_full）：时钟镜像未滤波（没有输出滤波器模型），镜像电平 os 16 → 32 还动 0.56 dB，不能背书 (full-span mask: the clock images are unfiltered and still move 0.56 dB from os 16 to 32, not evidence)
 standard fr2_nr400: f0 28.0 GHz, BW 400 MHz, fs 7.86432 GS/s, 8 OFDM symbols (561152 samples)
 array: 4 x lambda/2 linear, coupling survey, max |S_kj| -16.0 dB
+
+Part 1 — OTA at the 30 deg beam vs LO (profiles scaled to 28 GHz; rms phase IN BAND, 100 Hz..BW/2, flat below the loop BW;
+         L@300M = L(f) in dBc/Hz one adjacent channel out, the ACLR-relevant number):
+                                   LO  f0 GHz  xN  PLL GHz  retune dB    +dB  rms mrad   L@300M  EVM none  ACLR1 none  EVM DPD  ACLR1 DPD
+-------------------------------------  ------  --  -------  ---------  -----  --------  -------  --------  ----------  -------  ---------
+bench_dartizio23_adpllbb_500m_9p2515g    9.25   3     9.33       0.08   9.62     10.69  -136.56    -29.75      -37.32   -34.87     -42.51
+                       adpll_100m_10g   10.05   3     9.33      -0.64   8.90     23.35  -122.45    -28.42      -35.15   -31.55     -37.63
+                        ilcm_250m_12g   12.00   2    14.00       1.34   7.36     24.16  -117.97    -27.84      -30.95   -30.48     -31.72
+                     sspll_19p2m_4p8g    4.80   6     4.67      -0.24  15.32     25.67  -139.36    -28.12      -38.07   -30.91     -45.72
+    bench_markulic16_sspll_40m_10p24g   10.24   3     9.33      -0.81   8.74     29.74  -136.03    -27.54      -37.91   -29.87     -44.91
+                  cppll_frac_38p4m_6g    6.00   5     5.60      -0.60  13.38     30.48  -138.51    -27.45      -38.04   -29.70     -45.53
+                    adpll_bb_100m_10g   10.05   3     9.33      -0.64   8.90     32.81  -112.88    -27.12      -30.40   -29.25     -31.09
+                         spll_100m_8g    8.00   4     7.00      -1.16  10.88     36.33  -140.94    -26.65      -38.11   -28.44     -45.92
+           polar_tx nr_dtc FR2 preset   28.00   1    28.00       0.00   0.00     39.56  -139.54    -26.36      -38.07   -28.00     -45.70
+
+64-QAM EVM limit 8 % = -21.9 dB.  Meets it with >= 3 dB margin (no DPD): bench_dartizio23_adpllbb_500m_9p2515g, adpll_100m_10g, ilcm_250m_12g, sspll_19p2m_4p8g, bench_markulic16_sspll_40m_10p24g, cppll_frac_38p4m_6g, adpll_bb_100m_10g, spll_100m_8g, polar_tx nr_dtc FR2 preset
+fails it (no DPD): none
+
+Part 2 — small-angle rule: EVM_dB ~ 20 log10(sigma_phi) + c
+  EVM none: EVM = 0.29 x 20log10(sigma) -18.45 dB over 9 LOs; residual rms 0.25 dB
+  EVM DPD : EVM = 0.60 x 20log10(sigma) -11.39 dB over 9 LOs; residual rms 0.29 dB
+  (a slope of 1 is a purely LO-limited EVM; below 1 the PA / datapath floor at the clean end takes over --
+   the DPD column, with most of the PA share removed, is the one that tracks the LO)
+
+plots -> /tmp/claude-0/s/348936392977/scratchpad/b2/b2_wt/examples/out/ex05_lo_profiles.png   (116.0 s)

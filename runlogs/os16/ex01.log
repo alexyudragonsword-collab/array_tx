@@ -1,0 +1,28 @@
+==============================================================================
+ex01  coupling sources: analytic / survey / touchstone
+==============================================================================
+engine: dtc_openloop (topology polar, os 16, 4 grid samples per update) — 采样网格已收敛（每次更新 ≥ 4 个网格点；ex22：ACLR、scalar / per-tone EVM、可见带模板 os 32 与 os 16 差 ≤ 0.15 dB） (grid converged, >= 4 grid samples per update: ACLR, EVM and the visible-band mask, ex22) / 全幅模板（sem_full）：时钟镜像未滤波（没有输出滤波器模型），镜像电平 os 16 → 32 还动 0.56 dB，不能背书 (full-span mask: the clock images are unfiltered and still move 0.56 dB from os 16 to 32, not evidence)
+standard fr2_nr400: f0 28.0 GHz, BW 400 MHz, fs 7.86432 GS/s, 8 OFDM symbols (561152 samples)
+array: 4 x lambda/2 linear, coupling survey, max |S_kj| -16.0 dB
+
+Part 1 — S at f0 (adjacent S21, next-adjacent S31), dB / deg:
+    source  |S21| dB  arg S21 deg  |S31| dB  arg S31 deg  grid pts
+----------  --------  -----------  --------  -----------  --------
+  analytic    -16.00       180.00    -22.00        -0.00         2
+    survey    -16.00       180.00    -22.00        -0.00       257
+touchstone    -16.00       180.00    -22.00        -0.00         2
+touchstone == analytic (matrix, bit for bit): True
+
+Part 2 — OTA metrics at the 30 deg beam, three schemes x three sources:
+             scheme  analytic ACLR1  analytic EVM dB  survey ACLR1  survey EVM dB  touchstone ACLR1  touchstone EVM dB
+-------------------  --------------  ---------------  ------------  -------------  ----------------  -----------------
+             no DPD          -38.07           -26.37        -38.07         -26.36            -38.07             -26.37
+per-element ILA-GMP          -45.80           -28.03        -45.79         -28.01            -45.80             -28.03
+array ILA-GMP (OTA)          -45.71           -28.03        -45.70         -28.00            -45.71             -28.03
+  none        : touchstone far field == analytic far field bit for bit: True
+  per_element : touchstone far field == analytic far field bit for bit: True
+  array       : touchstone far field == analytic far field bit for bit: True
+
+survey - analytic ACLR1 at the beam [dB]: none +0.00, per_element +0.00, array +0.01
+
+plots -> /tmp/claude-0/s/348936392977/scratchpad/b2/b2_wt/examples/out/ex01_coupling_sources.png   (67.4 s)

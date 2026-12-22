@@ -63,3 +63,11 @@
 06:31:57 finished os16 ex02: ex02 exit 0  186.3 s  peak 0.86 GB
 06:53:37 finished os16 ex23: ex23 exit 0  2056.8 s  peak 1.60 GB
 06:53:37 started os16 ex05 (est mem 1.8 GB; running 3, est 11.3 GB, available 14.2 GB)
+06:55:37 finished os16 ex05: ex05 exit 0  118.4 s  peak 1.31 GB
+06:55:37 started os16 ex03 (est mem 3.2 GB; running 3, est 12.7 GB, available 12.7 GB)
+06:57:17 finished os16 ex03: ex03 exit 0  90.8 s  peak 2.77 GB
+06:57:18 started os16 ex01 (est mem 2.9 GB; running 3, est 12.3 GB, available 14.3 GB)
+06:58:38 finished os16 ex01: ex01 exit 0  70.4 s  peak 2.42 GB
+07:03:20 cap raised to 14.5 GB (two jobs left two cores idle); scheduler restarted
+07:03:20 scheduler v2 start; adopted: [('os16', 'ex15'), ('os16', 'ex19')]; hold []
+07:03:20 started os16 ex17 (est mem 4.8 GB; running 3, est 14.2 GB, available 10.5 GB)
