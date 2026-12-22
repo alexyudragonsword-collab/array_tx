@@ -12,18 +12,18 @@ import os
 
 import numpy as np
 
-from _common import OUT, SCHEME_COLORS, SCHEME_LABELS, SOURCE_COLORS, banner, done, plt, smoke
-from arraytx import ArraySim, load_config
+from _common import OUT, SCHEME_COLORS, SCHEME_LABELS, SOURCE_COLORS, banner, done, plt, smoke, study_config
+from arraytx import ArraySim
 from arraytx.coupling import write_matrix_touchstone
 from arraytx.report import table
 
-cfgs = {"analytic": load_config("configs/fr2_4el_analytic.yaml"),
-        "survey": load_config("configs/fr2_4el_survey.yaml")}
+cfgs = {"analytic": study_config("configs/fr2_4el_analytic.yaml"),
+        "survey": study_config("configs/fr2_4el_survey.yaml")}
 sim_a = ArraySim(cfgs["analytic"])           # geometry and fs come from the config, not a second copy here
 geom, fs = sim_a.geom, sim_a.fs
 s4p = os.path.join(OUT, f"analytic_{geom.n}el.s{geom.n}p")
 write_matrix_touchstone(s4p, sim_a.coupling, comments=("ex01: written from the analytic config",))
-ct = load_config("configs/fr2_4el_touchstone.yaml")
+ct = study_config("configs/fr2_4el_touchstone.yaml")
 ct.coupling.touchstone.path = s4p
 cfgs["touchstone"] = ct
 

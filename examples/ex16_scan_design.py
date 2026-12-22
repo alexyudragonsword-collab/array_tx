@@ -22,7 +22,8 @@ import numpy as np
 
 from _common import (ACLR_TARGET_DBC, EVM_TARGET_DB, TABLE_MARGIN_DB, banner, design_sweep,
                      design_table, done, plt, smoke)
-from arraytx import ArraySim, load_config
+from _common import study_config
+from arraytx import ArraySim
 from arraytx.report import table
 
 ANGLES = [0.0, 60.0] if smoke() else [0.0, 15.0, 30.0, 45.0, 60.0]
@@ -37,7 +38,7 @@ def pareto(pts):
                   key=lambda p: p["eta %"])
 
 
-s0 = ArraySim(load_config("configs/fr2_4el_survey.yaml"))
+s0 = ArraySim(study_config("configs/fr2_4el_survey.yaml"))
 t0 = banner("ex16  scan design table: backoff / CFR / DPD table per scan angle, priced in drain efficiency", s0)
 print(f"  targets (assumed design choices): ACLR1 <= {ACLR_TARGET_DBC} dBc with the DPD table margin "
       f"({', '.join(f'{k} {v} dB' for k, v in TABLE_MARGIN_DB.items())}: ex14 / ex15), EVM <= {EVM_TARGET_DB} dB")

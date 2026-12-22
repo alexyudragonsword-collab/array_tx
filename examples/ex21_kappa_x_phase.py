@@ -17,7 +17,8 @@ import numpy as np
 
 from _common import (TABLE_MARGIN_DB, banner, backoff_rule, design_sweep, design_table, done, element_loads,
                      least_backoff, meets, plt, smoke)
-from arraytx import ArraySim, load_config
+from _common import study_config
+from arraytx import ArraySim
 from arraytx.report import table
 
 CFG = "configs/fr2_4el_survey.yaml"
@@ -38,13 +39,13 @@ def case(kappa, ph):
 
 
 def mean_load(kappa, ph, theta):
-    cfg = load_config(CFG)
+    cfg = study_config(CFG)
     cfg.element.pa.load_pull.enabled = True
     case(kappa, ph)(cfg)
     return float(element_loads(ArraySim(cfg), theta).mean())
 
 
-t0 = banner("ex21  kappa x coupling phase (4 x 1): does the design table, and the |1 + Gamma| rule, survive both?", ArraySim(load_config(CFG)))
+t0 = banner("ex21  kappa x coupling phase (4 x 1): does the design table, and the |1 + Gamma| rule, survive both?", ArraySim(study_config(CFG)))
 
 designs, sweeps = {}, {}
 for k in KAPPAS:

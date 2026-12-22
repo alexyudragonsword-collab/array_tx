@@ -8,14 +8,14 @@ elsewhere shows up here as the gap between the curves away from the beam.
 """
 import numpy as np
 
-from _common import SCHEME_COLORS, SCHEME_LABELS, banner, done, plt, smoke
-from arraytx import ArraySim, load_config
+from _common import SCHEME_COLORS, SCHEME_LABELS, banner, done, plt, smoke, study_config
+from arraytx import ArraySim
 from arraytx.metrics import aclr1_vs_direction, power_vs_direction_db
 
 theta0 = 30.0
 schemes = ("none", "per_element", "array")
 thetas = np.arange(-90.0, 90.0 + 0.5, 3.0 if smoke() else 1.0)
-sims = {k: ArraySim(load_config(f"configs/fr2_4el_{k}.yaml")) for k in ("analytic", "survey")}
+sims = {k: ArraySim(study_config(f"configs/fr2_4el_{k}.yaml")) for k in ("analytic", "survey")}
 t0 = banner("ex04  ACLR vs direction (beam 30 deg)", sims["survey"])
 
 fig, ax = plt.subplots(2, 2, figsize=(11, 6.4), sharex=True)

@@ -19,8 +19,8 @@ trained on.  4 x 1 full burst, then 8 x 8 at the grid angles.  Load pull on,
 element errors on; OTA ACLR1 at the beam.
 """
 
-from _common import SCHEME_COLORS, SCHEME_LABELS, banner, done, plt, smoke
-from arraytx import ArraySim, load_config
+from _common import SCHEME_COLORS, SCHEME_LABELS, banner, done, plt, smoke, study_config
+from arraytx import ArraySim
 from arraytx.dpd import blend_banks, predistort_drives
 from arraytx.metrics import ota_metrics
 from arraytx.report import table
@@ -33,7 +33,7 @@ N_SYMBOLS_GRID = 2 if smoke() else 4
 
 
 def sim_for(cfg_path, *, load_pull=True, joint=None, n_symbols=None):
-    cfg = load_config(cfg_path)
+    cfg = study_config(cfg_path)
     cfg.element.pa.load_pull.enabled = load_pull
     if joint:
         cfg.dpd.train_angles_deg = list(joint)

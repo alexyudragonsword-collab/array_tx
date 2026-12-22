@@ -24,8 +24,8 @@ retraining there (4 symbols per run; one 8 x 8 per-element training is
 """
 import numpy as np
 
-from _common import aclr_at, bracket, edge_mask, element_loads, banner, done, plt, smoke
-from arraytx import ArraySim, load_config
+from _common import aclr_at, bracket, edge_mask, element_loads, banner, done, plt, smoke, study_config
+from arraytx import ArraySim
 from arraytx.dpd import blend_banks
 from arraytx.report import table
 
@@ -67,7 +67,7 @@ def weight(mk, lo, hi, theta, rule):
     return np.clip(w, 0.0, 1.0)
 
 
-cfg = load_config(CFG)
+cfg = study_config(CFG)
 cfg.element.pa.load_pull.enabled = True
 if smoke():
     cfg.array.n_elements, cfg.array.n_rows = 4, 4         # CI time: the 8 x 8 answer comes from the full run

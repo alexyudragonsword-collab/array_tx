@@ -19,8 +19,8 @@ with the n at which it crosses the TTD floor.
 """
 import numpy as np
 
-from _common import banner, done, plt, smoke
-from arraytx import ArraySim, load_config
+from _common import banner, done, plt, smoke, study_config
+from arraytx import ArraySim
 from arraytx.beam import beamwidth_3db_deg, squint_analytic_deg, squint_evm_closed_form_db, tone_frequencies_hz
 from arraytx.geometry import LinearArray
 from arraytx.metrics import ota_metrics
@@ -34,9 +34,9 @@ COLORS = {0.0: "#2a78d6", 30.0: "#eb6834", 60.0: "#1baf7a"}
 
 
 def sims_for(n):
-    cfg_p = load_config(CFG)
+    cfg_p = study_config(CFG)
     cfg_p.array.n_elements = n
-    cfg_t = load_config(CFG)
+    cfg_t = study_config(CFG)
     cfg_t.array.n_elements = n
     cfg_t.beam.steering = "ttd"
     return ArraySim(cfg_p), ArraySim(cfg_t)
@@ -45,6 +45,14 @@ def sims_for(n):
 def evm_per_tone(sim, r):
     th, e = r.far["beam"]
     return ota_metrics(e, sim.wf, th, "beam", offsets=(1,), equalize="per_tone", with_sem=False).evm_db
+
+
+def read(sim, r):
+    """The scalars this example keeps from one run.  The result itself -- every
+    element's samples -- is dropped on return, so one run is in memory at a
+    time: 128 elements on the os 16 grid are 10 GB a run, and holding the
+    phase-steered and the TTD result side by side does not fit 16 GB."""
+    return {"evm": r.beam.evm_db, "aclr": r.beam.aclr1_db, "pt": evm_per_tone(sim, r), "s": r.seconds}
 
 
 def power_add_db(floor_db, extra_db):
@@ -58,24 +66,24 @@ rows, store = [], {}
 for n in NS:
     sp, st = sims_for(n)
     for th in ANGLES:
-        rp = sp.run(th, "none", conducted_diagnostics=False)
-        rt = rp if th == 0.0 else st.run(th, "none", conducted_diagnostics=False)   # broadside: identical by construction
-        pt_p, pt_t = evm_per_tone(sp, rp), (evm_per_tone(st, rt) if th != 0.0 else None)
+        rp = read(sp, sp.run(th, "none", conducted_diagnostics=False))
+        rt = rp if th == 0.0 else read(st, st.run(th, "none", conducted_diagnostics=False))   # broadside: identical by construction
+        pt_p, pt_t = rp["pt"], (rt["pt"] if th != 0.0 else None)
         sq = squint_evm_closed_form_db(sp.geom, th, f_tones)
         bw3 = beamwidth_3db_deg(sp.geom, th)
         dth = abs(squint_analytic_deg(th, sp.f0, 200e6))
-        pred = power_add_db(rt.beam.evm_db, sq) - rt.beam.evm_db if np.isfinite(sq) else 0.0
-        store[(n, th)] = dict(evm_phase=rp.beam.evm_db, evm_ttd=rt.beam.evm_db, pt_phase=pt_p, pt_ttd=pt_t,
+        pred = power_add_db(rt["evm"], sq) - rt["evm"] if np.isfinite(sq) else 0.0
+        store[(n, th)] = dict(evm_phase=rp["evm"], evm_ttd=rt["evm"], pt_phase=pt_p, pt_ttd=pt_t,
                               squint_db=sq, bw3=bw3, dth=dth, pred=pred,
-                              aclr_phase=rp.beam.aclr1_db, aclr_ttd=rt.beam.aclr1_db, s=rp.seconds)
+                              aclr_phase=rp["aclr"], aclr_ttd=rt["aclr"], s=rp["s"])
         rows.append({"n": n, "beam deg": th, "3dB bw deg": bw3, "squint@+200M deg": dth,
-                     "squint/bw": dth / bw3, "EVM ttd": rt.beam.evm_db, "EVM phase": rp.beam.evm_db,
-                     "penalty": rp.beam.evm_db - rt.beam.evm_db, "pred": pred, "closed-form sq": sq,
+                     "squint/bw": dth / bw3, "EVM ttd": rt["evm"], "EVM phase": rp["evm"],
+                     "penalty": rp["evm"] - rt["evm"], "pred": pred, "closed-form sq": sq,
                      "EVM phase/tone": pt_p, "EVM ttd/tone": pt_t if pt_t is not None else pt_p,
-                     "ACLR1 phase": rp.beam.aclr1_db, "s": rp.seconds})
-        print(f"  n={n:4d} {th:4.0f} deg: EVM ttd {rt.beam.evm_db:7.2f}  phase {rp.beam.evm_db:7.2f}  "
-              f"penalty {rp.beam.evm_db - rt.beam.evm_db:+5.2f} (pred {pred:+5.2f})  per-tone phase {pt_p:7.2f}  "
-              f"[{rp.seconds:.1f} s]", flush=True)
+                     "ACLR1 phase": rp["aclr"], "s": rp["s"]})
+        print(f"  n={n:4d} {th:4.0f} deg: EVM ttd {rt['evm']:7.2f}  phase {rp['evm']:7.2f}  "
+              f"penalty {rp['evm'] - rt['evm']:+5.2f} (pred {pred:+5.2f})  per-tone phase {pt_p:7.2f}  "
+              f"[{rp['s']:.1f} s]", flush=True)
 
 print("\nPart 1 — OTA EVM at the beam (dB), scalar equaliser unless '/tone'; penalty = phase - ttd, pred = closed form:")
 print(table(rows))

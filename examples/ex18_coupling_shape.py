@@ -24,8 +24,8 @@ Targets as ex16 (assumed design choices).
 """
 import numpy as np
 
-from _common import TABLE_MARGIN_DB, banner, design_sweep, design_table, done, element_loads, plt, same_setting, smoke
-from arraytx import ArraySim, load_config
+from _common import TABLE_MARGIN_DB, banner, design_sweep, design_table, done, element_loads, plt, same_setting, smoke, study_config
+from arraytx import ArraySim
 from arraytx.coupling import build_coupling
 from arraytx.report import table
 
@@ -51,7 +51,7 @@ def shape(**survey):
 
 
 def sim_for(path, tweak=None, n_symbols=None):
-    cfg = load_config(path)
+    cfg = study_config(path)
     cfg.element.pa.load_pull.enabled = True
     if tweak is not None:
         tweak(cfg)
@@ -67,11 +67,11 @@ t0 = banner("ex18  which part of the coupling matrix the design table depends on
 s8 = sim_for(CFG8, n_symbols=2)
 print(f"\nPart 1 — the passive ceiling: adjacent coupling at which the leakage alone reaches gain 1 "
       f"({s8.geom.n_x} x {s8.geom.n_y}, survey shape):")
-base_c1 = load_config(CFG8).coupling.survey.c1_db
+base_c1 = study_config(CFG8).coupling.survey.c1_db
 
 
 def ceiling(**kw):
-    cfg = load_config(CFG8)
+    cfg = study_config(CFG8)
     shape(**kw)(cfg)
     cfg.coupling.scale_db = -20.0                                 # far from the ceiling; the gain scales linearly
     g = build_coupling(cfg, s8.geom, s8.fs).max_gain() * 10.0

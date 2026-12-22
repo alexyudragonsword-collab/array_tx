@@ -14,8 +14,8 @@ checks the small-angle rule EVM ~ 20 log10(sigma_phi) against the chain.
 """
 import numpy as np
 
-from _common import banner, done, plt, smoke
-from arraytx import ArraySim, load_config
+from _common import banner, done, plt, smoke, study_config
+from arraytx import ArraySim
 from arraytx.lo import ClockProfileLO
 from arraytx.report import table
 
@@ -42,7 +42,7 @@ def floor_dbchz(lo_obj, f_hz):
     return float(10 * np.log10(lo_obj.leeson("lo").psd(np.array([f_hz]))[0] / 2.0))
 
 
-base = load_config("configs/fr2_4el_survey.yaml")
+base = study_config("configs/fr2_4el_survey.yaml")
 sim_ref = ArraySim(base)
 t0 = banner("ex05  the shared LO: EVM / ACLR vs pll_simulator clock profiles (28 GHz)", sim_ref)
 loop_bw = base.element.lo.loop_bw_hz
@@ -58,7 +58,7 @@ rows.append({"LO": "polar_tx nr_dtc FR2 preset", "f0 GHz": 28.0, "xN": 1, "PLL G
              "EVM DPD": r1.beam.evm_db, "ACLR1 DPD": r1.beam.aclr1_db})
 
 for name in SWEEP:
-    cfg = load_config("configs/fr2_4el_survey.yaml")
+    cfg = study_config("configs/fr2_4el_survey.yaml")
     cfg.element.lo.clock_profile = f"bundled:{name}"
     sim = ArraySim(cfg)
     lo = sim.elements[0].tx.phasemod.cfg.lo_pn

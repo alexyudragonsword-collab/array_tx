@@ -9,12 +9,12 @@ conducted-port numbers, printed as diagnostics only.
 """
 import numpy as np
 
-from _common import SCHEME_COLORS, SCHEME_LABELS, banner, diagnostic_table, done, plt, smoke
-from arraytx import ArraySim, load_config
+from _common import SCHEME_COLORS, SCHEME_LABELS, banner, diagnostic_table, done, plt, smoke, study_config
+from arraytx import ArraySim
 from arraytx.beam import peak_direction_cw, squint_analytic_deg
 from arraytx.report import table
 
-cfg = load_config("configs/fr2_4el_survey.yaml")
+cfg = study_config("configs/fr2_4el_survey.yaml")
 sim = ArraySim(cfg)
 t0 = banner("ex03  scan angle x DPD scheme (OTA, survey coupling)", sim)
 schemes = ("none", "per_element", "array")
@@ -33,7 +33,7 @@ for th in scan:
                      "s": r.seconds})
 print("\nPart 1 — OTA metrics, phase-shifter steering (ACLR in dBc, EVM in dB):")
 print(table(rows))
-cfg_t = load_config("configs/fr2_4el_survey.yaml")
+cfg_t = study_config("configs/fr2_4el_survey.yaml")
 cfg_t.beam.steering = "ttd"
 sim_t = ArraySim(cfg_t)
 trow = []

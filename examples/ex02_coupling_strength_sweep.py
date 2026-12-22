@@ -8,11 +8,11 @@ DPD and the per-element DPD each care about the leakage.
 """
 import numpy as np
 
-from _common import SCHEME_COLORS, SCHEME_LABELS, banner, done, plt, smoke
-from arraytx import ArraySim, load_config
+from _common import SCHEME_COLORS, SCHEME_LABELS, banner, done, plt, smoke, study_config
+from arraytx import ArraySim
 from arraytx.report import table
 
-base = load_config("configs/fr2_4el_survey.yaml")
+base = study_config("configs/fr2_4el_survey.yaml")
 scales = [-np.inf, -24.0, -18.0, -12.0, -6.0, 0.0, 6.0]
 if smoke():
     scales = [-np.inf, -12.0, 0.0, 6.0]
@@ -25,7 +25,7 @@ c1 = base.coupling.survey.c1_db
 
 rows, curves = [], {s: [] for s in schemes}
 for sc in scales:
-    cfg = load_config("configs/fr2_4el_survey.yaml")
+    cfg = study_config("configs/fr2_4el_survey.yaml")
     cfg.coupling.scale_db = float(sc)
     sim = ArraySim(cfg)
     row = {"scale dB": sc, "|S21| dB": sim.coupling.max_offdiag_db()}

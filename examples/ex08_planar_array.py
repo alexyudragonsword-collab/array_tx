@@ -21,8 +21,8 @@ goes.  Part 3: the 2-D coupling matrix of the grid (neighbour classes).
 """
 import numpy as np
 
-from _common import banner, done, plt, smoke
-from arraytx import ArraySim, load_config
+from _common import banner, done, plt, smoke, study_config
+from arraytx import ArraySim
 from arraytx.beam import beamwidth_3db_deg
 from arraytx.guiutil import direction_scan
 from arraytx.report import table
@@ -33,7 +33,7 @@ COLORS = {0.0: "#2a78d6", 45.0: "#eb6834", 90.0: "#1baf7a"}
 
 
 def sim_for(n_x, n_y, phi, steering="phase"):
-    cfg = load_config(CFG)
+    cfg = study_config(CFG)
     cfg.array.n_elements, cfg.array.n_rows = n_x, n_y
     cfg.beam.plane_phi_deg, cfg.beam.steering = phi, steering
     return ArraySim(cfg)

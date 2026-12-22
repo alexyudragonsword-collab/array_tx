@@ -28,8 +28,8 @@ with the array DPD and on 8 x 8.
 """
 import numpy as np
 
-from _common import aclr_at, bracket, element_loads, SCHEME_LABELS, banner, done, plt, smoke
-from arraytx import ArraySim, load_config
+from _common import aclr_at, bracket, element_loads, SCHEME_LABELS, banner, done, plt, smoke, study_config
+from arraytx import ArraySim
 from arraytx.dpd import blend_banks
 from arraytx.report import table
 
@@ -54,7 +54,7 @@ TARGET_DB = 0.5
 
 
 def sim_for(path, n_symbols=None):
-    cfg = load_config(path)
+    cfg = study_config(path)
     cfg.element.pa.load_pull.enabled = True
     return ArraySim(cfg, n_symbols=n_symbols)
 

@@ -29,6 +29,32 @@ plt.rcParams.update({
 })
 
 
+#: The grid the examples run on, as a multiple of the FFT rate (ROADMAP B2).
+#: The configs leave ``sim.oversampling`` at the standard's 4 -- the grid ON the
+#: DTC / DPA clock, which is what the tests, the GUI and the phone run: one run
+#: is 4 x cheaper there, and an 8 x 8 run needs 2 GB instead of 6.  ex22 shows
+#: what that grid costs: ACLR and the visible-band mask read 0.3 - 0.6 dB
+#: conservative, ACLR2 2.1 dB, scalar EVM up to 0.5 dB optimistic; os 16 is
+#: where they have converged (the full-scale mask aside).  So the numbers the
+#: examples print, and the README and cairn/ quote, are taken at 16, and every
+#: banner says so.  This is the ONE place that says 16; an example that needs
+#: another grid sets it itself and says why (ex22 sweeps it; ex00 is the
+#: polar_tx anchor; outphasing runs its clock on the grid, so a finer grid
+#: there is another chip -- ex12, ex13).
+STUDY_OS = 16
+
+
+def study_config(path, topology: str = "polar"):
+    """``load_config(path)`` on the examples' grid (``STUDY_OS``).  Only the
+    polar element keeps its clock at 4 x the FFT rate on a finer grid; for any
+    other topology the grid is left at the config's (the clock follows it)."""
+    from arraytx import load_config
+    cfg = load_config(path)
+    if topology == "polar":
+        cfg.sim.oversampling = STUDY_OS
+    return cfg
+
+
 def smoke() -> bool:
     return os.environ.get("ARRAYTX_SMOKE", "") not in ("", "0")
 
@@ -181,11 +207,11 @@ def design_sweep(cfg_path, angles, backoffs, cfrs, *, n_symbols=None, label="", 
     """Per-element DPD retrained at each angle (the table entry), load pull on,
     over CFR x output backoff.  ``tweak(cfg)`` adjusts the config (a sensitivity
     case).  Rows: beam deg, CFR, backoff, ACLR1, EVM, loaded array efficiency."""
-    from arraytx import ArraySim, load_config
+    from arraytx import ArraySim
     rows = []
     for cfr in cfrs:
         for bo in backoffs:
-            cfg = load_config(cfg_path)
+            cfg = study_config(cfg_path)
             cfg.element.pa.load_pull.enabled = True
             cfg.element.pa.backoff_db = bo
             cfg.sim.cfr_papr_db = cfr

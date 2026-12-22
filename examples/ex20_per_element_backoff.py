@@ -25,7 +25,8 @@ import numpy as np
 
 from _common import (TABLE_MARGIN_DB, backoff_rule, banner, design_sweep, done, element_loads, least_backoff, meets, plt,
                      smoke)
-from arraytx import ArraySim, load_config
+from _common import study_config
+from arraytx import ArraySim
 from arraytx.report import table
 
 CFR = 6.5
@@ -44,7 +45,7 @@ NOMINAL = 180.0
 
 
 def cfg_for(path, ph, per_element=None, uniform=None):
-    cfg = load_config(path)
+    cfg = study_config(path)
     cfg.element.pa.load_pull.enabled = True
     cfg.coupling.survey.c1_deg_at_f0 = ph
     cfg.sim.cfr_papr_db = CFR
@@ -57,7 +58,7 @@ def cfg_for(path, ph, per_element=None, uniform=None):
 
 def loads(path, ph, theta, n_symbols):
     """|1 + Gamma_k| per element, undistorted drives, the config's CFR, no backoff (as ex19)."""
-    cfg = load_config(path)
+    cfg = study_config(path)
     cfg.element.pa.load_pull.enabled = True
     cfg.coupling.survey.c1_deg_at_f0 = ph
     return element_loads(ArraySim(cfg, n_symbols=n_symbols), theta)
@@ -74,7 +75,7 @@ def beam_cost_db(bk, bu):
     return float(20 * np.log10(np.sum(10 ** (-bk / 20)) / (bk.size * 10 ** (-bu / 20))))
 
 
-s0 = ArraySim(load_config(SETUPS["4 x 1"]["cfg"]))
+s0 = ArraySim(study_config(SETUPS["4 x 1"]["cfg"]))
 t0 = banner("ex20  per-element backoff from |1 + Gamma_k| (ROADMAP B9): each element gives up only what it must", s0)
 
 results, spread = {}, {}

@@ -21,8 +21,8 @@ driven residual (errors on vs off).
 """
 import numpy as np
 
-from _common import SCHEME_COLORS, SCHEME_LABELS, banner, done, plt, smoke
-from arraytx import ArraySim, load_config
+from _common import SCHEME_COLORS, SCHEME_LABELS, banner, done, plt, smoke, study_config
+from arraytx import ArraySim
 from arraytx.dpd import predistort_drives
 from arraytx.metrics import ota_metrics
 from arraytx.report import table
@@ -32,7 +32,7 @@ ANGLES = [0.0, 30.0, 60.0]
 
 
 def sim_for(n_x=4, n_y=1, *, load_pull=True, errors=True):
-    cfg = load_config(CFG)
+    cfg = study_config(CFG)
     cfg.array.n_elements, cfg.array.n_rows = n_x, n_y
     cfg.element.pa.load_pull.enabled = load_pull
     cfg.element.errors.enabled = errors
