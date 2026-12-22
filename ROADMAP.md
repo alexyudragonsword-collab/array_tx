@@ -31,13 +31,11 @@ ex19：只在 180° 训练、按平均 |1+Γ| 取回退，没训练过的相位�
 ex20 试了每单元回退（`element.pa.backoff_per_element_db`，同一条按平均值训练的规则用到每个 |1+Γ_k|）：处处达标，但平均效率与整阵列一个回退持平
 （4 × 1 50.39 对 50.48 %，8 × 8 45.31 对 45.35 %），波束功率 −0.54…+0.50 dB。没做：按每单元训练的规则（要搜每单元回退组合）、小于 1 dB 的回退台阶。
 
-### B13. 杂散路径在随包剖面上没有非零的工况；倍频器的两个数是占位
-随包剖面按 pll_simulator d13e8d3 重导出后（2026-12-16），最响的杂散是 −84 dBc@28 GHz，ex07 Part 2（小角度估计 20 log10(rms)）与 ex22 Part B
-（杂散随网格收敛）都是 0 对 0，两个示例各自打印 NOT A TEST。注入路径本身有合成剖面的测试守着（`tests/test_lo_profiles.py` 的三条 spur 测试）；
-缺的是这两个结论在非零电平上的示例。旧导出上量到的 0.11 dB / ≤ 0.02 dB 作为历史留在 `cairn/fr2-floor-lo.md`、`cairn/dtc-openloop-grid.md`。
-没做：用合成杂散重做这两部分（电平 / 频偏作扫描轴，写明是激励、不是任何 PLL 的数），顺带给出"多响的杂散才值 0.1 dB"；
-或者拿一个 DTC 增益未校准的 pll_simulator 导出当有出处的激励。
-另：倍频器的噪声底与谐波抑制（`element.lo.multiplier_*`，−160 dBc/Hz / 40 dB）是占位值，没有出处；整数分频的预设调不到 28/N GHz，本库只按曲线缩放。
+### B14. 倍频器的两个数是占位；杂散的频率规划不在剖面里
+倍频器的噪声底与谐波抑制（`element.lo.multiplier_*`，−160 dBc/Hz / 40 dB）是 pll_simulator 的占位值，没有出处（source: assumed）；
+整数分频的预设调不到 28/N GHz，本库只按曲线缩放；小数分频 PLL 重调后杂散的位置与电平会变，本库沿用剖面原来的频点。
+要一个 28 GHz 倍频器的测量（噪声底、N±1 抑制）才能把这两个数换成 survey / measured。
+杂散该多低已有判据可用（`cairn/fr2-floor-lo.md`"合成探针"：值 0.1 dB 的电平 = EVM_off − 19.2 dB；频偏到一个信道间隔时 ACLR1 = ACLR1_off ⊕ 电平）。
 
 ### B2. FR2 的 ACLR / 模板数字在 os 4 的网格上偏保守（2026-11-16 按读法 P 重写；原题"事件引擎在 FR2 不可用"作废）
 原写法两半都不成立：polar_tx B1 的根因是 TDC 量程（127 ps 对 513 ps 周期），不是相位推进，已修；本库的 FR2 链里没有 ADPLL
@@ -47,7 +45,7 @@ ACLR2 要 os ≥ 4，即 fref ≥ 1.47 / 1.97 GHz，不是现实的 28 GHz 两�
 本库 `arraytx.clock` 跟进）。ex22（os 4 / 8 / 16 / 32，事先定的容差 ACLR 与模板 0.3 dB、EVM 0.1 dB，与 os 16 比；六个工况）：os 4 的
 ACLR1 偏保守 0.32–0.49 dB、ACLR2 2.11–2.16 dB、可见带模板 0.44–0.59 dB、旁瓣 / 最差亮方向 ACLR1 至多 0.60 dB；scalar EVM 偏乐观
 0.09–0.48 dB；per-tone EVM 收敛（≤ 0.04 dB）。os 16 与 os 32 除全幅模板（镜像电平动 0.56 dB）外差 ≤ 0.15 dB。杂散 ΔEVM / ΔACLR1
-os 4 − os 16 ≤ 0.02 dB（旧导出剖面的 −37…−43 dBc 杂散；重导出后杂散工况是 0 对 0，见 B13）；噪声底不再随网格动（`cairn/dtc-openloop-grid.md`）。读法 T 的第一次 ex22 作为历史留在主题笔记里。
+os 4 − os 16 ≤ 0.02 dB（旧导出剖面的 −37…−43 dBc 杂散；重导出后随包剖面的杂散工况是 0 对 0，改用合成探针核，ex22 Part B2）；噪声底不再随网格动（`cairn/dtc-openloop-grid.md`）。读法 T 的第一次 ex22 作为历史留在主题笔记里。
 引擎行按 P 给出（`report.disclaimer_for`）：polar、每次更新 ≥ 4 个网格点（os ≥ 16）时 ACLR / EVM / 可见带模板不挂免责，全幅模板照挂。
 没做的：把示例默认网格提到 16 并重跑。按 LOG 里的全尺寸耗时（os 4 合计约 9 h）与 ex22 的单次耗时比（×3–4）估约 30 h，
 而且 cairn 与 README 里全部 os 4 的数字都要重写；numbers-move，单独一轮。

@@ -152,6 +152,45 @@ def test_spur_rotation_of_the_output_equals_an_lo_phase_added_at_the_drive(tmp_p
     assert 20 * np.log10(np.linalg.norm(y_on - y_plain) / np.linalg.norm(y_on)) > -45.0
 
 
+def test_a_spur_costs_evm_by_its_in_band_share_and_aclr_by_the_copy_it_shifts_out(tmp_path):
+    """exp(j a sin(2 pi f t)) puts two copies of the signal at +- f, each at
+    20 log10(a / 2).  What lands on occupied tones is EVM, what lands in the
+    adjacent channel's measurement band is ACLR.  A spur at 100 MHz (B = 380
+    MHz occupied) costs EVM_off (+) 20 log10(a / sqrt 2) + 10 log10(1 - f / B)
+    -- 1.3 dB less than its rms phase says -- and the 70 MHz of its copy
+    inside the 360 MHz ACLR band; one at the channel spacing costs no EVM at
+    all and sets ACLR1 to ACLR1_off (+) its level (ex07 Part 3; tolerances
+    ex22's 0.1 dB / 0.3 dB)."""
+    level = -30.0                                            # dBc at 28 GHz
+    at_f0 = level - 20 * np.log10(28.0 / 7.0)                # the fixture profile is at 7 GHz
+    sims = {}
+    for name, f in (("part", 100e6), ("out", 400e6)):
+        path = _write_profile(tmp_path, name, [(f, at_f0)])
+        for on in (False, True):
+            sims[(name, on)] = ArraySim(config_from_dict({"element": {"lo": {"clock_profile": path, "spurs": on}}}), n_symbols=2)
+    (f_part, a), = [(f, a) for f, a, _ in sims[("part", True)].elements[0].spurs]
+    assert f_part == 100e6 and abs(20 * np.log10(a / 2) - level) < 1e-9
+    off = sims[("part", False)].run(30.0, "none").beam
+    assert off.evm_db == sims[("out", False)].run(30.0, "none").beam.evm_db       # spurs off: the table is not in the signal
+    wf = sims[("part", True)].wf
+    ofdm = wf.require_ofdm_ref().config
+    b_occ, meas = ofdm.n_active_tones * ofdm.scs_hz, 0.9 * wf.bw
+    add = lambda x, y: 10 * np.log10(10 ** (x / 10) + 10 ** (y / 10))  # noqa: E731
+    rms_db = 20 * np.log10(a / np.sqrt(2))
+
+    r = sims[("part", True)].run(30.0, "none").beam
+    assert abs(r.evm_db - add(off.evm_db, rms_db + 10 * np.log10(1 - f_part / b_occ))) < 0.1
+    assert r.evm_db < add(off.evm_db, rms_db) - 0.5, "the rms phase alone overstates a spur this far out"
+    inside = (f_part + b_occ / 2) - (wf.bw - meas / 2)       # of the upper copy, in the upper adjacent band
+    assert abs(r.aclr1_db - add(off.aclr1_db, level + 10 * np.log10(inside / meas))) < 0.3
+    assert r.aclr1_db > off.aclr1_db + 1.0
+
+    r = sims[("out", True)].run(30.0, "none").beam
+    assert abs(r.evm_db - off.evm_db) < 0.02, "a spur past the occupied band is not an EVM term"
+    assert abs(r.aclr1_db - add(off.aclr1_db, level)) < 0.3
+    assert r.aclr1_db > off.aclr1_db + 5.0
+
+
 def test_spur_phases_are_drawn_then_zeroed_and_shared_with_the_lo(tmp_path):
     path = _write_profile(tmp_path, "three", [(62400.0, -65.6), (1e6, -90.0)])
     none = _write_profile(tmp_path, "none", [])
