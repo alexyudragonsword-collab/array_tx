@@ -24,16 +24,20 @@ ARRAYTX_SMOKE=1 python examples/ex04_aclr_vs_direction.py   # 短突发（CI 用
 polar 链的 dtc_openloop 时钟固定在 4 × FFT 速率，os < 16（每次更新 < 4 个网格点）时网格没收敛——ex22：os 4 的 ACLR 与模板偏保守（ACLR2 约 2.1 dB），
 scalar EVM 偏乐观，per-tone EVM 已收敛。`sim.oversampling` ≥ 16 时 ACLR / EVM / 可见带模板不挂免责；全幅模板（时钟镜像未滤波）在任何网格上都挂。
 
+**网格口径**：示例里的 polar 链一律在 os 16 的网格上跑（`examples/_common.py` 的 `STUDY_OS = 16`，只此一处；ex22 自己扫网格，ex00、ex12 和 ex13 的
+outphasing 行不走它），本页与 `cairn/` 主题笔记里的数字都是 os 16 的。配置文件留在制式的 os 4（`sim.oversampling: 0`），GUI、测试和指纹也在 os 4：
+直接加载配置跑出来的是 os 4 的数，比本页的 ACLR / 可见带模板保守、scalar EVM 乐观（差多少见下表"引擎与网格"一行），引擎行会写明这一点。
+
 ## 结果速览
 
-FR2 28 GHz / 400 MHz、survey 形状的互耦（相邻 −16 dB，source: assumed——全文里没有够格的实测值，已读到的上界见 config 的 ref）、单元误差开、全尺寸。数字是主题笔记里的当前值，
+FR2 28 GHz / 400 MHz、survey 形状的互耦（相邻 −16 dB，source: assumed——全文里没有够格的实测值，已读到的上界见 config 的 ref）、单元误差开、全尺寸、os 16 的网格。数字是主题笔记里的当前值，
 每条可由括号里的示例复现。DTC 开环引擎是线性化的，杂散 / 互调只作趋势。
 
 | 主题 | 结论 | 来源 |
 |---|---|---|
 | 互耦（线性泄漏） | 两种 DPD 分不开：互耦 0 → −10 dB，波束方向 ACLR 只动 0.03–0.06 dB | ex02，`coupling-model.md` |
-| FR2 的底 | DPD 后 ACLR1 约 −45 dBc = DPD 残余与噪声底的功率和；EVM 约 −28 dB 全部来自 LO 相噪与抖动 | ex03 / ex05，`fr2-floor-lo.md` |
-| LO 杂散 | 随包剖面的杂散（最响 −84 dBc@28 GHz）不可见。合成探针（激励，不是任何 PLL 的数）：值 0.1 dB EVM 的电平 = EVM_off − 19.2 dB（无 DPD −49.1 dBc，DPD 后 −54.4 dBc）；频偏到一个信道间隔的杂散不动 EVM，ACLR1 = ACLR1_off ⊕ 电平；慢于突发的杂散与 LO 近端相噪按幅度相加，不是功率相加 | ex07，`fr2-floor-lo.md` |
+| FR2 的底 | DPD 后 ACLR1 约 −46 dBc（−45.7…−45.9）= DPD 残余与噪声底的功率和；EVM 约 −28 dB 全部来自 LO 相噪与抖动 | ex03 / ex05，`fr2-floor-lo.md` |
+| LO 杂散 | 随包剖面的杂散（最响 −84 dBc@28 GHz）不可见。合成探针（激励，不是任何 PLL 的数）：值 0.1 dB EVM 的电平 = EVM_off − 19.2 dB（无 DPD −49.0 dBc，DPD 后 −54.1 dBc）；频偏到一个信道间隔的杂散不动 EVM，ACLR1 = ACLR1_off ⊕ 电平；慢于突发的杂散与 LO 近端相噪按幅度相加，不是功率相加 | ex07，`fr2-floor-lo.md` |
 | 斜视 | 相移器导向的 EVM 代价在 60° 从 n = 64 起可测：n = 64 / 128 为 +0.53 / +4.89 dB，闭式预测差 0.03 dB；per-tone 均衡抹平 | ex06 / ex08，`squint-and-evm.md` |
 | 负载调制 | 扫描角改变 \|1+Γ_k\|（4 × 1 边缘 0.84 → 1.26，0° → 60°）；0° 训练的 DPD 用到 60° 损失 2.5–2.9 dB；两种 DPD 在训练角度上仍只差 ≤ 0.33 dB | ex09 / ex10，`load-pull-proposal.md` |
 | 效率（含 Γ） | 8 × 8 广播向 ACLR 变好，却多付 5.3 个效率点；内部单元比边缘低 2.5–6 点 | ex10 / ex13，`loaded-efficiency-proposal.md` |
@@ -45,7 +49,7 @@ FR2 28 GHz / 400 MHz、survey 形状的互耦（相邻 −16 dB，source: assume
 | 相位未知的设计表 | 回退按实测 \|1+Γ\| 存、不按扫描角存：只在 180° 训练，没训练过的相位上 4 × 1 15/15、8 × 8 6/6 达标；按角度存只有 6/15、2/6 | ex19，`scan-design.md` |
 | 每单元回退 | 每单元按自己的 \|1+Γ_k\| 退处处达标，但平均效率与整阵列一个回退持平（4 × 1 50.39 对 50.48 %，8 × 8 45.31 对 45.35 %） | ex20，`scan-design.md` |
 | κ × 相位 | κ 0.5 时设计表再变一层；只在 κ 1 训练的 \|1+Γ\| 规则 15 点漏 1 点：规则替代了互耦相位，没有替代 κ | ex21，`scan-design.md` |
-| 引擎与网格 | FR2 链是开环 DTC（无 ADPLL），时钟固定在 4 × FFT 速率；os 4 的 ACLR 与可见带模板偏保守（ACLR2 2.1 dB、ACLR1 0.3–0.5 dB），scalar EVM 偏乐观至多 0.5 dB，per-tone EVM 收敛；os 16 除全幅模板外收敛 | ex22，`dtc-openloop-grid.md` |
+| 引擎与网格 | FR2 链是开环 DTC（无 ADPLL），时钟固定在 4 × FFT 速率；os 4 的 ACLR 与可见带模板偏保守（ACLR2 2.1 dB、ACLR1 0.3–0.5 dB），scalar EVM 偏乐观至多 0.5 dB，per-tone EVM 收敛；os 16 除全幅模板外收敛。示例与本表都在 os 16 上，配置默认仍是 os 4 | ex22，`dtc-openloop-grid.md` |
 
 ## 工作台（GUI）
 
