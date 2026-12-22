@@ -180,3 +180,4 @@ Part 4 — 8 x 8 (4 symbols) design table, 0 / 30 / 60 deg, table margin 0.37 dB
   8 x 8 CFR 6.5 backoff 5: 0deg -53.0/31.4%  30deg -53.2/34.3%  60deg -53.2/31.9%
 
   case: c1y_rel -3 dB, c1 -13.1 dB
+  8 x 8 CFR 8.5 backoff 0: 0deg -52.4/38.5%  30deg -51.8/45.6%  60deg -22.6/43.7%

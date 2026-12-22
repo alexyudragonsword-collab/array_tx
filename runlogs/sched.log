@@ -90,3 +90,8 @@
 14:06:43 user ruled: ex18's last case moves to -13.1 dB (42aefc9); b2_wt moved there; hold on ex18 released; scheduler restarted
 14:06:43 scheduler v2 start; adopted: [('os16', 'ex17')]; hold []
 14:06:43 started os16 ex18 (est mem 4.9 GB; running 2, est 9.7 GB, available 14.2 GB)
+14:10:43 started os16 ex14 (est mem 4.8 GB; running 3, est 14.4 GB, available 11.6 GB)
+14:16:43 finished os16 ex17: ex17 exit 0  809.4 s  peak 4.03 GB
+14:18:29 scheduler: ex14 counted at 1.0 GB during its 4 x 1 parts (measured 0.6 GB); os16 ex06 held for a hand start (11 GB, must not overlap ex14's 8 x 8 part); restarted
+14:18:29 scheduler v2 start; adopted: [('os16', 'ex14'), ('os16', 'ex18')]; hold ['ex06']
+14:18:29 started os4 ex06 (est mem 7.0 GB; running 3, est 12.9 GB, available 12.2 GB)

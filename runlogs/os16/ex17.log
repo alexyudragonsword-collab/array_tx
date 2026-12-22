@@ -156,3 +156,13 @@ Part 3 — 8 x 8 (4 symbols), the same physical cases on a coarser grid (table m
   8 x 8 CFR 6.5 backoff 0: 0deg -49.6/50.5%  30deg -47.8/54.0%  60deg -36.9/51.5%
   8 x 8 CFR 6.5 backoff 1: 0deg -53.0/46.0%  30deg -53.2/49.5%  60deg -46.0/47.7%
   8 x 8 CFR 6.5 backoff 2: 0deg -53.0/41.6%  30deg -53.2/45.2%  60deg -53.2/43.7%
+  8 x 8 CFR 6.5 backoff 3: 0deg -53.0/37.6%  30deg -53.2/41.0%  60deg -53.2/39.8%
+  8 x 8 CFR 6.5 backoff 4: 0deg -53.0/33.9%  30deg -53.2/37.2%  60deg -53.2/36.1%
+                           case  schedule (backoff dB @ 0/30/60)  CFR @ 60  eta @ 0 %  eta @ 60 %  angles changed
+-------------------------------  -------------------------------  --------  ---------  ----------  --------------
+  baseline (c1 -16 dB, kappa 1)                        0 / 0 / 2      6.50      50.90       43.21               0
+coupling -14.5 dB (8 x 8 limit)                        0 / 0 / 3      6.50      47.90       37.86               1
+                coupling -20 dB                        0 / 0 / 2      6.50      54.53       45.66               0
+                      kappa 0.5                        0 / 1 / 2      6.50      50.49       43.69               1
+
+plots -> /tmp/claude-0/s/348936392977/scratchpad/b2/b2_wt/examples/out/ex17_design_sensitivity.png   (806.8 s)
