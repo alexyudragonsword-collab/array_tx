@@ -17,7 +17,7 @@ predictions, checked here:
      recovers most of it (the outphasing DPD finally has something to fit);
   3. an array under load pull: the two DPDs within 0.1 dB of each other, and
      a DPD trained at 0 deg used at 60 deg loses < 0.1 dB -- the opposite of
-     the polar DPA's 2.8 dB;
+     the polar DPA's 2.4-2.9 dB;
   4. the beam: Gamma moves with the scan, so does each element's complex
      gain; main-lobe power and sidelobe level shift by a fraction of a dB,
      of order rho |Gamma|.

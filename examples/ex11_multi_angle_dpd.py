@@ -1,6 +1,6 @@
 """ex11 — one DPD for every scan angle, or one per angle?
 
-ex09 / ex10: under load modulation a DPD trained at 0 deg loses ~2.8 dB of
+ex09 / ex10: under load modulation a DPD trained at 0 deg loses 2.4-2.9 dB of
 ACLR1 at 60 deg (the active impedance moves with the scan, so the PA's
 operating point does).  Without load pull the loss is 0.00 dB.  Two ways to
 serve many angles with a fixed model:
@@ -19,8 +19,8 @@ trained on.  4 x 1 full burst, then 8 x 8 at the grid angles.  Load pull on,
 element errors on; OTA ACLR1 at the beam.
 """
 
-from _common import SCHEME_COLORS, SCHEME_LABELS, banner, done, plt, smoke
-from arraytx import ArraySim, load_config
+from _common import SCHEME_COLORS, SCHEME_LABELS, banner, done, plt, smoke, study_config
+from arraytx import ArraySim
 from arraytx.dpd import blend_banks, predistort_drives
 from arraytx.metrics import ota_metrics
 from arraytx.report import table
@@ -33,7 +33,7 @@ N_SYMBOLS_GRID = 2 if smoke() else 4
 
 
 def sim_for(cfg_path, *, load_pull=True, joint=None, n_symbols=None):
-    cfg = load_config(cfg_path)
+    cfg = study_config(cfg_path)
     cfg.element.pa.load_pull.enabled = load_pull
     if joint:
         cfg.dpd.train_angles_deg = list(joint)
@@ -61,10 +61,14 @@ def study(cfg_path, evals, n_symbols=None):
     jsim = sim_for(cfg_path, joint=GRID, n_symbols=n_symbols)
     rows = []
     for sch in SCHEMES:
-        retrained = {th: sim.run(th, sch, conducted_diagnostics=False) for th in sorted(set(evals) | set(GRID))}
-        grid_banks = {g: retrained[g].dpd for g in GRID}
+        retrained = {}
+        for th in sorted(set(evals) | set(GRID)):
+            res = sim.run(th, sch, conducted_diagnostics=False)
+            retrained[th] = (res.dpd, res.beam.aclr1_db)    # the bank and the number, not the result: with 64 elements'
+            del res                                         # samples one result is 2 GB on the os 16 grid
+        grid_banks = {g: retrained[g][0] for g in GRID}
         for th in evals:
-            r = {"scheme": SCHEME_LABELS[sch], "beam deg": th, "retrained": retrained[th].beam.aclr1_db,
+            r = {"scheme": SCHEME_LABELS[sch], "beam deg": th, "retrained": retrained[th][1],
                  "trained@0": apply(sim, grid_banks[0.0], th).aclr1_db,
                  "joint 0/30/60": jsim.run(th, sch, conducted_diagnostics=False).beam.aclr1_db}
             if th not in GRID:

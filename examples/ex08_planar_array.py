@@ -10,7 +10,7 @@ either principal plane (8 elements across the cut), the 64-row's is eight
 times narrower in its one plane and a full 180 deg across it.  The squint
 law is the same in any plane (it is a function of sin theta alone), but
 whether it costs EVM depends on the beamwidth in THAT plane (ex06): the
-64-row pays 0.5 dB at 60 deg, the 8 x 8 pays nothing in either cut.
+64-row pays 0.8 dB at 60 deg, the 8 x 8 pays nothing in either cut.
 
 Part 1: both arrays, 0 / 30 / 60 deg, phase-shifter and TTD steering, in
 the x-z plane (phi = 0) and, for the grid, the y-z plane (phi = 90) and the
@@ -21,8 +21,8 @@ goes.  Part 3: the 2-D coupling matrix of the grid (neighbour classes).
 """
 import numpy as np
 
-from _common import banner, done, plt, smoke
-from arraytx import ArraySim, load_config
+from _common import banner, done, plt, smoke, study_config
+from arraytx import ArraySim
 from arraytx.beam import beamwidth_3db_deg
 from arraytx.guiutil import direction_scan
 from arraytx.report import table
@@ -33,7 +33,7 @@ COLORS = {0.0: "#2a78d6", 45.0: "#eb6834", 90.0: "#1baf7a"}
 
 
 def sim_for(n_x, n_y, phi, steering="phase"):
-    cfg = load_config(CFG)
+    cfg = study_config(CFG)
     cfg.array.n_elements, cfg.array.n_rows = n_x, n_y
     cfg.beam.plane_phi_deg, cfg.beam.steering = phi, steering
     return ArraySim(cfg)

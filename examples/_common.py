@@ -29,6 +29,81 @@ plt.rcParams.update({
 })
 
 
+#: The grid the examples run on, as a multiple of the FFT rate (the former ROADMAP B2; CHANGELOG).
+#: The configs leave ``sim.oversampling`` at the standard's 4 -- the grid ON the
+#: DTC / DPA clock, which is what the tests, the GUI and the phone run: one run
+#: is 4 x cheaper there, and an 8 x 8 run needs 2 GB instead of 6.  ex22 shows
+#: what that grid costs: ACLR and the visible-band mask read 0.3 - 0.6 dB
+#: conservative, ACLR2 2.1 dB, scalar EVM up to 0.5 dB optimistic; os 16 is
+#: where they have converged (the full-scale mask aside).  So the numbers the
+#: examples print, and the README and cairn/ quote, are taken at 16, and every
+#: banner says so.  This is the ONE place that says 16; an example that needs
+#: another grid sets it itself and says why (ex22 sweeps it; ex00 is the
+#: polar_tx anchor; outphasing runs its clock on the grid, so a finer grid
+#: there is another chip -- ex12, ex13).
+STUDY_OS = 16
+
+
+def study_config(path, topology: str = "polar"):
+    """``load_config(path)`` on the examples' grid (``STUDY_OS``).  Only the
+    polar element keeps its clock at 4 x the FFT rate on a finer grid; for any
+    other topology the grid is left at the config's (the clock follows it)."""
+    from arraytx import load_config
+    cfg = load_config(path)
+    if topology == "polar":
+        cfg.sim.oversampling = STUDY_OS
+    return cfg
+
+
+def resumable(kind: str, cfg, key, fn):
+    """``fn()``, checkpointed -- for the examples that run for hours on a
+    machine that may restart under them.  Off unless ``ARRAYTX_RESUME`` names
+    a directory: then the value of ``fn()`` is stored there under a hash of
+    (kind, the WHOLE config, key, smoke flag) and read back the next time the
+    same point is asked for, so a rerun picks up where the last one stopped.
+
+    The config is the only truth (invariant 1), so the whole config plus the
+    call's own arguments name a run completely -- as long as the code is the
+    same: the directory belongs to ONE version of src/ and of the example and
+    must be deleted with any change to either.  Values go through pickle, so
+    floats and arrays come back bit for bit."""
+    d = os.environ.get("ARRAYTX_RESUME")
+    if not d:
+        return fn()
+    import dataclasses
+    import hashlib
+    import pickle
+    name = repr((kind, dataclasses.asdict(cfg), key, smoke()))
+    path = os.path.join(d, hashlib.sha256(name.encode()).hexdigest()[:32] + ".pkl")
+    if os.path.exists(path):
+        with open(path, "rb") as f:
+            stored_name, value = pickle.load(f)
+        assert stored_name == name, f"resume cache collision in {path}"
+        return value
+    value = fn()
+    os.makedirs(d, exist_ok=True)
+    with open(path + ".tmp", "wb") as f:
+        pickle.dump((name, value), f)
+    os.replace(path + ".tmp", path)
+    return value
+
+
+def bank_out(bank):
+    """A trained DPD bank made storable for ``resumable``: without its model
+    factories (lambdas, which do not pickle).  ``bank_in`` puts them back."""
+    for d in bank.per_element + ([bank.array] if bank.array is not None else []):
+        d.model_factory = None
+    return bank
+
+
+def bank_in(bank, cfg):
+    from arraytx.dpd import make_ila
+    factory = make_ila(cfg).model_factory
+    for d in bank.per_element + ([bank.array] if bank.array is not None else []):
+        d.model_factory = factory
+    return bank
+
+
 def smoke() -> bool:
     return os.environ.get("ARRAYTX_SMOKE", "") not in ("", "0")
 
@@ -158,8 +233,11 @@ def element_loads(sim, theta):
     """|1 + Gamma_k| per element under the undistorted steered drives (one radiate)."""
     import numpy as np
     from arraytx.beam import steer
-    sim.radiate(steer(sim.x, sim.geom, theta, sim.fs, sim.cfg.beam.steering))
-    return np.array(sim.last_load_pull["abs_1pg_mean"])
+
+    def loads():
+        sim.radiate(steer(sim.x, sim.geom, theta, sim.fs, sim.cfg.beam.steering))
+        return np.array(sim.last_load_pull["abs_1pg_mean"])
+    return resumable("element_loads", sim.cfg, (sim.n_symbols, float(theta)), loads)
 
 
 def edge_mask(geom):
@@ -172,30 +250,37 @@ def edge_mask(geom):
 #: design targets (source: assumed -- design choices, not specification limits)
 ACLR_TARGET_DBC = -45.0
 EVM_TARGET_DB = -25.0
-#: the DPD table's worst interpolation loss, per array (ex14: 4 x 1 nine banks;
-#: ex15: 8 x 8 ten banks) -- carried as an ACLR margin
-TABLE_MARGIN_DB = {"4 x 1": 0.30, "8 x 8": 0.35}
+#: the DPD table's worst interpolation loss, per array, as measured on the
+#: examples' grid (os 16; ex14: 4 x 1 nine banks +0.31 dB; ex15: 8 x 8 ten
+#: banks +0.37 dB) -- carried as an ACLR margin.  On os 4 the same two tables
+#: lose 0.30 / 0.35 dB.
+TABLE_MARGIN_DB = {"4 x 1": 0.31, "8 x 8": 0.37}
 
 
 def design_sweep(cfg_path, angles, backoffs, cfrs, *, n_symbols=None, label="", tweak=None):
     """Per-element DPD retrained at each angle (the table entry), load pull on,
     over CFR x output backoff.  ``tweak(cfg)`` adjusts the config (a sensitivity
     case).  Rows: beam deg, CFR, backoff, ACLR1, EVM, loaded array efficiency."""
-    from arraytx import ArraySim, load_config
+    from arraytx import ArraySim
     rows = []
     for cfr in cfrs:
         for bo in backoffs:
-            cfg = load_config(cfg_path)
+            cfg = study_config(cfg_path)
             cfg.element.pa.load_pull.enabled = True
             cfg.element.pa.backoff_db = bo
             cfg.sim.cfr_papr_db = cfr
             if tweak is not None:
                 tweak(cfg)
-            sim = ArraySim(cfg, n_symbols=n_symbols)
-            for th in angles:
-                r = sim.run(th, "per_element", conducted_diagnostics=False)
-                rows.append({"array": label, "beam deg": th, "CFR dB": cfr, "backoff dB": bo, "ACLR1": r.beam.aclr1_db,
-                             "EVM": r.beam.evm_db, "eta %": 100 * r.info["efficiency"]["eta_array_loaded"]})
+
+            def point(cfg=cfg):
+                sim, out = ArraySim(cfg, n_symbols=n_symbols), []
+                for th in angles:
+                    r = sim.run(th, "per_element", conducted_diagnostics=False)
+                    out.append({"array": label, "beam deg": th, "CFR dB": cfr, "backoff dB": bo, "ACLR1": r.beam.aclr1_db,
+                                "EVM": r.beam.evm_db, "eta %": 100 * r.info["efficiency"]["eta_array_loaded"]})
+                    del r       # drop the result before the next run: with the samples of 64 elements it is 2 GB on the os 16 grid
+                return out
+            rows += resumable("design_sweep", cfg, (n_symbols, label, [float(a) for a in angles]), point)
             print(f"  {label} CFR {cfr:.1f} backoff {bo:.0f}: " + "  ".join(
                 f"{x['beam deg']:.0f}deg {x['ACLR1']:.1f}/{x['eta %']:.1f}%" for x in rows[-len(angles):]), flush=True)
     return rows

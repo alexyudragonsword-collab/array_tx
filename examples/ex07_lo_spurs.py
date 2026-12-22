@@ -63,7 +63,9 @@ Written down BEFORE the first run of Parts 3 - 5 (and committed before it):
   0.1 dB      from in_burst: the spur level is EVM_off - 19.3 dB (plus
               0.1 dB at 10 MHz for the copies' share); with the bundled
               curve's EVM_off of -29.84 / -35.17 dB (ex07 Part 1) that is
-              about -49.1 dBc without DPD and -54.4 dBc with it.
+              about -49.1 dBc without DPD and -54.4 dBc with it.  (Written
+              on the os 4 grid; on the examples' os 16 grid EVM_off is
+              -29.75 / -34.87 dB and the levels are -49.0 / -54.1 dBc.)
 
 How that turned out (full size; numbers in cairn/fr2-floor-lo.md):
 long_run, adjacent and the 0.1 dB level did what was expected.  in_burst
@@ -77,8 +79,8 @@ import os
 
 import numpy as np
 
-from _common import OUT, banner, done, plt, smoke, spur_estimates, spur_probe
-from arraytx import ArraySim, load_config
+from _common import OUT, banner, done, plt, smoke, spur_estimates, spur_probe, study_config
+from arraytx import ArraySim
 from arraytx.lo import ClockProfileLO, list_bundled
 from arraytx.report import table
 
@@ -97,7 +99,7 @@ COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#62
 
 
 def sim_for(name, spurs_on):
-    cfg = load_config(CFG)
+    cfg = study_config(CFG)
     cfg.element.lo.clock_profile = f"bundled:{name}"
     cfg.element.lo.spurs = bool(spurs_on)
     return ArraySim(cfg)
@@ -108,7 +110,7 @@ def power_add_db(a_db, b_db):
 
 
 def probe_sim(spurs, spurs_on, seed=None, tag="probe"):
-    cfg = load_config(CFG)
+    cfg = study_config(CFG)
     cfg.element.lo.clock_profile = spur_probe(PROBE_BASE, spurs, cfg.element.lo, 28e9, tag)
     cfg.element.lo.spurs = bool(spurs_on)
     if seed is not None:
@@ -121,7 +123,7 @@ def fmt_hz(f):
 
 
 names = [n for n in list_bundled() if ClockProfileLO(f"bundled:{n}").spurs]
-LO_CFG = load_config("configs/fr2_4el_survey.yaml").element.lo
+LO_CFG = study_config("configs/fr2_4el_survey.yaml").element.lo
 names.sort(key=lambda n: -ClockProfileLO.from_config(LO_CFG, 28e9, f"bundled:{n}").spur_rms_rad())    # loudest first
 if smoke():
     names = names[:3]
@@ -262,7 +264,7 @@ print(f"  measured dEVM {min(x['dEVM'] for x in slow_rows):+.2f} ... {max(x['dEV
 # one level, and the miss shrank more slowly than the spur did.  What is left over after in_burst, as a power
 # (re the signal), against the spur's peak phase a: a modelling error in the spur term would go as a^2, a cross
 # term between the spur and something already in the burst (its own slow LO phase noise) as a.
-print(f"\n  what in_burst leaves over at {fmt_hz(SLOW_HZ)} and at {fmt_hz(TENTH_HZ)}, seed {load_config(CFG).seed} "
+print(f"\n  what in_burst leaves over at {fmt_hz(SLOW_HZ)} and at {fmt_hz(TENTH_HZ)}, seed {study_config(CFG).seed} "
       "(powers in ppm of the signal's; constant / a = a cross term, constant / a^2 = an error in the spur term):")
 left_rows = []
 for f in (SLOW_HZ, TENTH_HZ):

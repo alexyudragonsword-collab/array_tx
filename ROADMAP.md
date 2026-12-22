@@ -9,7 +9,7 @@
 拿到实测 `.sNp` 就切 `coupling.source: touchstone`，不改任何别的抽取（铁律 5）。
 2026-11-05 放行 arxiv.org / www.jees.kr 后读了全文：arXiv:2407.09944 与 JKIEES 2017 都没有互耦数字；全文里只有仿真、无去耦的上界
 （JEES 2026 < −20 dB @ 0.47 λ，arXiv:2010.16049 −24 dB），www.mdpi.com 站点拒绝（403）。−16 dB 自 2026-11-06 起标 assumed（值不变，偏悲观）。
-要的不只是幅度：ex18 表明相邻互耦**相位**决定哪一头难（180° 时 60° 要回退，0° 时广播向要退 3 dB），E / H 面之比决定 8 × 8 的无源上限
+要的不只是幅度：ex18 表明相邻互耦**相位**决定哪一头难（180° 时 60° 要回退，0° 时 8 × 8 的广播向要退 3 dB），E / H 面之比决定 8 × 8 的无源上限
 （0 dB −14.3 dB，−3 dB −13.0 dB）。所以要的是面阵的复数 S 参数（.sNp），至少相邻行内 / 行间各一个复数。
 
 ### A2. 负载调制：只有一阶电压模，没有实测 load-pull 表
@@ -17,7 +17,7 @@
 要更真得换 source: measured 的 load-pull 表替换 `loadpull.amam_loaded` 的映射。
 效率已含 Γ（端口净功率，`cairn/loaded-efficiency-proposal.md`），但只有 SCPA 的开关损耗；导通损耗 |i|²R_on 随 |1−Γ|² 变，没有 R_on 的出处，没建。
 outphasing 的效率仍是 polar_tx 的 Chireix 律，没接 Γ。
-κ 还决定 |1+Γ| 规则能不能用：ex21 中只在 κ = 1 训练的规则在 κ = 0.5 时 15 点漏 1 点（|1+Γ| < 1 的角，负载牵引"白送"的线性度减半），所以 κ 要先测，或按 κ 的范围取最坏来训练。
+κ 还决定 |1+Γ| 规则能不能用：ex21 中只在 κ = 1 训练的规则在 κ = 0.5 时 15 点漏 1 点（|1+Γ| < 1 的角；边缘，EVM 差 0.02 dB）、多退 4 点，所以 κ 要先测，或按 κ 的范围取最坏来训练。
 
 ## B. 已知模型缺口
 
@@ -28,8 +28,8 @@ outphasing 的效率仍是 polar_tx 的 Chireix 律，没接 Γ。
 ### B9. 回退表按平均 |1+Γ| 存，偏保守
 ex19：只在 180° 训练、按平均 |1+Γ| 取回退，没训练过的相位全部达标，但 8 × 8 比先知平均少 1.3 个效率点（外推与台阶边缘各多退 1 dB）；
 8 × 8 上 |1+Γ| 0.81 / 0.87 也要退 1 dB 而 180° 的 0.74 不用——平均值盖住了边缘 / 内部单元之差。
-ex20 试了每单元回退（`element.pa.backoff_per_element_db`，同一条按平均值训练的规则用到每个 |1+Γ_k|）：处处达标，但平均效率与整阵列一个回退持平
-（4 × 1 50.39 对 50.48 %，8 × 8 45.31 对 45.35 %），波束功率 −0.54…+0.50 dB。没做：按每单元训练的规则（要搜每单元回退组合）、小于 1 dB 的回退台阶。
+ex20 试了每单元回退（`element.pa.backoff_per_element_db`，同一条按平均值训练的规则用到每个 |1+Γ_k|）：处处达标，但平均效率不高于整阵列一个回退
+（4 × 1 49.81 对 50.03 %，8 × 8 45.27 对 45.31 %），波束功率 −0.54…+0.51 dB。没做：按每单元训练的规则（要搜每单元回退组合）、小于 1 dB 的回退台阶。
 
 ### B14. 倍频器的两个数是占位；杂散的频率规划不在剖面里
 倍频器的噪声底与谐波抑制（`element.lo.multiplier_*`，−160 dBc/Hz / 40 dB）是 pll_simulator 的占位值，没有出处（source: assumed）；
@@ -37,18 +37,11 @@ ex20 试了每单元回退（`element.pa.backoff_per_element_db`，同一条按�
 要一个 28 GHz 倍频器的测量（噪声底、N±1 抑制）才能把这两个数换成 survey / measured。
 杂散该多低已有判据可用（`cairn/fr2-floor-lo.md`"合成探针"：值 0.1 dB 的电平 = EVM_off − 19.2 dB；频偏到一个信道间隔时 ACLR1 = ACLR1_off ⊕ 电平）。
 
-### B2. FR2 的 ACLR / 模板数字在 os 4 的网格上偏保守（2026-11-16 按读法 P 重写；原题"事件引擎在 FR2 不可用"作废）
-原写法两半都不成立：polar_tx B1 的根因是 TDC 量程（127 ps 对 513 ps 周期），不是相位推进，已修；本库的 FR2 链里没有 ADPLL
-（nr_dtc(bw > 100 MHz) → wifi_dtc，引擎 dtc_openloop）。event / response 都要 fs_bb ≤ fref 且 fref/fs_bb 为整数，ACLR1 要 os ≥ 3、
-ACLR2 要 os ≥ 4，即 fref ≥ 1.47 / 1.97 GHz，不是现实的 28 GHz 两点 ADPLL。
-真正的限制是网格。DTC / DPA 时钟固定在 4 × FFT 速率（1966.08 MHz），网格更细只多出保持的下垂与镜像（读法 P，polar_tx 0e7b7ac，
-本库 `arraytx.clock` 跟进）。ex22（os 4 / 8 / 16 / 32，事先定的容差 ACLR 与模板 0.3 dB、EVM 0.1 dB，与 os 16 比；六个工况）：os 4 的
-ACLR1 偏保守 0.32–0.49 dB、ACLR2 2.11–2.16 dB、可见带模板 0.44–0.59 dB、旁瓣 / 最差亮方向 ACLR1 至多 0.60 dB；scalar EVM 偏乐观
-0.09–0.48 dB；per-tone EVM 收敛（≤ 0.04 dB）。os 16 与 os 32 除全幅模板（镜像电平动 0.56 dB）外差 ≤ 0.15 dB。杂散 ΔEVM / ΔACLR1
-os 4 − os 16 ≤ 0.02 dB（旧导出剖面的 −37…−43 dBc 杂散；重导出后随包剖面的杂散工况是 0 对 0，改用合成探针核，ex22 Part B2）；噪声底不再随网格动（`cairn/dtc-openloop-grid.md`）。读法 T 的第一次 ex22 作为历史留在主题笔记里。
-引擎行按 P 给出（`report.disclaimer_for`）：polar、每次更新 ≥ 4 个网格点（os ≥ 16）时 ACLR / EVM / 可见带模板不挂免责，全幅模板照挂。
-没做的：把示例默认网格提到 16 并重跑。按 LOG 里的全尺寸耗时（os 4 合计约 9 h）与 ex22 的单次耗时比（×3–4）估约 30 h，
-而且 cairn 与 README 里全部 os 4 的数字都要重写；numbers-move，单独一轮。
+### B15. os 16 网格上两处只有推断或没查（B2 留下的）
+示例与文档的数已在 os 16 上（`examples/_common.STUDY_OS`）；配置、GUI、测试、指纹按设计留在 os 4（偏保守，`cairn/architecture-invariants.md`）。没查清的：
+保持下垂与斜视"按幅度相加"是估算（三个点对上 ≤ 0.07 dB），没有关掉保持或只读更新时刻的 os 16 对照运行；ex06 的预测仍是功率相加，
+在 os 16 上低估 0.06–0.30 dB（`cairn/squint-and-evm.md`）。带抽头的 9 阶 GMP 在 os 16 − os 4 上出了预登记的带
+（ACLR1 −0.81 / −1.17 dB、ACLR2 −2.56 / −2.53 dB），原因没查（`cairn/fr2-floor-lo.md`）；默认是无记忆，示例不走这个分支。
 
 ### B3. rfdac 拓扑：能跑 FR2，DPD 能跑但没有东西可校；outphasing 的 ρ 没有出处
 rfdac 按 FR2 的载频和 LO 建链并有测试（`tests/test_element.py::test_other_topologies_run_at_fr2`）；polar_tx@008cc90 起 `CartesianTX` 读 `fs_scale_fixed`，

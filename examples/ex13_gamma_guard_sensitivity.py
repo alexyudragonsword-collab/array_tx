@@ -14,8 +14,8 @@ so this example re-runs the decisive points at gamma_max = 0.5 / 0.8 / 1.0:
 """
 import numpy as np
 
-from _common import edge_mask, SCHEME_COLORS, SCHEME_LABELS, banner, done, plt, smoke
-from arraytx import ArraySim, load_config
+from _common import edge_mask, SCHEME_COLORS, SCHEME_LABELS, banner, done, plt, smoke, study_config
+from arraytx import ArraySim
 from arraytx.dpd import predistort_drives
 from arraytx.metrics import ota_metrics
 from arraytx.report import table
@@ -25,7 +25,7 @@ N_SYMBOLS_GRID = 2 if smoke() else 4
 
 
 def sim_for(path, gmax, *, topology="polar", rho=0.0, n_symbols=None):
-    cfg = load_config(path)
+    cfg = study_config(path, topology)       # outphasing: the clock is on the grid, so the grid stays the config's
     cfg.element.topology = topology
     cfg.element.outphasing.source_impedance_rel = rho
     cfg.element.pa.load_pull.enabled = True
@@ -73,6 +73,7 @@ for gm in GMAX:
                           "clip mean %": cm, "clip max %": cx, "delta 2": lp["deltas"][-1], "s": r.seconds})
             print(f"  gmax {gm:.1f} {th:3.0f} deg {SCHEME_LABELS[sch]:22}: ACLR1 {r.beam.aclr1_db:7.2f}  eta {100*e['eta_array_loaded']:5.2f} %"
                   f"  clip {cm:5.2f} % (max {cx:5.1f})  deltas {lp['deltas'][0]:.4f}/{lp['deltas'][-1]:.5f}  [{r.seconds:.0f} s]", flush=True)
+            del r               # drop the result before the next run: with the samples of 64 elements it is 2 GB on the os 16 grid
     for sch, bank in banks.items():
         drives = predistort_drives(bank, sim.x, sim.geom, 60.0, sim.fs, sim.cfg.beam.steering)
         _, _, rs = sim.radiate(drives)

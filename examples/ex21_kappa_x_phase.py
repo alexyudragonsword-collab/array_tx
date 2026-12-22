@@ -10,14 +10,15 @@ redoes the design table for each, and asks whether ex19's |1 + Gamma| rule
 not what it was trained at (smaller kappa: the same |1 + Gamma| compresses
 less, so the rule should only over-back-off).
 4 x 1 full burst, per-element DPD retrained per angle, load pull on; CFR
-7.5 / 6.5 dB (every ex16-ex19 pick was 6.5) x backoff 0-5 dB.  Targets as
+7.5 / 6.5 dB (the two depths the ex16-ex19 picks use) x backoff 0-5 dB.  Targets as
 ex16 (assumed design choices).
 """
 import numpy as np
 
 from _common import (TABLE_MARGIN_DB, banner, backoff_rule, design_sweep, design_table, done, element_loads,
                      least_backoff, meets, plt, smoke)
-from arraytx import ArraySim, load_config
+from _common import study_config
+from arraytx import ArraySim
 from arraytx.report import table
 
 CFG = "configs/fr2_4el_survey.yaml"
@@ -38,13 +39,13 @@ def case(kappa, ph):
 
 
 def mean_load(kappa, ph, theta):
-    cfg = load_config(CFG)
+    cfg = study_config(CFG)
     cfg.element.pa.load_pull.enabled = True
     case(kappa, ph)(cfg)
     return float(element_loads(ArraySim(cfg), theta).mean())
 
 
-t0 = banner("ex21  kappa x coupling phase (4 x 1): does the design table, and the |1 + Gamma| rule, survive both?", ArraySim(load_config(CFG)))
+t0 = banner("ex21  kappa x coupling phase (4 x 1): does the design table, and the |1 + Gamma| rule, survive both?", ArraySim(study_config(CFG)))
 
 designs, sweeps = {}, {}
 for k in KAPPAS:

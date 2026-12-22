@@ -24,8 +24,8 @@ Everything is OTA at the beam; conducted numbers are not read.
 """
 import numpy as np
 
-from _common import SCHEME_COLORS, SCHEME_LABELS, banner, done, plt, smoke
-from arraytx import ArraySim, load_config
+from _common import SCHEME_COLORS, SCHEME_LABELS, banner, done, plt, smoke, study_config
+from arraytx import ArraySim
 from arraytx.dpd import predistort_drives
 from arraytx.metrics import ota_metrics
 from arraytx.report import table
@@ -37,7 +37,7 @@ N_SYMBOLS_GRID = 2 if smoke() else 4      # 8 x 8 with load pull: ~60 s per run 
 
 
 def sim_for(cfg_path, *, load_pull=True, errors=True, backoff_db=0.0, cfr_papr_db=None, n_symbols=None):
-    cfg = load_config(cfg_path)
+    cfg = study_config(cfg_path)
     cfg.element.pa.load_pull.enabled = load_pull
     cfg.element.errors.enabled = errors
     cfg.element.pa.backoff_db = backoff_db

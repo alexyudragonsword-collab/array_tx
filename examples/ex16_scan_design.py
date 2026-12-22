@@ -10,8 +10,8 @@ limits): ACLR1 <= -45 dBc at the beam (about what the array reaches without
 load modulation), EVM <= -25 dB (3 dB inside the 64-QAM 8 % limit, -21.9 dB,
 TS 38.101-2).  The per-element DPD is retrained at each angle (the table
 entry); the table's interpolation loss between entries is carried as an ACLR
-margin per array (ex14: +0.30 dB on 4 x 1 with nine banks; ex15: +0.35 dB on
-8 x 8 with ten).  The 60 deg setting used as the fixed baseline is checked
+margin per array (on os 16 -- ex14: +0.31 dB on 4 x 1 with nine banks; ex15:
++0.37 dB on 8 x 8 with ten).  The 60 deg setting used as the fixed baseline is checked
 against the targets at every angle; where it fails, no gain is claimed.
 
 For each angle: the Pareto front of ACLR1 vs array efficiency over
@@ -22,7 +22,8 @@ import numpy as np
 
 from _common import (ACLR_TARGET_DBC, EVM_TARGET_DB, TABLE_MARGIN_DB, banner, design_sweep,
                      design_table, done, plt, smoke)
-from arraytx import ArraySim, load_config
+from _common import study_config
+from arraytx import ArraySim
 from arraytx.report import table
 
 ANGLES = [0.0, 60.0] if smoke() else [0.0, 15.0, 30.0, 45.0, 60.0]
@@ -37,7 +38,7 @@ def pareto(pts):
                   key=lambda p: p["eta %"])
 
 
-s0 = ArraySim(load_config("configs/fr2_4el_survey.yaml"))
+s0 = ArraySim(study_config("configs/fr2_4el_survey.yaml"))
 t0 = banner("ex16  scan design table: backoff / CFR / DPD table per scan angle, priced in drain efficiency", s0)
 print(f"  targets (assumed design choices): ACLR1 <= {ACLR_TARGET_DBC} dBc with the DPD table margin "
       f"({', '.join(f'{k} {v} dB' for k, v in TABLE_MARGIN_DB.items())}: ex14 / ex15), EVM <= {EVM_TARGET_DB} dB")

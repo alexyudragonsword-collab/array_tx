@@ -8,8 +8,11 @@ calibration knows it) -- so a table can store backoff against |1 + Gamma|
 instead of against the angle.
 
   Part 1  train: the nominal case (180 deg).  At every training angle, the
-          least backoff that meets the targets (CFR 6.5 dB, the depth every
-          ex16-ex18 pick used), and the |1 + Gamma| there.  The rule:
+          least backoff that meets the targets (CFR 6.5 dB, the depth
+          nearly every ex16-ex18 pick uses; where an ex16 cell takes CFR
+          7.5 dB on the os 16 grid -- 4 x 1 at 30 deg, an EVM edge of 0.02
+          dB -- this rule backs off 1 dB instead), and the |1 + Gamma|
+          there.  The rule:
           backoff(m) = the training backoff of the nearest point at or above
           m (monotone, conservative); above the trained range, extrapolated
           by the fitted dB per unit m and rounded up.
@@ -28,7 +31,8 @@ import numpy as np
 
 from _common import (TABLE_MARGIN_DB, banner, backoff_rule, design_sweep, done, element_loads, least_backoff, meets,
                      plt, smoke)
-from arraytx import ArraySim, load_config
+from _common import study_config
+from arraytx import ArraySim
 from arraytx.report import table
 
 CFR = 6.5
@@ -53,7 +57,7 @@ def phase(ph):
 
 
 def mean_load(path, ph, theta, n_symbols):
-    cfg = load_config(path)
+    cfg = study_config(path)
     cfg.element.pa.load_pull.enabled = True
     phase(ph)(cfg)
     return float(element_loads(ArraySim(cfg, n_symbols=n_symbols), theta).mean())
@@ -63,7 +67,7 @@ def row_at(rows, theta, bo):
     return next((x for x in rows if x["beam deg"] == theta and x["backoff dB"] == bo), None)
 
 
-s0 = ArraySim(load_config(SETUPS["4 x 1"]["cfg"]))
+s0 = ArraySim(study_config(SETUPS["4 x 1"]["cfg"]))
 t0 = banner("ex19  a scan design table that survives an unknown coupling phase: backoff stored against |1 + Gamma|", s0)
 print(f"  CFR {CFR} dB throughout; backoff swept {BACKOFFS[0]:.0f}-{BACKOFFS[-1]:.0f} dB; targets and table margins as ex16 (assumed)")
 

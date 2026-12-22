@@ -1,7 +1,7 @@
 """ex14 — how many predistorters does a scanning array need? (the former ROADMAP B8, closed by ex15)
 
 ex11: under load modulation one GMP cannot serve 0-60 deg (joint fit: worst
-+7.2 dB), and a table on a 30 deg grid still loses 2.3 dB at 45 deg after
++7.1 dB), and a table on a 30 deg grid still loses 2.4 dB at 45 deg after
 interpolating the coefficients.  The operating point moves with the active
 reflection Gamma_k, and Gamma_k is set by the steering phases
 exp(j k d sin theta): a function of sin theta, changing fastest at large
@@ -28,8 +28,9 @@ with the array DPD and on 8 x 8.
 """
 import numpy as np
 
-from _common import aclr_at, bracket, element_loads, SCHEME_LABELS, banner, done, plt, smoke
-from arraytx import ArraySim, load_config
+from _common import (aclr_at, bank_in, bank_out, bracket, element_loads, SCHEME_LABELS, banner, done, plt, resumable, smoke,
+                     study_config)
+from arraytx import ArraySim
 from arraytx.dpd import blend_banks
 from arraytx.report import table
 
@@ -54,7 +55,7 @@ TARGET_DB = 0.5
 
 
 def sim_for(path, n_symbols=None):
-    cfg = load_config(path)
+    cfg = study_config(path)
     cfg.element.pa.load_pull.enabled = True
     return ArraySim(cfg, n_symbols=n_symbols)
 
@@ -110,8 +111,12 @@ def study(path, scheme, grids, evals, n_symbols=None, label="", curvature=(), mo
     angles = sorted({float(a) for g in grids.values() for a in g} | {float(a) for a in evals})
     retrained = {}
     for th in angles:
-        r = sim.run(th, scheme, conducted_diagnostics=False)
-        retrained[th] = (r.dpd, r.beam.aclr1_db)            # only what the tables use: not the 64-element results
+        def retrain(th=th):
+            r = sim.run(th, scheme, conducted_diagnostics=False)
+            return bank_out(r.dpd), r.beam.aclr1_db          # only what the tables use: not the 64-element results (2 GB on os 16)
+        # checkpointed (opt-in, ARRAYTX_RESUME): this example runs for five hours on the os 16 grid
+        dpd, aclr = resumable("ex14_retrain", sim.cfg, (n_symbols, scheme, th), retrain)
+        retrained[th] = (bank_in(dpd, sim.cfg), aclr)
         if th not in mload:
             mload[th] = m_of(sim, th)
     print(f"  {label}: m(theta) = mean |1+Gamma|: " + "  ".join(f"{t:.1f}:{mload[t]:.3f}" for t in angles if t in evals[::2]), flush=True)
@@ -125,7 +130,9 @@ def study(path, scheme, grids, evals, n_symbols=None, label="", curvature=(), mo
             losses = []
             for th in evals:
                 ref = retrained[float(th)][1]
-                losses.append(aclr_at(sim, table_bank(banks, grid, float(th), mode, m), float(th)) - ref)
+                bank = table_bank(banks, grid, float(th), mode, m)
+                losses.append(resumable("ex14_score", sim.cfg, (n_symbols, scheme, tuple(grid), mode, float(th)),
+                                        lambda: aclr_at(sim, bank, float(th))) - ref)
             worst = int(np.argmax(losses))
             rows.append({"table": name, "banks": len(grid), "rule": mode, "worst loss dB": losses[worst], "at deg": evals[worst],
                          "mean loss dB": float(np.mean(losses)), "losses": losses})

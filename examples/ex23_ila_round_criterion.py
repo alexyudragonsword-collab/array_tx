@@ -72,8 +72,8 @@ import copy
 
 import numpy as np
 
-from _common import banner, done, plt, smoke
-from arraytx import ArraySim, load_config
+from _common import banner, done, plt, smoke, study_config
+from arraytx import ArraySim
 from arraytx.dpd import predistort_drives, train
 from arraytx.metrics import NFFT, ota_metrics
 from arraytx.report import table
@@ -165,7 +165,7 @@ def read(sim, bank, theta, sl):
 
 
 def study(case, theta, noise, tweak, scheme, load_pull):
-    cfg = load_config(CFG)
+    cfg = study_config(CFG)
     cfg.sim.noise = noise
     cfg.element.pa.load_pull.enabled = load_pull
     cfg.dpd.n_iterations = PASSES[-1] + 1          # one pass more: it observes the last model
@@ -217,7 +217,7 @@ def study(case, theta, noise, tweak, scheme, load_pull):
     return sim, rows_grid, rows_pick
 
 
-s0 = ArraySim(load_config(CFG), n_symbols=N_SYMBOLS)
+s0 = ArraySim(study_config(CFG), n_symbols=N_SYMBOLS)
 t0 = banner("ex23  which ILA pass should the joint DPD keep? fixed 2, NMSE keep-best, spectrum keep-best (cairn/ila-pass-choice.md)", s0)
 print(f"  passes {PASSES[0]}-{PASSES[-1]}; tolerances (pre-registered): NMSE {TOL_NMSE_DB} dB, spectrum {TOL_SPECTRUM_DB} dB; "
       "gives up: " + ", ".join(f"{m} > {v}" for m, v in GIVES_UP.items()) + " dB worse than the best pass")
@@ -277,7 +277,7 @@ for noise in (False, True):
             for seed in SEEDS:
                 got = []
                 for n in (1, 2, 3):
-                    cfg = load_config(CFG)
+                    cfg = study_config(CFG)
                     cfg.seed, cfg.sim.noise, cfg.dpd.n_iterations = seed, noise, n
                     r = ArraySim(cfg, n_symbols=nsym).run(30.0, scheme, conducted_diagnostics=False)
                     got.append((r.beam.aclr1_db, r.beam.aclr2_db))

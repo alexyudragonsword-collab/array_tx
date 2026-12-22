@@ -21,7 +21,8 @@ import numpy as np
 
 from _common import (ACLR_TARGET_DBC, EVM_TARGET_DB, TABLE_MARGIN_DB, banner, design_sweep, design_table, done, plt, same_setting,
                      smoke)
-from arraytx import ArraySim, load_config
+from _common import study_config
+from arraytx import ArraySim
 from arraytx.report import table
 
 CFG = "configs/fr2_4el_survey.yaml"
@@ -51,7 +52,7 @@ CASES = {"baseline (c1 -16 dB, kappa 1)": None,
 if smoke():
     CASES = {k: v for k, v in CASES.items() if k.startswith(("baseline", "coupling -13"))}
 
-t0 = banner("ex17  design-table sensitivity: coupling, kappa, targets", ArraySim(load_config(CFG)))
+t0 = banner("ex17  design-table sensitivity: coupling, kappa, targets", ArraySim(study_config(CFG)))
 print(f"  baseline targets: ACLR1 <= {ACLR_TARGET_DBC} dBc (+{MARGIN} dB table margin), EVM <= {EVM_TARGET_DB} dB; all assumed")
 
 designs, rows_by = {}, {}

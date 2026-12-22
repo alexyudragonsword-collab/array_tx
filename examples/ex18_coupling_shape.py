@@ -19,13 +19,16 @@ Part 2  what the PAs see: the mean |1 + Gamma| (undistorted steered drives,
         phase 0 / 90 / 180 / 270; 8 x 8 here with 2 symbols.
 Part 3  4 x 1 design table (ex16 grid) for the four c1 phases.
 Part 4  8 x 8 design table (0 / 30 / 60 deg) for c1 phase 0 / 90 deg, the
-        E/H difference c1y_rel -3 dB, and -3 dB with c1 -13 dB (passive then).
+        E/H difference c1y_rel -3 dB, and -3 dB with c1 -13.1 dB (passive
+        then: the ceiling is taken over the simulated band f0 +- fs/2, and
+        with c1y_rel -3 dB it is -12.990 dB on os 4 and -13.003 dB on os 16,
+        so -13 dB itself is 0.003 dB over on the examples' grid).
 Targets as ex16 (assumed design choices).
 """
 import numpy as np
 
-from _common import TABLE_MARGIN_DB, banner, design_sweep, design_table, done, element_loads, plt, same_setting, smoke
-from arraytx import ArraySim, load_config
+from _common import TABLE_MARGIN_DB, banner, design_sweep, design_table, done, element_loads, plt, same_setting, smoke, study_config
+from arraytx import ArraySim
 from arraytx.coupling import build_coupling
 from arraytx.report import table
 
@@ -51,7 +54,7 @@ def shape(**survey):
 
 
 def sim_for(path, tweak=None, n_symbols=None):
-    cfg = load_config(path)
+    cfg = study_config(path)
     cfg.element.pa.load_pull.enabled = True
     if tweak is not None:
         tweak(cfg)
@@ -67,11 +70,11 @@ t0 = banner("ex18  which part of the coupling matrix the design table depends on
 s8 = sim_for(CFG8, n_symbols=2)
 print(f"\nPart 1 — the passive ceiling: adjacent coupling at which the leakage alone reaches gain 1 "
       f"({s8.geom.n_x} x {s8.geom.n_y}, survey shape):")
-base_c1 = load_config(CFG8).coupling.survey.c1_db
+base_c1 = study_config(CFG8).coupling.survey.c1_db
 
 
 def ceiling(**kw):
-    cfg = load_config(CFG8)
+    cfg = study_config(CFG8)
     shape(**kw)(cfg)
     cfg.coupling.scale_db = -20.0                                 # far from the ceiling; the gain scales linearly
     g = build_coupling(cfg, s8.geom, s8.fs).max_gain() * 10.0
@@ -136,7 +139,7 @@ if not smoke():
               "c1 phase 0 deg": shape(c1_deg_at_f0=0.0),
               "c1 phase 90 deg": shape(c1_deg_at_f0=90.0),
               "c1y_rel -3 dB": shape(c1y_rel_db=-3.0),
-              "c1y_rel -3 dB, c1 -13 dB": shape(c1y_rel_db=-3.0, scale_db=3.0)}
+              "c1y_rel -3 dB, c1 -13.1 dB": shape(c1y_rel_db=-3.0, scale_db=2.9)}
     for name, tweak in cases8.items():
         print(f"\n  case: {name}")
         rows = design_sweep(CFG8, A8, B8, C8, n_symbols=4, label="8 x 8", tweak=tweak)

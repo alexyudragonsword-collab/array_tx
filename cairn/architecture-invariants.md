@@ -5,7 +5,7 @@ summary: 六条铁律各自落在哪个模块、由哪些测试守着
 tags: [invariants, tests, architecture]
 contains: [decision]
 created: 2026-10-13
-updated: 2026-11-04
+updated: 2026-12-22
 related: [AGENTS.md, coupling-model.md, squint-and-evm.md, fr2-floor-lo.md, gui.md, load-pull-proposal.md]
 authoring_mode: ai_generated
 ---
@@ -25,6 +25,11 @@ authoring_mode: ai_generated
 
 ## 设计决定
 
+- **示例的研究网格——铁律 1 的一处明示例外（用户 2026-12-22 定）**：配置留在制式的 os 4（`sim.oversampling: 0`），指纹、测试、GUI 都在它上面；
+  polar 链的示例经 `examples/_common.study_config` 把网格改到 `STUDY_OS = 16`，只此一处，`src/` 里没有第二个值。理由：os 16 是 ex22 验证过收敛的网格，
+  而 os 16 的一次 8 × 8 运行要 107 s / 6.3 GB（os 4：23 s / 2.0 GB），放不进测试与 CI 的默认尺寸。所以**文档里的数是 os 16 的，直接加载配置跑出来的是 os 4 的**
+  （ACLR 偏保守 0.3–0.5 dB，scalar EVM 偏乐观 ≤ 0.1 dB 量级，见 `dtc-openloop-grid.md`）；引擎行每次运行都写明自己的网格。
+  例外：ex22（它自己扫网格）、ex00（sub-6 逐位锚点）、ex12 与 ex13 的 outphasing 行（时钟随网格，ROADMAP E2）留在配置的网格上。
 - **互耦观测口**：每单元 DPD 默认观测自己的 PA 前向输出（`per_element_observe: pa_output`），因为前向定向耦合器看不到从天线口返回的耦合波；
   `antenna_port` 作为可选项保留。里程碑 1 互耦是线性泄漏，负载调制等上游 PA 有负载依赖（ROADMAP A2）。
 - **工作点固定**：DPD 会扩展峰值，polar_tx 链路默认按峰值重新归一化包络；本库先跑一次参考得到 `fs_scale`，之后一律 `fs_scale_fixed`。
