@@ -6,3 +6,74 @@ standard fr2_nr400: f0 28.0 GHz, BW 400 MHz, fs 7.86432 GS/s, 8 OFDM symbols (56
 array: 8 x 8 grid (0.5 / 0.5 lambda), scan plane phi 0 deg, coupling survey, max |S_kj| -16.0 dB
   64 x 1 phi   0 phase   0 deg: EVM  -26.22  ACLR1  -37.7  bw   1.58  [38.9 s]
   64 x 1 phi   0 phase  30 deg: EVM  -26.03  ACLR1  -38.1  bw   1.83  [44.4 s]
+  64 x 1 phi   0 phase  60 deg: EVM  -25.42  ACLR1  -38.9  bw   3.17  [42.6 s]
+  64 x 1 phi   0 ttd    30 deg: EVM  -26.17  ACLR1  -37.7  bw   1.83  [48.8 s]
+  64 x 1 phi   0 ttd    60 deg: EVM  -26.18  ACLR1  -37.7  bw   3.17  [50.5 s]
+  8 x 8  phi   0 phase   0 deg: EVM  -26.14  ACLR1  -37.5  bw  12.79  [51.8 s]
+  8 x 8  phi   0 phase  30 deg: EVM  -26.16  ACLR1  -37.7  bw  14.83  [52.4 s]
+  8 x 8  phi   0 phase  60 deg: EVM  -26.15  ACLR1  -37.7  bw  28.82  [49.5 s]
+  8 x 8  phi   0 ttd    30 deg: EVM  -26.12  ACLR1  -37.7  bw  14.83  [56.3 s]
+  8 x 8  phi   0 ttd    60 deg: EVM  -26.14  ACLR1  -37.6  bw  28.82  [55.5 s]
+  8 x 8  phi  90 phase   0 deg: EVM  -26.14  ACLR1  -37.5  bw  12.79  [39.6 s]
+  8 x 8  phi  90 phase  30 deg: EVM  -26.15  ACLR1  -37.7  bw  14.83  [49.3 s]
+  8 x 8  phi  90 phase  60 deg: EVM  -26.16  ACLR1  -37.7  bw  28.82  [56.4 s]
+  8 x 8  phi  90 ttd    30 deg: EVM  -26.12  ACLR1  -37.7  bw  14.83  [48.7 s]
+  8 x 8  phi  90 ttd    60 deg: EVM  -26.15  ACLR1  -37.6  bw  28.82  [52.5 s]
+  8 x 8  phi  45 phase   0 deg: EVM  -26.14  ACLR1  -37.5  bw  13.04  [44.5 s]
+  8 x 8  phi  45 phase  30 deg: EVM  -25.96  ACLR1  -37.7  bw  15.11  [47.7 s]
+  8 x 8  phi  45 phase  60 deg: EVM  -26.20  ACLR1  -37.7  bw  29.59  [44.0 s]
+  8 x 8  phi  45 ttd    30 deg: EVM  -25.92  ACLR1  -37.7  bw  15.11  [46.6 s]
+  8 x 8  phi  45 ttd    60 deg: EVM  -26.17  ACLR1  -37.6  bw  29.59  [55.3 s]
+
+Part 1 — OTA at the beam, highest sidelobe of the same cut (survey coupling, element errors on, no DPD):
+ array  plane phi  steering  beam deg  3dB bw deg  EVM dB   ACLR1  sidelobe deg  SL ACLR1      s
+------  ---------  --------  --------  ----------  ------  ------  ------------  --------  -----
+64 x 1       0.00     phase      0.00        1.58  -26.22  -37.72          2.60    -37.46  38.93
+64 x 1       0.00     phase     30.00        1.83  -26.03  -38.13         33.00    -38.86  44.37
+64 x 1       0.00     phase     60.00        3.17  -25.42  -38.94         65.60    -40.95  42.63
+64 x 1       0.00       ttd     30.00        1.83  -26.17  -37.71         33.00    -37.45  48.78
+64 x 1       0.00       ttd     60.00        3.17  -26.18  -37.73         65.60    -37.50  50.49
+ 8 x 8       0.00     phase      0.00       12.79  -26.14  -37.55         21.10    -37.47  51.84
+ 8 x 8       0.00     phase     30.00       14.83  -26.16  -37.71         59.30    -37.53  52.37
+ 8 x 8       0.00     phase     60.00       28.82  -26.15  -37.67        -50.80    -37.53  49.49
+ 8 x 8       0.00       ttd     30.00       14.83  -26.12  -37.67         59.30    -37.47  56.32
+ 8 x 8       0.00       ttd     60.00       28.82  -26.14  -37.63        -50.80    -37.43  55.49
+ 8 x 8      90.00     phase      0.00       12.79  -26.14  -37.55         21.10    -37.42  39.60
+ 8 x 8      90.00     phase     30.00       14.83  -26.15  -37.71         59.30    -37.55  49.35
+ 8 x 8      90.00     phase     60.00       28.82  -26.16  -37.68        -50.80    -37.47  56.43
+ 8 x 8      90.00       ttd     30.00       14.83  -26.12  -37.68         59.30    -37.49  48.74
+ 8 x 8      90.00       ttd     60.00       28.82  -26.15  -37.64        -50.80    -37.36  52.55
+ 8 x 8      45.00     phase      0.00       13.04  -26.14  -37.55         30.60    -37.44  44.49
+ 8 x 8      45.00     phase     30.00       15.11  -25.96  -37.66         -0.50    -37.20  47.74
+ 8 x 8      45.00     phase     60.00       29.59  -26.20  -37.70         21.00    -38.08  44.05
+ 8 x 8      45.00       ttd     30.00       15.11  -25.92  -37.67         -0.50    -37.15  46.60
+ 8 x 8      45.00       ttd     60.00       29.59  -26.17  -37.62         21.00    -38.05  55.28
+
+phase - TTD EVM penalty at 60 deg:
+  64 x 1 phi 0: +0.76 dB  (3 dB beamwidth 3.17 deg)
+  8 x 8 phi 0: -0.01 dB  (3 dB beamwidth 28.82 deg)
+  8 x 8 phi 90: -0.01 dB  (3 dB beamwidth 28.82 deg)
+  8 x 8 phi 45: -0.04 dB  (3 dB beamwidth 29.59 deg)
+
+Part 2 — ACLR1 vs direction, 8 x 8 with the array DPD at the 30 deg beam, three cuts:
+  phi   0: beam ACLR1  -45.5 dBc, worst in-pattern direction +73 deg at  -42.3 dBc, sidelobe +59.3 deg
+  phi  45: beam ACLR1  -45.5 dBc, worst in-pattern direction +47 deg at  -42.8 dBc, sidelobe -0.5 deg
+  phi  90: beam ACLR1  -45.5 dBc, worst in-pattern direction +72 deg at  -42.1 dBc, sidelobe +59.3 deg
+
+Part 3 — the 8 x 8 coupling matrix at f0 (survey; element 11 = row 1, column 3 and its neighbours):
+to     class  |S| dB  phase deg
+--  --------  ------  ---------
+ 2        d1  -22.00    -105.44
+ 3     y1 up  -16.00     180.00
+ 4        d1  -22.00    -105.44
+ 9        x2  -22.00      -0.00
+10   x1 left  -16.00     180.00
+12  x1 right  -16.00     180.00
+13        x2  -22.00      -0.00
+18        d1  -22.00    -105.44
+19   y1 down  -16.00     180.00
+20        d1  -22.00    -105.44
+27        y2  -22.00      -0.00
+  non-zero pairs: 612 of 4032 (classes x1 / x2 / y1 / y2 / d1); max |S| -16.0 dB
+
+plots -> /tmp/claude-0/s/348936392977/scratchpad/b2/b2_wt/examples/out/ex08_planar_array.png   (1706.1 s)
