@@ -55,6 +55,55 @@ def study_config(path, topology: str = "polar"):
     return cfg
 
 
+def resumable(kind: str, cfg, key, fn):
+    """``fn()``, checkpointed -- for the examples that run for hours on a
+    machine that may restart under them.  Off unless ``ARRAYTX_RESUME`` names
+    a directory: then the value of ``fn()`` is stored there under a hash of
+    (kind, the WHOLE config, key, smoke flag) and read back the next time the
+    same point is asked for, so a rerun picks up where the last one stopped.
+
+    The config is the only truth (invariant 1), so the whole config plus the
+    call's own arguments name a run completely -- as long as the code is the
+    same: the directory belongs to ONE version of src/ and of the example and
+    must be deleted with any change to either.  Values go through pickle, so
+    floats and arrays come back bit for bit."""
+    d = os.environ.get("ARRAYTX_RESUME")
+    if not d:
+        return fn()
+    import dataclasses
+    import hashlib
+    import pickle
+    name = repr((kind, dataclasses.asdict(cfg), key, smoke()))
+    path = os.path.join(d, hashlib.sha256(name.encode()).hexdigest()[:32] + ".pkl")
+    if os.path.exists(path):
+        with open(path, "rb") as f:
+            stored_name, value = pickle.load(f)
+        assert stored_name == name, f"resume cache collision in {path}"
+        return value
+    value = fn()
+    os.makedirs(d, exist_ok=True)
+    with open(path + ".tmp", "wb") as f:
+        pickle.dump((name, value), f)
+    os.replace(path + ".tmp", path)
+    return value
+
+
+def bank_out(bank):
+    """A trained DPD bank made storable for ``resumable``: without its model
+    factories (lambdas, which do not pickle).  ``bank_in`` puts them back."""
+    for d in bank.per_element + ([bank.array] if bank.array is not None else []):
+        d.model_factory = None
+    return bank
+
+
+def bank_in(bank, cfg):
+    from arraytx.dpd import make_ila
+    factory = make_ila(cfg).model_factory
+    for d in bank.per_element + ([bank.array] if bank.array is not None else []):
+        d.model_factory = factory
+    return bank
+
+
 def smoke() -> bool:
     return os.environ.get("ARRAYTX_SMOKE", "") not in ("", "0")
 
@@ -184,8 +233,11 @@ def element_loads(sim, theta):
     """|1 + Gamma_k| per element under the undistorted steered drives (one radiate)."""
     import numpy as np
     from arraytx.beam import steer
-    sim.radiate(steer(sim.x, sim.geom, theta, sim.fs, sim.cfg.beam.steering))
-    return np.array(sim.last_load_pull["abs_1pg_mean"])
+
+    def loads():
+        sim.radiate(steer(sim.x, sim.geom, theta, sim.fs, sim.cfg.beam.steering))
+        return np.array(sim.last_load_pull["abs_1pg_mean"])
+    return resumable("element_loads", sim.cfg, (sim.n_symbols, float(theta)), loads)
 
 
 def edge_mask(geom):
@@ -217,12 +269,16 @@ def design_sweep(cfg_path, angles, backoffs, cfrs, *, n_symbols=None, label="", 
             cfg.sim.cfr_papr_db = cfr
             if tweak is not None:
                 tweak(cfg)
-            sim = ArraySim(cfg, n_symbols=n_symbols)
-            for th in angles:
-                r = sim.run(th, "per_element", conducted_diagnostics=False)
-                rows.append({"array": label, "beam deg": th, "CFR dB": cfr, "backoff dB": bo, "ACLR1": r.beam.aclr1_db,
-                             "EVM": r.beam.evm_db, "eta %": 100 * r.info["efficiency"]["eta_array_loaded"]})
-                del r           # drop the result before the next run: with the samples of 64 elements it is 2 GB on the os 16 grid
+
+            def point(cfg=cfg):
+                sim, out = ArraySim(cfg, n_symbols=n_symbols), []
+                for th in angles:
+                    r = sim.run(th, "per_element", conducted_diagnostics=False)
+                    out.append({"array": label, "beam deg": th, "CFR dB": cfr, "backoff dB": bo, "ACLR1": r.beam.aclr1_db,
+                                "EVM": r.beam.evm_db, "eta %": 100 * r.info["efficiency"]["eta_array_loaded"]})
+                    del r       # drop the result before the next run: with the samples of 64 elements it is 2 GB on the os 16 grid
+                return out
+            rows += resumable("design_sweep", cfg, (n_symbols, label, [float(a) for a in angles]), point)
             print(f"  {label} CFR {cfr:.1f} backoff {bo:.0f}: " + "  ".join(
                 f"{x['beam deg']:.0f}deg {x['ACLR1']:.1f}/{x['eta %']:.1f}%" for x in rows[-len(angles):]), flush=True)
     return rows

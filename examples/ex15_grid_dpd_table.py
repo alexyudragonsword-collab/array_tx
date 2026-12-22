@@ -24,7 +24,7 @@ retraining there (4 symbols per run; one 8 x 8 per-element training is
 """
 import numpy as np
 
-from _common import aclr_at, bracket, edge_mask, element_loads, banner, done, plt, smoke, study_config
+from _common import aclr_at, bank_in, bank_out, bracket, edge_mask, element_loads, banner, done, plt, resumable, smoke, study_config
 from arraytx import ArraySim
 from arraytx.dpd import blend_banks
 from arraytx.report import table
@@ -79,11 +79,14 @@ edge = edge_mask(sim.geom)
 mk, retrained = {}, {}
 for th in angles:
     mk[th] = element_loads(sim, th)
-    r = sim.run(th, "per_element", conducted_diagnostics=False)
-    retrained[th] = (r.dpd, r.beam.aclr1_db)
-    print(f"  {th:5.1f} deg: retrained ACLR1 {r.beam.aclr1_db:7.2f} dBc   |1+G| edge {mk[th][edge].mean():.3f}  inner {mk[th][~edge].mean():.3f}"
-          f"   [{r.seconds:.0f} s]", flush=True)
-    del r                       # drop the result before the next run: with the samples of 64 elements it is 2 GB on the os 16 grid
+
+    def retrain(th=th):
+        r = sim.run(th, "per_element", conducted_diagnostics=False)
+        return bank_out(r.dpd), r.beam.aclr1_db, r.seconds        # not the result: with 64 elements' samples it is 2 GB on the os 16 grid
+    dpd, aclr, seconds = resumable("retrain", sim.cfg, (N_SYMBOLS, th), retrain)
+    retrained[th] = (bank_in(dpd, sim.cfg), aclr)
+    print(f"  {th:5.1f} deg: retrained ACLR1 {aclr:7.2f} dBc   |1+G| edge {mk[th][edge].mean():.3f}  inner {mk[th][~edge].mean():.3f}"
+          f"   [{seconds:.0f} s]", flush=True)
 
 rows = []
 # the same table entry at the same angle is the same radiate: a grid angle under any rule,
@@ -95,7 +98,7 @@ def score(lo, hi, th, w):
     key = (lo, hi, th) if w is None else (lo, hi, th, tuple(np.round(np.atleast_1d(w), 12)))
     if key not in scored:
         bank = retrained[lo][0] if w is None else blend_banks(retrained[lo][0], retrained[hi][0], w)
-        scored[key] = aclr_at(sim, bank, th)
+        scored[key] = resumable("score", sim.cfg, (N_SYMBOLS, key), lambda: aclr_at(sim, bank, th))
     return scored[key]
 
 

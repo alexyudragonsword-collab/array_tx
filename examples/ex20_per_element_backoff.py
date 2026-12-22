@@ -24,8 +24,7 @@ Targets as ex16 (assumed design choices).  4 x 1 full burst; 8 x 8 4 symbols.
 import numpy as np
 
 from _common import (TABLE_MARGIN_DB, backoff_rule, banner, design_sweep, done, element_loads, least_backoff, meets, plt,
-                     smoke)
-from _common import study_config
+                     resumable, smoke, study_config)
 from arraytx import ArraySim
 from arraytx.report import table
 
@@ -65,8 +64,10 @@ def loads(path, ph, theta, n_symbols):
 
 
 def score(cfg, theta, n_symbols, margin):
-    r = ArraySim(cfg, n_symbols=n_symbols).run(theta, "per_element", conducted_diagnostics=False)
-    x = {"ACLR1": r.beam.aclr1_db, "EVM": r.beam.evm_db, "eta %": 100 * r.info["efficiency"]["eta_array_loaded"]}
+    def run():
+        r = ArraySim(cfg, n_symbols=n_symbols).run(theta, "per_element", conducted_diagnostics=False)
+        return {"ACLR1": r.beam.aclr1_db, "EVM": r.beam.evm_db, "eta %": 100 * r.info["efficiency"]["eta_array_loaded"]}
+    x = resumable("score", cfg, (n_symbols, float(theta)), run)
     return x, bool(meets(x, margin))
 
 
