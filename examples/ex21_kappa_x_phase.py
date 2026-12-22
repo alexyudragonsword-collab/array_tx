@@ -10,7 +10,7 @@ redoes the design table for each, and asks whether ex19's |1 + Gamma| rule
 not what it was trained at (smaller kappa: the same |1 + Gamma| compresses
 less, so the rule should only over-back-off).
 4 x 1 full burst, per-element DPD retrained per angle, load pull on; CFR
-7.5 / 6.5 dB (every ex16-ex19 pick was 6.5) x backoff 0-5 dB.  Targets as
+7.5 / 6.5 dB (the two depths the ex16-ex19 picks use) x backoff 0-5 dB.  Targets as
 ex16 (assumed design choices).
 """
 import numpy as np

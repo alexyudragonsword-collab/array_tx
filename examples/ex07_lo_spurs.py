@@ -63,7 +63,9 @@ Written down BEFORE the first run of Parts 3 - 5 (and committed before it):
   0.1 dB      from in_burst: the spur level is EVM_off - 19.3 dB (plus
               0.1 dB at 10 MHz for the copies' share); with the bundled
               curve's EVM_off of -29.84 / -35.17 dB (ex07 Part 1) that is
-              about -49.1 dBc without DPD and -54.4 dBc with it.
+              about -49.1 dBc without DPD and -54.4 dBc with it.  (Written
+              on the os 4 grid; on the examples' os 16 grid EVM_off is
+              -29.75 / -34.87 dB and the levels are -49.0 / -54.1 dBc.)
 
 How that turned out (full size; numbers in cairn/fr2-floor-lo.md):
 long_run, adjacent and the 0.1 dB level did what was expected.  in_burst

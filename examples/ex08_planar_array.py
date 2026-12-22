@@ -10,7 +10,7 @@ either principal plane (8 elements across the cut), the 64-row's is eight
 times narrower in its one plane and a full 180 deg across it.  The squint
 law is the same in any plane (it is a function of sin theta alone), but
 whether it costs EVM depends on the beamwidth in THAT plane (ex06): the
-64-row pays 0.5 dB at 60 deg, the 8 x 8 pays nothing in either cut.
+64-row pays 0.8 dB at 60 deg, the 8 x 8 pays nothing in either cut.
 
 Part 1: both arrays, 0 / 30 / 60 deg, phase-shifter and TTD steering, in
 the x-z plane (phi = 0) and, for the grid, the y-z plane (phi = 90) and the

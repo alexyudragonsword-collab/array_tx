@@ -8,8 +8,11 @@ calibration knows it) -- so a table can store backoff against |1 + Gamma|
 instead of against the angle.
 
   Part 1  train: the nominal case (180 deg).  At every training angle, the
-          least backoff that meets the targets (CFR 6.5 dB, the depth every
-          ex16-ex18 pick used), and the |1 + Gamma| there.  The rule:
+          least backoff that meets the targets (CFR 6.5 dB, the depth
+          nearly every ex16-ex18 pick uses; where an ex16 cell takes CFR
+          7.5 dB on the os 16 grid -- 4 x 1 at 30 deg, an EVM edge of 0.02
+          dB -- this rule backs off 1 dB instead), and the |1 + Gamma|
+          there.  The rule:
           backoff(m) = the training backoff of the nearest point at or above
           m (monotone, conservative); above the trained range, extrapolated
           by the fitted dB per unit m and rounded up.

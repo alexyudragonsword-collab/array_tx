@@ -1,7 +1,7 @@
 """ex14 — how many predistorters does a scanning array need? (the former ROADMAP B8, closed by ex15)
 
 ex11: under load modulation one GMP cannot serve 0-60 deg (joint fit: worst
-+7.2 dB), and a table on a 30 deg grid still loses 2.3 dB at 45 deg after
++7.1 dB), and a table on a 30 deg grid still loses 2.4 dB at 45 deg after
 interpolating the coefficients.  The operating point moves with the active
 reflection Gamma_k, and Gamma_k is set by the steering phases
 exp(j k d sin theta): a function of sin theta, changing fastest at large

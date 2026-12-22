@@ -1,6 +1,6 @@
 """ex11 — one DPD for every scan angle, or one per angle?
 
-ex09 / ex10: under load modulation a DPD trained at 0 deg loses ~2.8 dB of
+ex09 / ex10: under load modulation a DPD trained at 0 deg loses 2.4-2.9 dB of
 ACLR1 at 60 deg (the active impedance moves with the scan, so the PA's
 operating point does).  Without load pull the loss is 0.00 dB.  Two ways to
 serve many angles with a fixed model:
