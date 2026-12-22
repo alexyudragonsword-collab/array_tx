@@ -71,3 +71,10 @@
 07:03:20 cap raised to 14.5 GB (two jobs left two cores idle); scheduler restarted
 07:03:20 scheduler v2 start; adopted: [('os16', 'ex15'), ('os16', 'ex19')]; hold []
 07:03:20 started os16 ex17 (est mem 4.8 GB; running 3, est 14.2 GB, available 10.5 GB)
+09:03:33 finished os16 ex15: ex15 exit 0  13526.7 s  peak 4.03 GB
+09:03:33 started os16 ex18 (est mem 4.9 GB; running 3, est 14.4 GB, available 12.2 GB)
+09:06:39 started os16 ex14 by hand (4 x 1 table margin is needed first: the user ruled that the margins follow the os 16 loss)
+10:11:55 finished os16 ex19: ex19 exit 0  13219.9 s  peak 4.06 GB
+10:14:35 started os16 ex16 by hand (measured RSS of the three running jobs 2.8 + 2.6 + 0.6 GB; the scheduler's estimate for ex14 kept a core idle)
+10:15:27 finished os16 ex16 (hand): ex16 exit 0  2.4 s  peak 0.21 GB -- every point came from the cache that ex17 filled
+10:15:27 started os16 ex20 by hand (same reason: a core idle, measured RSS leaves room)

@@ -114,3 +114,16 @@ Part 3 — 8 x 8 (4 symbols), the same physical cases on a coarser grid (table m
   8 x 8 CFR 8.5 backoff 2: 0deg -52.8/35.2%  30deg -53.0/38.5%  60deg -47.4/37.0%
   8 x 8 CFR 8.5 backoff 3: 0deg -52.8/31.7%  30deg -53.0/34.9%  60deg -52.6/33.6%
   8 x 8 CFR 8.5 backoff 4: 0deg -52.7/28.4%  30deg -53.0/31.5%  60deg -53.0/30.5%
+  8 x 8 CFR 6.5 backoff 0: 0deg -52.8/50.9%  30deg -52.0/54.4%  60deg -32.7/50.3%
+  8 x 8 CFR 6.5 backoff 1: 0deg -53.1/46.2%  30deg -53.2/49.7%  60deg -38.5/46.9%
+  8 x 8 CFR 6.5 backoff 2: 0deg -53.0/41.8%  30deg -53.2/45.3%  60deg -47.1/43.2%
+  8 x 8 CFR 6.5 backoff 3: 0deg -53.0/37.7%  30deg -53.2/41.1%  60deg -53.1/39.5%
+  8 x 8 CFR 6.5 backoff 4: 0deg -53.0/33.9%  30deg -53.2/37.3%  60deg -53.2/35.9%
+
+  case: coupling -13 dB
+  not a passive 8 x 8 coupling matrix: coupling matrix is not passive: the leakage alone has gain 1.16 > 1 (source survey*+3dB, 8 x 8)
+
+  case: coupling -14.5 dB (8 x 8 limit)
+  8 x 8 CFR 8.5 backoff 0: 0deg -52.5/40.3%  30deg -52.0/45.7%  60deg -32.7/42.8%
+  8 x 8 CFR 8.5 backoff 1: 0deg -52.8/36.2%  30deg -53.0/41.4%  60deg -39.7/38.9%
+  8 x 8 CFR 8.5 backoff 2: 0deg -52.8/32.4%  30deg -53.0/37.5%  60deg -44.8/35.5%

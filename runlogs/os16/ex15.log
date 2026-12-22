@@ -43,3 +43,31 @@ array: 8 x 8 grid (0.5 / 0.5 lambda), scan plane phi 0 deg, coupling survey, max
   7.5, 2.5 above 45  (13 banks) rule element: worst +0.95 dB at 40.0 deg, mean +0.11
   7.5, 5 in 30-45    (10 banks) rule angle  : worst +0.39 dB at 47.5 deg, mean +0.08
   7.5, 2.5 in 30-45  (13 banks) rule angle  : worst +0.39 dB at 47.5 deg, mean +0.04
+  10, 5 in 30-50     ( 9 banks) rule angle  : worst +0.37 dB at 37.5 deg, mean +0.09
+  7.5, 5 above 30    (11 banks) rule angle  : worst +0.37 dB at 37.5 deg, mean +0.06
+  10, 5 above 30     (10 banks) rule angle  : worst +0.37 dB at 37.5 deg, mean +0.08
+            table  banks     rule  worst loss dB  at deg  mean loss dB
+-----------------  -----  -------  -------------  ------  ------------
+      uniform 7.5      9    angle           0.91   40.00          0.14
+      uniform 7.5      9     load           0.95   40.00          0.14
+      uniform 7.5      9  element           0.95   40.00          0.15
+        uniform 5     13    angle           0.37   37.50          0.05
+        uniform 5     13     load           0.35   37.50          0.05
+        uniform 5     13  element           0.36   37.50          0.05
+  7.5, 5 above 45     10    angle           0.91   40.00          0.13
+  7.5, 5 above 45     10     load           0.95   40.00          0.12
+  7.5, 5 above 45     10  element           0.95   40.00          0.12
+7.5, 2.5 above 45     13    angle           0.91   40.00          0.12
+7.5, 2.5 above 45     13     load           0.95   40.00          0.10
+7.5, 2.5 above 45     13  element           0.95   40.00          0.11
+  7.5, 5 in 30-45     10    angle           0.39   47.50          0.08
+7.5, 2.5 in 30-45     13    angle           0.39   47.50          0.04
+   10, 5 in 30-50      9    angle           0.37   37.50          0.09
+  7.5, 5 above 30     11    angle           0.37   37.50          0.06
+   10, 5 above 30     10    angle           0.37   37.50          0.08
+  -> fewest banks with worst <= 0.5 dB on 8 x 8: 9 (10, 5 in 30-50, rule angle, worst +0.37 dB)
+  rule angle  : uniform 7.5 +0.91, uniform 5 +0.37, 7.5, 5 above 45 +0.91, 7.5, 2.5 above 45 +0.91, 7.5, 5 in 30-45 +0.39, 7.5, 2.5 in 30-45 +0.39, 10, 5 in 30-50 +0.37, 7.5, 5 above 30 +0.37, 10, 5 above 30 +0.37
+  rule load   : uniform 7.5 +0.95, uniform 5 +0.35, 7.5, 5 above 45 +0.95, 7.5, 2.5 above 45 +0.95
+  rule element: uniform 7.5 +0.95, uniform 5 +0.36, 7.5, 5 above 45 +0.95, 7.5, 2.5 above 45 +0.95
+
+plots -> /tmp/claude-0/s/348936392977/scratchpad/b2/b2_wt/examples/out/ex15_grid_dpd_table.png   (13524.4 s)
