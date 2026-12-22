@@ -37,18 +37,11 @@ ex20 试了每单元回退（`element.pa.backoff_per_element_db`，同一条按�
 要一个 28 GHz 倍频器的测量（噪声底、N±1 抑制）才能把这两个数换成 survey / measured。
 杂散该多低已有判据可用（`cairn/fr2-floor-lo.md`"合成探针"：值 0.1 dB 的电平 = EVM_off − 19.2 dB；频偏到一个信道间隔时 ACLR1 = ACLR1_off ⊕ 电平）。
 
-### B2. FR2 的 ACLR / 模板数字在 os 4 的网格上偏保守（2026-11-16 按读法 P 重写；原题"事件引擎在 FR2 不可用"作废）
-原写法两半都不成立：polar_tx B1 的根因是 TDC 量程（127 ps 对 513 ps 周期），不是相位推进，已修；本库的 FR2 链里没有 ADPLL
-（nr_dtc(bw > 100 MHz) → wifi_dtc，引擎 dtc_openloop）。event / response 都要 fs_bb ≤ fref 且 fref/fs_bb 为整数，ACLR1 要 os ≥ 3、
-ACLR2 要 os ≥ 4，即 fref ≥ 1.47 / 1.97 GHz，不是现实的 28 GHz 两点 ADPLL。
-真正的限制是网格。DTC / DPA 时钟固定在 4 × FFT 速率（1966.08 MHz），网格更细只多出保持的下垂与镜像（读法 P，polar_tx 0e7b7ac，
-本库 `arraytx.clock` 跟进）。ex22（os 4 / 8 / 16 / 32，事先定的容差 ACLR 与模板 0.3 dB、EVM 0.1 dB，与 os 16 比；六个工况）：os 4 的
-ACLR1 偏保守 0.32–0.49 dB、ACLR2 2.11–2.16 dB、可见带模板 0.44–0.59 dB、旁瓣 / 最差亮方向 ACLR1 至多 0.60 dB；scalar EVM 偏乐观
-0.09–0.48 dB；per-tone EVM 收敛（≤ 0.04 dB）。os 16 与 os 32 除全幅模板（镜像电平动 0.56 dB）外差 ≤ 0.15 dB。杂散 ΔEVM / ΔACLR1
-os 4 − os 16 ≤ 0.02 dB（旧导出剖面的 −37…−43 dBc 杂散；重导出后随包剖面的杂散工况是 0 对 0，改用合成探针核，ex22 Part B2）；噪声底不再随网格动（`cairn/dtc-openloop-grid.md`）。读法 T 的第一次 ex22 作为历史留在主题笔记里。
-引擎行按 P 给出（`report.disclaimer_for`）：polar、每次更新 ≥ 4 个网格点（os ≥ 16）时 ACLR / EVM / 可见带模板不挂免责，全幅模板照挂。
-没做的：把示例默认网格提到 16 并重跑。按 LOG 里的全尺寸耗时（os 4 合计约 9 h）与 ex22 的单次耗时比（×3–4）估约 30 h，
-而且 cairn 与 README 里全部 os 4 的数字都要重写；numbers-move，单独一轮。
+### B15. os 16 网格上两处只有推断或没查（B2 留下的）
+示例与文档的数已在 os 16 上（`examples/_common.STUDY_OS`）；配置、GUI、测试、指纹按设计留在 os 4（偏保守，`cairn/architecture-invariants.md`）。没查清的：
+保持下垂与斜视"按幅度相加"是估算（三个点对上 ≤ 0.07 dB），没有关掉保持或只读更新时刻的 os 16 对照运行；ex06 的预测仍是功率相加，
+在 os 16 上低估 0.06–0.30 dB（`cairn/squint-and-evm.md`）。带抽头的 9 阶 GMP 在 os 16 − os 4 上出了预登记的带
+（ACLR1 −0.81 / −1.17 dB、ACLR2 −2.56 / −2.53 dB），原因没查（`cairn/fr2-floor-lo.md`）；默认是无记忆，示例不走这个分支。
 
 ### B3. rfdac 拓扑：能跑 FR2，DPD 能跑但没有东西可校；outphasing 的 ρ 没有出处
 rfdac 按 FR2 的载频和 LO 建链并有测试（`tests/test_element.py::test_other_topologies_run_at_fr2`）；polar_tx@008cc90 起 `CartesianTX` 读 `fs_scale_fixed`，

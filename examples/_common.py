@@ -29,7 +29,7 @@ plt.rcParams.update({
 })
 
 
-#: The grid the examples run on, as a multiple of the FFT rate (ROADMAP B2).
+#: The grid the examples run on, as a multiple of the FFT rate (the former ROADMAP B2; CHANGELOG).
 #: The configs leave ``sim.oversampling`` at the standard's 4 -- the grid ON the
 #: DTC / DPA clock, which is what the tests, the GUI and the phone run: one run
 #: is 4 x cheaper there, and an 8 x 8 run needs 2 GB instead of 6.  ex22 shows

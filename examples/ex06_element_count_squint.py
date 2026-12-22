@@ -16,6 +16,13 @@ per-tone one.  Next to each measured phase-minus-TTD penalty, the closed
 form: the scalar-equaliser residual of H(f) over the active tones, added to
 the TTD floor in power.  Part 2: the closed form alone, as a function of n,
 with the n at which it crosses the TTD floor.
+
+On the examples' os 16 grid that power-add prediction runs low: the measured
+penalty at 60 deg is +0.76 / +5.19 dB for n = 64 / 128 against +0.52 / +4.89
+predicted (on the os 4 grid they agree to 0.03 dB).  The grid resolves the
+zero-order hold of the 4x clock, whose in-band droop adds to the squint
+roll-off in amplitude, not in power -- an estimate, not a controlled run
+(cairn/squint-and-evm.md).  The prediction is left as it was.
 """
 import numpy as np
 

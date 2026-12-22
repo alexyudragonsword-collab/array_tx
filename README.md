@@ -38,7 +38,7 @@ FR2 28 GHz / 400 MHz、survey 形状的互耦（相邻 −16 dB，source: assume
 | 互耦（线性泄漏） | 两种 DPD 分不开：互耦 0 → −10 dB，波束方向 ACLR 只动 0.03–0.06 dB | ex02，`coupling-model.md` |
 | FR2 的底 | DPD 后 ACLR1 约 −46 dBc（−45.7…−45.9）= DPD 残余与噪声底的功率和；EVM 约 −28 dB 全部来自 LO 相噪与抖动 | ex03 / ex05，`fr2-floor-lo.md` |
 | LO 杂散 | 随包剖面的杂散（最响 −84 dBc@28 GHz）不可见。合成探针（激励，不是任何 PLL 的数）：值 0.1 dB EVM 的电平 = EVM_off − 19.2 dB（无 DPD −49.0 dBc，DPD 后 −54.1 dBc）；频偏到一个信道间隔的杂散不动 EVM，ACLR1 = ACLR1_off ⊕ 电平；慢于突发的杂散与 LO 近端相噪按幅度相加，不是功率相加 | ex07，`fr2-floor-lo.md` |
-| 斜视 | 相移器导向的 EVM 代价在 60° 从 n = 64 起可测：n = 64 / 128 为 +0.53 / +4.89 dB，闭式预测差 0.03 dB；per-tone 均衡抹平 | ex06 / ex08，`squint-and-evm.md` |
+| 斜视 | 相移器导向的 EVM 代价在 60° 从 n = 64 起可测：n = 64 / 128 为 +0.76 / +5.19 dB，功率相加的闭式预测低估 0.2–0.3 dB（os 16 上保持下垂与斜视按幅度相加，推断；os 4 上差 0.03 dB）；per-tone 均衡抹平 | ex06 / ex08，`squint-and-evm.md` |
 | 负载调制 | 扫描角改变 \|1+Γ_k\|（4 × 1 边缘 0.84 → 1.26，0° → 60°）；0° 训练的 DPD 用到 60° 损失 2.4–2.5 dB；两种 DPD 在训练角度上仍只差 ≤ 0.09 dB | ex09 / ex10，`load-pull-proposal.md` |
 | 效率（含 Γ） | 8 × 8 广播向 ACLR 变好，却多付 5.3 个效率点；内部单元比边缘低 2.6–6.2 点 | ex10 / ex13，`loaded-efficiency-proposal.md` |
 | outphasing | 阵列负载只是每单元复增益（戴维南），动 ACLR ≤ 0.07 dB；分支源阻抗 ρ = 0.1 时 DPD 追回 9 dB | ex12，`outphasing-load-proposal.md` |
