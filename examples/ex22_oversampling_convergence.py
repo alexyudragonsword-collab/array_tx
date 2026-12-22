@@ -241,11 +241,17 @@ else:
             row[f"ACLR1 off os{k}"], row[f"ACLR1 term os{k}"] = a_off, a_term
         own_rows.append(row)
     print(table(own_rows))
+    # scored like everything else here: only where the change is a test (>= 0.05 dB on both grids); a term read
+    # off a 0.01 dB change sits 20 dB under the spur and is the difference of two rounding-sized numbers
     spread = [abs(termsB2[(r["offset"], r["scheme"], OS_B[0])][i] - termsB2[(r["offset"], r["scheme"], refB)][i])
-              for r in rowsB2 for i in (1, 3)]
-    spread = [s for s in spread if not np.isnan(s)]
-    print(f"  the spur's own term, os 4 - os {refB}: at most {max(spread):.3f} dB over {len(spread)} terms "
-          "(the dB change moves with the spurs-off floor, the spur's term does not)")
+              for r in rowsB2 for i, m in ((1, "dEVM"), (3, "dACLR1"))
+              if min(r[f"{m} os{OS_B[0]}"], r[f"{m} os{refB}"]) >= 0.05]       # a rise: a fall has no term to take
+    assert not any(np.isnan(s) for s in spread)
+    if spread:
+        print(f"  the spur's own term, os 4 - os {refB}: at most {max(spread):.3f} dB over the {len(spread)} terms whose change is "
+              ">= 0.05 dB (the dB change moves with the spurs-off floor, the spur's term does not)")
+    else:
+        print("  NOT A TEST -- no term comes from a change of 0.05 dB or more")
 
 # ------------------------------------------------------------------ Part C
 print(f"\nPart C — noise on, no DPD, survey, beam {THETA0:.0f} deg: the random floor against the grid")
