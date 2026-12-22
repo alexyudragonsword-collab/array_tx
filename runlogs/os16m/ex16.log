@@ -1,0 +1,45 @@
+==============================================================================
+ex16  scan design table: backoff / CFR / DPD table per scan angle, priced in drain efficiency
+==============================================================================
+engine: dtc_openloop (topology polar, os 16, 4 grid samples per update) — 采样网格已收敛（每次更新 ≥ 4 个网格点；ex22：ACLR、scalar / per-tone EVM、可见带模板 os 32 与 os 16 差 ≤ 0.15 dB） (grid converged, >= 4 grid samples per update: ACLR, EVM and the visible-band mask, ex22) / 全幅模板（sem_full）：时钟镜像未滤波（没有输出滤波器模型），镜像电平 os 16 → 32 还动 0.56 dB，不能背书 (full-span mask: the clock images are unfiltered and still move 0.56 dB from os 16 to 32, not evidence)
+standard fr2_nr400: f0 28.0 GHz, BW 400 MHz, fs 7.86432 GS/s, 8 OFDM symbols (561152 samples)
+array: 4 x lambda/2 linear, coupling survey, max |S_kj| -16.0 dB
+  targets (assumed design choices): ACLR1 <= -45.0 dBc with the DPD table margin (4 x 1 0.31 dB, 8 x 8 0.37 dB: ex14 / ex15), EVM <= -25.0 dB
+
+Part 1 — 4 x 1 full burst, per-element DPD retrained per angle, load pull on (ACLR1 dBc / array efficiency, Gamma in):
+  4 x 1 CFR 8.5 backoff 0: 0deg -49.7/47.4%  15deg -49.9/47.4%  30deg -48.2/47.5%  45deg -42.1/46.4%  60deg -37.7/44.6%
+  4 x 1 CFR 8.5 backoff 1: 0deg -50.9/43.3%  15deg -50.9/43.2%  30deg -50.9/43.4%  45deg -48.6/42.6%  60deg -43.2/41.0%
+  4 x 1 CFR 8.5 backoff 2: 0deg -50.9/39.3%  15deg -50.9/39.3%  30deg -50.9/39.5%  45deg -50.9/38.8%  60deg -49.2/37.4%
+  4 x 1 CFR 8.5 backoff 3: 0deg -50.9/35.7%  15deg -50.9/35.6%  30deg -50.8/35.9%  45deg -50.9/35.2%  60deg -50.9/34.0%
+  4 x 1 CFR 7.5 backoff 0: 0deg -49.4/51.3%  15deg -49.7/51.3%  30deg -47.1/51.4%  45deg -39.7/50.0%  60deg -35.3/47.8%
+  4 x 1 CFR 7.5 backoff 1: 0deg -51.0/47.0%  15deg -51.0/46.9%  30deg -51.0/47.1%  45deg -48.2/46.1%  60deg -41.2/44.3%
+  4 x 1 CFR 7.5 backoff 2: 0deg -51.0/42.8%  15deg -51.0/42.7%  30deg -50.9/43.0%  45deg -50.9/42.1%  60deg -48.9/40.6%
+  4 x 1 CFR 7.5 backoff 3: 0deg -51.0/38.9%  15deg -51.0/38.8%  30deg -50.9/39.1%  45deg -50.9/38.4%  60deg -51.0/37.0%
+  4 x 1 CFR 6.5 backoff 0: 0deg -49.1/55.3%  15deg -49.5/55.2%  30deg -46.2/55.2%  45deg -37.8/53.5%  60deg -33.6/51.0%
+  4 x 1 CFR 6.5 backoff 1: 0deg -51.0/50.8%  15deg -51.0/50.7%  30deg -51.0/50.9%  45deg -47.9/49.6%  60deg -39.7/47.6%
+  4 x 1 CFR 6.5 backoff 2: 0deg -51.0/46.4%  15deg -51.0/46.3%  30deg -51.0/46.5%  45deg -50.9/45.6%  60deg -49.0/43.9%
+  4 x 1 CFR 6.5 backoff 3: 0deg -51.0/42.3%  15deg -51.0/42.2%  30deg -51.0/42.4%  45deg -50.9/41.6%  60deg -51.0/40.1%
+array  beam deg  CFR dB  backoff dB   ACLR1     EVM  eta %  eta fixed %  fixed meets  adaptive gain pts
+-----  --------  ------  ----------  ------  ------  -----  -----------  -----------  -----------------
+4 x 1      0.00    6.50        0.00  -49.12  -25.18  55.27        46.40         True               8.87
+4 x 1     15.00    6.50        0.00  -49.54  -25.21  55.23        46.34         True               8.89
+4 x 1     30.00    7.50        0.00  -47.14  -27.07  51.36        46.54         True               4.82
+4 x 1     45.00    6.50        1.00  -47.91  -25.15  49.64        45.58         True               4.07
+4 x 1     60.00    6.50        2.00  -49.00  -25.25  43.91        43.91         True               0.00
+
+Part 2 — 8 x 8 (4 symbols), the same question on a coarser grid:
+  8 x 8 CFR 8.5 backoff 0: 0deg -52.3/43.2%  30deg -51.6/46.8%  60deg -36.4/44.1%
+  8 x 8 CFR 8.5 backoff 2: 0deg -52.8/35.2%  30deg -53.0/38.5%  60deg -47.4/37.0%
+  8 x 8 CFR 8.5 backoff 3: 0deg -52.8/31.7%  30deg -53.0/34.9%  60deg -52.6/33.6%
+  8 x 8 CFR 6.5 backoff 0: 0deg -52.8/50.9%  30deg -52.0/54.4%  60deg -32.7/50.3%
+  8 x 8 CFR 6.5 backoff 2: 0deg -53.0/41.8%  30deg -53.2/45.3%  60deg -47.1/43.2%
+  8 x 8 CFR 6.5 backoff 3: 0deg -53.0/37.7%  30deg -53.2/41.1%  60deg -53.1/39.5%
+array  beam deg  CFR dB  backoff dB   ACLR1     EVM  eta %  eta fixed %  fixed meets  adaptive gain pts
+-----  --------  ------  ----------  ------  ------  -----  -----------  -----------  -----------------
+8 x 8      0.00    6.50        0.00  -52.77  -25.22  50.90        41.80         True               9.10
+8 x 8     30.00    6.50        0.00  -52.01  -25.16  54.36        45.31         True               9.05
+8 x 8     60.00    6.50        2.00  -47.07  -25.03  43.21        43.21         True               0.00
+  4 x 1: adapting backoff / CFR to the scan angle instead of the 60 deg setting everywhere gains 0 deg +8.9, 15 deg +8.9, 30 deg +4.8, 45 deg +4.1, 60 deg +0.0 efficiency points
+  8 x 8: adapting backoff / CFR to the scan angle instead of the 60 deg setting everywhere gains 0 deg +9.1, 30 deg +9.0, 60 deg +0.0 efficiency points
+
+plots -> /tmp/claude-0/s/348936392977/scratchpad/b2/b2m_wt/examples/out/ex16_scan_design.png   (0.5 s)

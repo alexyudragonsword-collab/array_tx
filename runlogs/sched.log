@@ -78,3 +78,5 @@
 10:14:35 started os16 ex16 by hand (measured RSS of the three running jobs 2.8 + 2.6 + 0.6 GB; the scheduler's estimate for ex14 kept a core idle)
 10:15:27 finished os16 ex16 (hand): ex16 exit 0  2.4 s  peak 0.21 GB -- every point came from the cache that ex17 filled
 10:15:27 started os16 ex20 by hand (same reason: a core idle, measured RSS leaves room)
+11:29:47 finished os16 ex20: ex20 exit 0  4451.1 s  peak 4.20 GB
+11:30:25 started os16 ex13 by hand (a core idle)

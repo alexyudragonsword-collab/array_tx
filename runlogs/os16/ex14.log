@@ -14,3 +14,9 @@ Part 1 — 4 x 1, per-element ILA-GMP, worst ACLR1 loss vs retraining over 0-60 
   4 x 1 uniform 20     (4 banks): best rule load    worst +1.70 dB at 45.0 deg
   4 x 1 uniform 15     (5 banks): best rule load    worst +1.55 dB at 35.0 deg
   4 x 1 uniform 10     (7 banks): best rule load    worst +0.54 dB at 42.5 deg
+  4 x 1 uniform 7.5    (9 banks): best rule angle   worst +0.31 dB at 40.0 deg
+  4 x 1 uniform 5      (13 banks): best rule load    worst +0.14 dB at 42.5 deg
+  4 x 1 dense top 4    (4 banks): best rule load    worst +1.55 dB at 35.0 deg
+  4 x 1 dense top 5    (5 banks): best rule load    worst +0.54 dB at 42.5 deg
+  4 x 1 dense top 6    (6 banks): best rule load    worst +1.05 dB at 32.5 deg
+  4 x 1 uniform sin 5  (5 banks): best rule angle   worst +1.52 dB at 32.5 deg

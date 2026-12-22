@@ -1,0 +1,22 @@
+==============================================================================
+ex13  does the |Gamma| guard (gamma_max) decide any load-pull number?
+==============================================================================
+engine: dtc_openloop (topology polar, os 16, 4 grid samples per update) — 采样网格已收敛（每次更新 ≥ 4 个网格点；ex22：ACLR、scalar / per-tone EVM、可见带模板 os 32 与 os 16 差 ≤ 0.15 dB） (grid converged, >= 4 grid samples per update: ACLR, EVM and the visible-band mask, ex22) / 全幅模板（sem_full）：时钟镜像未滤波（没有输出滤波器模型），镜像电平 os 16 → 32 还动 0.56 dB，不能背书 (full-span mask: the clock images are unfiltered and still move 0.56 dB from os 16 to 32, not evidence)
+standard fr2_nr400: f0 28.0 GHz, BW 400 MHz, fs 7.86432 GS/s, 4 OFDM symbols (280576 samples)
+array: 8 x 8 grid (0.5 / 0.5 lambda), scan plane phi 0 deg, coupling survey, max |S_kj| -16.0 dB
+
+Part 1 — 4 x 1 at full size: how often the guard acts at gamma_max 0.5 (no DPD):
+array            topology  beam deg  clip mean %  clip max elem %  |G| max
+-----  ------------------  --------  -----------  ---------------  -------
+4 x 1               polar      0.00         0.00             0.00     0.42
+4 x 1               polar     30.00         0.00             0.00     0.46
+4 x 1               polar     60.00         0.02             0.05     0.50
+4 x 1  outphasing rho 0.1      0.00         0.00             0.00     0.42
+4 x 1  outphasing rho 0.1     30.00         0.00             0.00     0.28
+4 x 1  outphasing rho 0.1     60.00         0.00             0.00     0.50
+
+Part 2 — 8 x 8 (4 symbols), polar, load pull on, vs gamma_max:
+  gmax 0.5   0 deg no DPD                : ACLR1  -44.67  eta 44.33 %  clip 40.62 % (max  99.9)  deltas 0.0341/0.00038  [57 s]
+  gmax 0.5   0 deg per-element ILA-GMP   : ACLR1  -52.18  eta 44.33 %  clip 40.64 % (max  99.9)  deltas 0.0356/0.00044  [170 s]
+  gmax 0.5   0 deg array ILA-GMP (OTA)   : ACLR1  -52.04  eta 44.34 %  clip 40.62 % (max  99.9)  deltas 0.0358/0.00045  [184 s]
+  gmax 0.5  60 deg no DPD                : ACLR1  -32.35  eta 43.93 %  clip  1.36 % (max  23.4)  deltas 0.0482/0.00265  [64 s]
