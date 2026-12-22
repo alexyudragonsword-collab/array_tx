@@ -95,3 +95,11 @@
 14:18:29 scheduler: ex14 counted at 1.0 GB during its 4 x 1 parts (measured 0.6 GB); os16 ex06 held for a hand start (11 GB, must not overlap ex14's 8 x 8 part); restarted
 14:18:29 scheduler v2 start; adopted: [('os16', 'ex14'), ('os16', 'ex18')]; hold ['ex06']
 14:18:29 started os4 ex06 (est mem 7.0 GB; running 3, est 12.9 GB, available 12.2 GB)
+14:28:09 finished os4 ex06: ex06 exit 0  578.4 s  peak 8.31 GB
+14:28:09 started os16 ex11 (est mem 6.0 GB; running 3, est 11.9 GB, available 14.1 GB)
+14:29:08 scheduler restarted with ex06 / ex08 / ex09 / ex10 held: os16 ex06 (about 10 GB, 40 min) goes first by hand once ex18 and ex11 are done, so that it is over before ex14 reaches its 8 x 8 part
+14:29:08 scheduler v2 start; adopted: [('os16', 'ex11'), ('os16', 'ex14'), ('os16', 'ex18')]; hold ['ex06', 'ex08', 'ex09', 'ex10']
+15:17:19 finished os16 ex11: ex11 exit 0  2949.3 s  peak 5.74 GB
+15:17:41 scheduler restarted: ex08 / ex09 / ex10 released (ex18 still has about 35 min to go); os16 ex06 still held for a hand start
+15:17:41 scheduler v2 start; adopted: [('os16', 'ex14'), ('os16', 'ex18')]; hold ['ex06']
+15:17:41 started os16 ex09 (est mem 8.2 GB; running 3, est 14.1 GB, available 12.4 GB)

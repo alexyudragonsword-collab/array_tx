@@ -17,3 +17,56 @@ array: 4 x lambda/2 linear, coupling survey, max |S_kj| -16.0 dB
   n=  32   30 deg: EVM ttd  -26.23  phase  -26.23  penalty -0.00 (pred +0.00)  per-tone phase  -26.85  [4.1 s]
   n=  32   60 deg: EVM ttd  -26.23  phase  -26.20  penalty +0.02 (pred +0.03)  per-tone phase  -26.85  [4.4 s]
   n=  64    0 deg: EVM ttd  -26.26  phase  -26.26  penalty +0.00 (pred +0.00)  per-tone phase  -26.84  [7.9 s]
+  n=  64   30 deg: EVM ttd  -26.21  phase  -26.15  penalty +0.06 (pred +0.06)  per-tone phase  -26.84  [9.1 s]
+  n=  64   60 deg: EVM ttd  -26.22  phase  -25.68  penalty +0.53 (pred +0.52)  per-tone phase  -26.84  [8.2 s]
+  n= 128    0 deg: EVM ttd  -26.29  phase  -26.29  penalty +0.00 (pred +0.00)  per-tone phase  -26.86  [14.0 s]
+  n= 128   30 deg: EVM ttd  -26.24  phase  -25.34  penalty +0.90 (pred +0.89)  per-tone phase  -26.86  [15.7 s]
+  n= 128   60 deg: EVM ttd  -26.24  phase  -21.35  penalty +4.89 (pred +4.92)  per-tone phase  -26.86  [18.7 s]
+
+Part 1 — OTA EVM at the beam (dB), scalar equaliser unless '/tone'; penalty = phase - ttd, pred = closed form:
+  n  beam deg  3dB bw deg  squint@+200M deg  squint/bw  EVM ttd  EVM phase  penalty  pred  closed-form sq  EVM phase/tone  EVM ttd/tone  ACLR1 phase      s
+---  --------  ----------  ----------------  ---------  -------  ---------  -------  ----  --------------  --------------  ------------  -----------  -----
+  4      0.00       26.31              0.00       0.00   -26.42     -26.42     0.00  0.00            -inf          -27.01        -27.01       -37.80   0.79
+  4     30.00       30.86              0.23       0.01   -26.39     -26.40    -0.01  0.00          -93.47          -26.99        -26.99       -37.75   1.01
+  4     60.00       50.29              0.70       0.01   -26.39     -26.40    -0.00  0.00          -83.93          -26.98        -26.98       -37.75   0.67
+  8      0.00       12.79              0.00       0.00   -26.27     -26.27     0.00  0.00            -inf          -26.85        -26.85       -37.42   1.05
+  8     30.00       14.83              0.23       0.02   -26.25     -26.26    -0.00  0.00          -81.01          -26.86        -26.86       -37.44   1.17
+  8     60.00       28.82              0.70       0.02   -26.23     -26.23     0.00  0.00          -71.46          -26.84        -26.84       -37.40   1.14
+ 16      0.00        6.36              0.00       0.00   -26.30     -26.30     0.00  0.00            -inf          -26.88        -26.88       -37.51   1.80
+ 16     30.00        7.35              0.23       0.03   -26.27     -26.27     0.00  0.00          -68.86          -26.89        -26.89       -37.53   2.05
+ 16     60.00       12.98              0.70       0.05   -26.26     -26.27    -0.01  0.00          -59.32          -26.88        -26.88       -37.54   2.12
+ 32      0.00        3.17              0.00       0.00   -26.27     -26.27     0.00  0.00            -inf          -26.85        -26.85       -37.43   3.66
+ 32     30.00        3.66              0.23       0.06   -26.23     -26.23    -0.00  0.00          -56.79          -26.85        -26.85       -37.54   4.09
+ 32     60.00        6.37              0.70       0.11   -26.23     -26.20     0.02  0.03          -47.25          -26.85        -26.85       -37.73   4.44
+ 64      0.00        1.58              0.00       0.00   -26.26     -26.26     0.00  0.00            -inf          -26.84        -26.84       -37.41   7.91
+ 64     30.00        1.83              0.23       0.13   -26.21     -26.15     0.06  0.06          -44.74          -26.84        -26.84       -37.82   9.08
+ 64     60.00        3.17              0.70       0.22   -26.22     -25.68     0.53  0.52          -35.17          -26.84        -26.84       -38.66   8.15
+128      0.00        0.79              0.00       0.00   -26.29     -26.29     0.00  0.00            -inf          -26.86        -26.86       -37.47  13.96
+128     30.00        0.92              0.23       0.26   -26.24     -25.34     0.90  0.89          -32.66          -26.86        -26.86       -39.11  15.75
+128     60.00        1.58              0.70       0.44   -26.24     -21.35     4.89  4.92          -23.01          -26.86        -26.86       -42.44  18.75
+
+Part 2 — the squint alone (closed form, scalar equaliser) vs n, and where it crosses the TTD floor:
+  30 deg: TTD floor -26.24 dB (n=128); the squint alone exceeds it from n = 256
+  60 deg: TTD floor -26.24 dB (n=128); the squint alone exceeds it from n = 128
+beam deg    n  closed-form squint EVM dB  3dB bw deg
+--------  ---  -------------------------  ----------
+   30.00    4                     -93.47       30.86
+   30.00    8                     -81.01       14.83
+   30.00   16                     -68.86        7.35
+   30.00   32                     -56.79        3.66
+   30.00   64                     -44.74        1.83
+   30.00  128                     -32.66        0.92
+   30.00  256                     -20.46        0.46
+   60.00    4                     -83.93       50.29
+   60.00    8                     -71.46       28.82
+   60.00   16                     -59.32       12.98
+   60.00   32                     -47.25        6.37
+   60.00   64                     -35.17        3.17
+   60.00  128                     -23.01        1.58
+   60.00  256                     -10.54        0.79
+
+headline:
+  30 deg: n=4 penalty +0.00 pred / -0.01 measured; n=128 penalty +0.89 pred / +0.90 measured; per-tone equalised the phase array reads -26.86 vs TTD -26.86 dB
+  60 deg: n=4 penalty +0.00 pred / -0.00 measured; n=128 penalty +4.92 pred / +4.89 measured; per-tone equalised the phase array reads -26.86 vs TTD -26.86 dB
+
+plots -> /tmp/claude-0/s/348936392977/scratchpad/b2/main_wt/examples/out/ex06_element_count_squint.png   (576.1 s)

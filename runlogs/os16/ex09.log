@@ -1,0 +1,14 @@
+==============================================================================
+ex09  load modulation: the coupled wave moves the PA's operating point
+==============================================================================
+engine: dtc_openloop (topology polar, os 16, 4 grid samples per update) — 采样网格已收敛（每次更新 ≥ 4 个网格点；ex22：ACLR、scalar / per-tone EVM、可见带模板 os 32 与 os 16 差 ≤ 0.15 dB） (grid converged, >= 4 grid samples per update: ACLR, EVM and the visible-band mask, ex22) / 全幅模板（sem_full）：时钟镜像未滤波（没有输出滤波器模型），镜像电平 os 16 → 32 还动 0.56 dB，不能背书 (full-span mask: the clock images are unfiltered and still move 0.56 dB from os 16 to 32, not evidence)
+standard fr2_nr400: f0 28.0 GHz, BW 400 MHz, fs 7.86432 GS/s, 8 OFDM symbols (561152 samples)
+array: 4 x lambda/2 linear, coupling survey, max |S_kj| -16.0 dB
+
+Part 1 — |1 + Gamma_k| per element (mean / std over time), no DPD:
+  4 x 1 errors=False   0 deg: |1+G| edge 0.844  std max 0.0287  deltas 0.0201/0.00023  [5.1 s]
+  4 x 1 errors=False  30 deg: |1+G| edge 0.928  std max 0.0121  deltas 0.0095/0.00005  [5.6 s]
+  4 x 1 errors=False  60 deg: |1+G| edge 1.270  std max 0.0439  deltas 0.0462/0.00167  [5.7 s]
+  4 x 1 errors=True    0 deg: |1+G| edge 0.844  std max 0.0277  deltas 0.0203/0.00027  [6.2 s]
+  4 x 1 errors=True   30 deg: |1+G| edge 0.919  std max 0.0142  deltas 0.0104/0.00008  [6.2 s]
+  4 x 1 errors=True   60 deg: |1+G| edge 1.261  std max 0.0411  deltas 0.0441/0.00158  [6.3 s]
