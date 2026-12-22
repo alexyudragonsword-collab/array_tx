@@ -12,3 +12,7 @@ Part 1 — 4 x 1, per-element ILA-GMP, worst ACLR1 loss vs retraining over 0-60 
   4 x 1: m(theta) = mean |1+Gamma|: 0.0:0.844  5.0:0.842  10.0:0.837  15.0:0.836  20.0:0.845  25.0:0.872  30.0:0.919  35.0:0.981  40.0:1.051  45.0:1.119  50.0:1.178  55.0:1.226  60.0:1.261
   4 x 1 uniform 30     (3 banks): best rule nearest worst +5.38 dB at 45.0 deg
   4 x 1 uniform 20     (4 banks): best rule load    worst +1.70 dB at 45.0 deg
+  4 x 1 uniform 15     (5 banks): best rule load    worst +1.55 dB at 35.0 deg
+  4 x 1 uniform 10     (7 banks): best rule load    worst +0.54 dB at 42.5 deg
+  4 x 1 uniform 7.5    (9 banks): best rule angle   worst +0.31 dB at 40.0 deg
+  4 x 1 uniform 5      (13 banks): best rule load    worst +0.14 dB at 42.5 deg
