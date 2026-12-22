@@ -19,7 +19,10 @@ Part 2  what the PAs see: the mean |1 + Gamma| (undistorted steered drives,
         phase 0 / 90 / 180 / 270; 8 x 8 here with 2 symbols.
 Part 3  4 x 1 design table (ex16 grid) for the four c1 phases.
 Part 4  8 x 8 design table (0 / 30 / 60 deg) for c1 phase 0 / 90 deg, the
-        E/H difference c1y_rel -3 dB, and -3 dB with c1 -13 dB (passive then).
+        E/H difference c1y_rel -3 dB, and -3 dB with c1 -13.1 dB (passive
+        then: the ceiling is taken over the simulated band f0 +- fs/2, and
+        with c1y_rel -3 dB it is -12.990 dB on os 4 and -13.003 dB on os 16,
+        so -13 dB itself is 0.003 dB over on the examples' grid).
 Targets as ex16 (assumed design choices).
 """
 import numpy as np
@@ -136,7 +139,7 @@ if not smoke():
               "c1 phase 0 deg": shape(c1_deg_at_f0=0.0),
               "c1 phase 90 deg": shape(c1_deg_at_f0=90.0),
               "c1y_rel -3 dB": shape(c1y_rel_db=-3.0),
-              "c1y_rel -3 dB, c1 -13 dB": shape(c1y_rel_db=-3.0, scale_db=3.0)}
+              "c1y_rel -3 dB, c1 -13.1 dB": shape(c1y_rel_db=-3.0, scale_db=2.9)}
     for name, tweak in cases8.items():
         print(f"\n  case: {name}")
         rows = design_sweep(CFG8, A8, B8, C8, n_symbols=4, label="8 x 8", tweak=tweak)
