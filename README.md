@@ -40,7 +40,7 @@ FR2 28 GHz / 400 MHz、survey 形状的互耦（相邻 −16 dB，source: assume
 | LO 杂散 | 随包剖面的杂散（最响 −84 dBc@28 GHz）不可见。合成探针（激励，不是任何 PLL 的数）：值 0.1 dB EVM 的电平 = EVM_off − 19.2 dB（无 DPD −49.0 dBc，DPD 后 −54.1 dBc）；频偏到一个信道间隔的杂散不动 EVM，ACLR1 = ACLR1_off ⊕ 电平；慢于突发的杂散与 LO 近端相噪按幅度相加，不是功率相加 | ex07，`fr2-floor-lo.md` |
 | 斜视 | 相移器导向的 EVM 代价在 60° 从 n = 64 起可测：n = 64 / 128 为 +0.53 / +4.89 dB，闭式预测差 0.03 dB；per-tone 均衡抹平 | ex06 / ex08，`squint-and-evm.md` |
 | 负载调制 | 扫描角改变 \|1+Γ_k\|（4 × 1 边缘 0.84 → 1.26，0° → 60°）；0° 训练的 DPD 用到 60° 损失 2.4–2.5 dB；两种 DPD 在训练角度上仍只差 ≤ 0.09 dB | ex09 / ex10，`load-pull-proposal.md` |
-| 效率（含 Γ） | 8 × 8 广播向 ACLR 变好，却多付 5.3 个效率点；内部单元比边缘低 2.5–6 点 | ex10 / ex13，`loaded-efficiency-proposal.md` |
+| 效率（含 Γ） | 8 × 8 广播向 ACLR 变好，却多付 5.3 个效率点；内部单元比边缘低 2.6–6.2 点 | ex10 / ex13，`loaded-efficiency-proposal.md` |
 | outphasing | 阵列负载只是每单元复增益（戴维南），动 ACLR ≤ 0.07 dB；分支源阻抗 ρ = 0.1 时 DPD 追回 9 dB | ex12，`outphasing-load-proposal.md` |
 | DPD 表 | 一个 DPD 联合拟合多角度不行（+7.1 dB）；≤ 0.5 dB：4 × 1 在测过的网格里最少 9 张（7.5°），8 × 8 推荐 10 张（30° 以下 10°、以上 5°；os 16 上有一种 9 张网格也过，但它在 os 4 上 +1.10 dB，不推荐），系数按角度插值 | ex11 / ex14 / ex15，`scan-design.md` |
 | 设计表 | 0–30° 不回退、45° 回退 1 dB、60° 回退 2 dB（CFR 6.5 dB；4 × 1 的 30° 是边缘格，EVM 差 0.02 dB，改用 CFR 7.5 dB）；按角度切换比全程用 60° 的设置在 0–15° 多约 9 个效率点（4 × 1 的 30° / 45° 多 4.8 / 4.1 点） | ex16，`scan-design.md` |
