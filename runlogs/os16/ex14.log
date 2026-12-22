@@ -85,3 +85,11 @@ uniform sin 5      5     load           1.58   45.00          0.43
 
 Part 2 — the winner with the array ILA-GMP (OTA) (4 x 1):
   4 x 1 array: m(theta) = mean |1+Gamma|: 0.0:0.844  5.0:0.842  10.0:0.837  15.0:0.836  20.0:0.845  25.0:0.872  30.0:0.919  35.0:0.981  40.0:1.051  45.0:1.119  50.0:1.178  55.0:1.226  60.0:1.261
+  4 x 1 array uniform 7.5    (9 banks): best rule angle   worst +0.35 dB at 40.0 deg
+  4 x 1 array uniform 30     (3 banks): best rule angle   worst +5.42 dB at 35.0 deg
+      table  banks   rule  worst loss dB  at deg  mean loss dB
+-----------  -----  -----  -------------  ------  ------------
+uniform 7.5      9  angle           0.35   40.00          0.08
+ uniform 30      3  angle           5.42   35.00          1.66
+
+Part 3 — the winner on 8 x 8 (4 symbols, per-element DPD, at its 9 grid angles and the 8 midpoints):

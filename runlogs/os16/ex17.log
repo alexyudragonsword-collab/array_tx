@@ -143,3 +143,9 @@ Part 3 — 8 x 8 (4 symbols), the same physical cases on a coarser grid (table m
   8 x 8 CFR 8.5 backoff 4: 0deg -52.8/31.7%  30deg -53.0/32.8%  60deg -53.0/32.4%
   8 x 8 CFR 6.5 backoff 0: 0deg -51.3/54.5%  30deg -49.4/55.6%  60deg -36.0/53.3%
   8 x 8 CFR 6.5 backoff 1: 0deg -53.2/49.9%  30deg -53.3/51.1%  60deg -43.6/49.6%
+  8 x 8 CFR 6.5 backoff 2: 0deg -53.1/45.5%  30deg -53.3/46.8%  60deg -53.0/45.7%
+  8 x 8 CFR 6.5 backoff 3: 0deg -53.1/41.4%  30deg -53.3/42.6%  60deg -53.2/41.7%
+  8 x 8 CFR 6.5 backoff 4: 0deg -53.1/37.5%  30deg -53.2/38.7%  60deg -53.2/38.0%
+
+  case: kappa 0.5
+  8 x 8 CFR 8.5 backoff 0: 0deg -49.5/43.0%  30deg -48.5/46.5%  60deg -40.3/44.8%
