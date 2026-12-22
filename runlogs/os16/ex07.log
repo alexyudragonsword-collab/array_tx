@@ -161,3 +161,38 @@ Part 3 — synthetic spur on the curve of bench_dartizio23_adpllbb_500m_9p2515g 
   array adjacent : holds at 20 of 20 (tolerance 0.3 dB); worst -0.20 dB at 10 MHz -30 dBc
 
 Part 4 — 23.04 kHz at -40 dBc over seeds (no DPD): 1.64 cycles in the burst, so the cost follows the start phase
+seed  start phase deg  EVM off  EVM on  dEVM  long_run  in_burst  err long  err burst
+----  ---------------  -------  ------  ----  --------  --------  --------  ---------
+   1           318.27   -29.75  -29.16  0.59      0.75      0.67     -0.16      -0.07
+   2           249.95   -29.07  -28.36  0.72      0.65      0.70      0.07       0.02
+   3            78.89   -29.15  -28.46  0.69      0.66      0.70      0.03      -0.01
+   4            83.96   -28.68  -28.05  0.63      0.60      0.63      0.04       0.01
+  measured dEVM +0.59 ... +0.72 dB over 4 seeds; worst error long_run 0.16 dB, in_burst 0.07 dB
+
+  what in_burst leaves over at 23.04 kHz and at 10 MHz, seed 1 (powers in ppm of the signal's; constant / a = a cross term, constant / a^2 = an error in the spur term):
+   offset  scheme  dBc@28G  peak mrad  spur term ppm  left over ppm  left / a [ppm/mrad]  left / a^2 [1]
+---------  ------  -------  ---------  -------------  -------------  -------------------  --------------
+23.04 kHz    none   -30.00      63.25        1757.96         -81.23                -1.28           -0.02
+23.04 kHz    none   -40.00      20.00         175.80         -20.90                -1.04           -0.05
+23.04 kHz    none   -50.00       6.32          17.58          -6.08                -0.96           -0.15
+23.04 kHz    none   -60.00       2.00           1.76          -1.87                -0.94           -0.47
+23.04 kHz   array   -30.00      63.25        1757.96         -84.07                -1.33           -0.02
+23.04 kHz   array   -40.00      20.00         175.80         -20.71                -1.04           -0.05
+23.04 kHz   array   -50.00       6.32          17.58          -5.91                -0.93           -0.15
+23.04 kHz   array   -60.00       2.00           1.76          -1.83                -0.92           -0.46
+   10 MHz    none   -30.00      63.25        1947.35           0.84                 0.01            0.00
+   10 MHz    none   -40.00      20.00         194.73          -1.98                -0.10           -0.00
+   10 MHz    none   -50.00       6.32          19.47          -0.78                -0.12           -0.02
+   10 MHz    none   -60.00       2.00           1.95          -0.26                -0.13           -0.07
+   10 MHz   array   -30.00      63.25        1947.35          22.80                 0.36            0.01
+   10 MHz   array   -40.00      20.00         194.73           6.68                 0.33            0.02
+   10 MHz   array   -50.00       6.32          19.47           2.16                 0.34            0.05
+   10 MHz   array   -60.00       2.00           1.95           0.74                 0.37            0.19
+
+Part 5 — the spur level worth 0.1 dB of EVM (from in_burst, at 10 MHz), then run at that level:
+scheme  EVM off  level dBc@28G  EVM_off - level  predicted dEVM  measured dEVM
+------  -------  -------------  ---------------  --------------  -------------
+  none   -29.75         -48.98            19.22            0.10           0.10
+ array   -34.87         -54.09            19.22            0.10           0.12
+
+plots -> /tmp/claude-0/s/348936392977/scratchpad/b2/b2_wt/examples/out/ex07_spur_probe.png   (606.6 s)

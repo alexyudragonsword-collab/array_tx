@@ -4,3 +4,19 @@ ex02  coupling strength sweep (survey shape, scaled)
 engine: dtc_openloop (topology polar, os 16, 4 grid samples per update) — 采样网格已收敛（每次更新 ≥ 4 个网格点；ex22：ACLR、scalar / per-tone EVM、可见带模板 os 32 与 os 16 差 ≤ 0.15 dB） (grid converged, >= 4 grid samples per update: ACLR, EVM and the visible-band mask, ex22) / 全幅模板（sem_full）：时钟镜像未滤波（没有输出滤波器模型），镜像电平 os 16 → 32 还动 0.56 dB，不能背书 (full-span mask: the clock images are unfiltered and still move 0.56 dB from os 16 to 32, not evidence)
 standard fr2_nr400: f0 28.0 GHz, BW 400 MHz, fs 7.86432 GS/s, 8 OFDM symbols (561152 samples)
 array: 4 x lambda/2 linear, coupling survey, max |S_kj| -16.0 dB
+
+OTA at the 30 deg beam vs coupling (ACLR1 dBc, EVM dB):
+scale dB  |S21| dB  none ACLR1  none EVM  per_element ACLR1  per_element EVM  array ACLR1  array EVM
+--------  --------  ----------  --------  -----------------  ---------------  -----------  ---------
+    -inf      -inf      -38.07    -26.37             -45.78           -28.03       -45.70     -28.03
+  -24.00    -40.00      -38.07    -26.37             -45.79           -28.03       -45.71     -28.03
+  -18.00    -34.00      -38.07    -26.37             -45.79           -28.03       -45.71     -28.03
+  -12.00    -28.00      -38.07    -26.37             -45.79           -28.03       -45.71     -28.03
+   -6.00    -22.00      -38.08    -26.37             -45.79           -28.02       -45.70     -28.02
+    0.00    -16.00      -38.07    -26.36             -45.79           -28.01       -45.70     -28.00
+    6.00    -10.00      -38.04    -26.31             -45.73           -27.94       -45.64     -27.93
+
+S = 0: per-element vs array DPD ACLR1 spread 0.09 dB (acceptance: < 0.5)
+strongest coupling (-10 dB): none -38.0, per-element -45.7, array -45.6 dBc
+
+plots -> /tmp/claude-0/s/348936392977/scratchpad/b2/b2_wt/examples/out/ex02_coupling_sweep.png   (183.7 s)

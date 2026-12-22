@@ -58,3 +58,6 @@
 06:23:26 started os16 ex04 (est mem 3.5 GB; running 4, est 12.7 GB, available 11.0 GB)
 06:28:36 finished os16 ex04: ex04 exit 0  306.9 s  peak 3.92 GB
 06:28:36 started os16 ex02 (est mem 1.4 GB; running 4, est 10.6 GB, available 12.2 GB)
+06:31:27 finished os16 ex07: ex07 exit 0  608.7 s  peak 1.79 GB
+06:31:27 started os16 ex19 (est mem 4.7 GB; running 4, est 13.0 GB, available 11.8 GB)
+06:31:57 finished os16 ex02: ex02 exit 0  186.3 s  peak 0.86 GB

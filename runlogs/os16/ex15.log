@@ -22,3 +22,8 @@ array: 8 x 8 grid (0.5 / 0.5 lambda), scan plane phi 0 deg, coupling survey, max
    37.5 deg: retrained ACLR1  -47.70 dBc   |1+G| edge 0.910  inner 0.858   [173 s]
    40.0 deg: retrained ACLR1  -45.94 dBc   |1+G| edge 0.951  inner 0.920   [165 s]
    42.5 deg: retrained ACLR1  -44.26 dBc   |1+G| edge 0.992  inner 0.981   [189 s]
+   45.0 deg: retrained ACLR1  -42.73 dBc   |1+G| edge 1.031  inner 1.041   [189 s]
+   47.5 deg: retrained ACLR1  -41.37 dBc   |1+G| edge 1.067  inner 1.097   [182 s]
+   50.0 deg: retrained ACLR1  -40.15 dBc   |1+G| edge 1.100  inner 1.149   [204 s]
+   52.5 deg: retrained ACLR1  -39.08 dBc   |1+G| edge 1.130  inner 1.195   [194 s]
+   55.0 deg: retrained ACLR1  -38.14 dBc   |1+G| edge 1.155  inner 1.235   [199 s]
