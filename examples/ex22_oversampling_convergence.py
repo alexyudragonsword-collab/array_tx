@@ -29,7 +29,7 @@ unfiltered: no output filter is modelled, so this reading is not a TX's).
   Part B  ex07's case: the three loudest clock-profile spur tables, spurs
           off and on (noise on -- the spurs are gated with it), no DPD and
           array DPD: the change in EVM and ACLR1 the spurs make; os 4 / 8 / 16.
-          With the profiles as exported from pll_simulator d13e8d3 the
+          With the profiles as exported from pll_simulator 59c3adf the
           loudest table is -84 dBc at 28 GHz and the change is zero on every
           grid, so this part no longer tests anything and says so; the
           <= 0.02 dB it measured before 2026-12-16 was with the old exports'
@@ -45,9 +45,14 @@ unfiltered: no output filter is modelled, so this reading is not a TX's).
           chain's output, the same rotation on any grid.
           How that turned out: 5 of 6 cases; with the array DPD the 10 MHz
           spur's dB change is 0.12 dB larger at os 4.  The spur's own
-          power term is the same on every grid (<= 0.004 dB); the
-          spurs-off EVM it is added to is not (Part A).  The second table
-          of Part B2, which separates the two, was added after the first run.
+          power term is the same on every grid; the spurs-off EVM it is
+          added to is not (Part A).  The second table of Part B2, which
+          separates the two, was added after the first run.  (On the
+          d13e8d3 curve the six terms it lists agreed within 0.004 dB.  On
+          the 59c3adf curve the adjacent-channel floor is 2.8 dB lower and
+          a seventh term clears the 0.05 dB listing threshold -- ACLR1 at
+          23 kHz with the array DPD, -64 dBc, the retrained DPD's doing and
+          not a copy of the spur; it spreads 0.09 dB over the grids.)
   Part C  noise on, no DPD, survey: the random floor.  The DTC jitter is
           drawn per update (it times an edge) and the LO on the grid (the
           band above the clock's Nyquist drawn fresh, the rest carried over).

@@ -21,6 +21,8 @@
 - **ex22**：Part A / C 不动，Part B 0 对 0。B2：ΔEVM 不变；400 MHz ΔACLR1（os 4 / 8 / 16）阵列 DPD +4.35 / +4.45 / +4.46 → +6.18 / +6.39 / +6.45，os 4 − os 16 最大 0.11 → 0.27 dB；
   仍 5 / 6 收敛。"杂散自身那一项"打印从"6 项 ≤ 0.004 dB"变成"7 项 ≤ 0.088 dB"（多出 23 kHz 阵列 DPD 的 ACLR1 项 −63.81 / −64.00 / −63.89 dBc，刚过列入门槛）。
 - 没有做的：os 4 对 os 16 的 ex05 / ex07 对照没在新导出上重做（笔记里那两条标了"d13e8d3 上量的"）；ex22 原 6 项的三位小数没有单独取；重训的 DPD 为什么让邻道少 −56 dBc 没有解释。
+- 检查：pytest 229 项 221 过 8 跳过（容器重启后 Playwright 找不到浏览器；`ARRAYTX_CHROMIUM=/opt/pw-browsers/chromium` 下 `test_webui.py` 9 项全过）；ruff、vendor_check 通过。
+  break-check：一个剖面换回旧导出 → pin 测试红、指纹 10 项不同；还原 → 绿。
 - 指针：`fr2-floor-lo.md`（三条 2026-12-24 的更正与文末一节）、`dtc-openloop-grid.md`（Part B2 的更正）、CHANGELOG B16。ROADMAP B16 删除。
 
 ## 2026-12-24 · B16：随包 18 个时钟剖面按 pll_simulator 59c3adf 重导出——换文件、录指纹、跑示例之前写下的预期

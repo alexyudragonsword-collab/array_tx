@@ -27,6 +27,10 @@
   os 4 − os 16 的最大差 0.11 → 0.27 dB（容差 0.3），仍是 6 个工况 5 个收敛；"杂散自身那一项"现在列 7 项、至多差 0.088 dB（多出的是 −64 dBc 的一项，见 `dtc-openloop-grid.md`）。
 - 事先写的预期里幅度错了的（方向都对；用户定：照实改写，容差与判据不动）：两个 ADPLL 的 L@300M 写"低 30 dB 以上"，实测 18.3 / 27.9 dB（300 MHz 是旧镜像的凹点）；
   `adpll_bb` DPD 后 EVM 写 ≤ 2 dB，实测 3.38；`sspll_19p2m` DPD 后 EVM 写 ≤ 0.5，实测 0.80；Dartizio'23 的 ACLR1 与 ex22 的 ΔACLR1 写"不动"，实测见上。都追加在主题笔记的更正里。
+- 检查：`pytest` 229 项，221 过、8 跳过（容器重启后 Playwright 找不到自带的浏览器；`ARRAYTX_CHROMIUM` 指到预装的 Chromium 后 `test_webui.py` 9 项全过）；
+  `ruff` 通过；`vendor_check.py --strict` 无漂移；改完示例的文档字符串后指纹与换文件后的一次逐位相同。
+- break-check：把 `adpll_100m_10g.yaml` 换回 d13e8d3 的导出 → `test_all_bundled_profiles_are_pllsim_exports_at_the_pin` 红，指纹 10 项不同
+  （该剖面的 3 项 + `fr2_lo_profile.30.none` 的 7 项）；还原 → 绿，指纹逐位相同。
 - ROADMAP：B16 删除。
 
 ### 换 pin：polar_tx 80a5594 → bc18640，内嵌 pllsim bc64cb2 → 59c3adf（the pin alone, nothing moves；指纹 358 项逐位相同）（2026-12-24）
