@@ -2,6 +2,18 @@
 
 本文件按时间倒序记录实质进展——新条目在顶。每条只写摘要与指针（数字写原值）；结论沉淀到 `cairn/<topic>.md`。
 
+## 2026-12-24 · 只跟 pin（polar_tx#22 的回复，E2 第 1 步）：polar_tx bc18640 → 4b9c079——运行之前写下的预期
+
+- 上游在 polar_tx#22 回了 E2：加了 `nr_outphasing` / `nr_rfdac`（其 #41，main 4b9c079cc972f70917cf71a0dafc03a63b4ed5d6），时钟在 NR 的 FFT 网格上，默认 4×。
+  用户定：按两步做——先只跟 pin（本条），再换到新预设（numbers-move，另一个 PR）。
+- 上游 bc18640 → 4b9c079 的 `src/polartx` 只动 4 个文件：`presets.py`（两个新预设；`wifi_outphasing` / `wifi_rfdac` 的正文挪进 `_outphasing_on` / `_rfdac_on`）、
+  `chain.py`（`clock_hold` 的报错文字变长）、`selector.py`（NR 时推荐新预设）、`__init__.py`（导出两个新名字）。内嵌 pllsim 的 pin 不变（59c3adf），PA_DPD 不变。
+- **预期：指纹 358 项与 main（9dd00dc）逐位相同。** 理由：本库这一步仍调 `wifi_outphasing` / `wifi_rfdac` 并传 `update_oversampling=None`；上游说这两个预设"行为不变"，
+  改的是把正文挪进一个被两处调用的函数。`chain.py` 只改了异常的文字，本库没有地方匹配那段文字（查过 src / tests / examples）。`selector.py` 本库不 import。
+- `vendor_check.py --strict` 预期：文件数不变（92），头注释换 sha 的是 polar_tx 自己的文件；清单里的三项都在内嵌 pllsim 里，不该动。
+- 测试里写死的 pin 字符串（`bc18640` 四处）跟着换；除此之外不该有测试要改。
+- **有一项指纹动了就停下来报告**（哪些值、上游哪个提交），不改期望输出。
+
 ## 2026-12-24 · B16 实测：指纹 65 / 358 与预期逐项相同；示例四处幅度超出预期，都出在旧导出的采样镜像上
 
 - 18 个文件换成 59c3adf 的导出（14 变 4 不变），数据 pin 三处同换。指纹：改前在本机重录与 main 逐位相同；改后动 65 项，正是事先列的那 65 项。
