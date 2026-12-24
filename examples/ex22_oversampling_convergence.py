@@ -61,27 +61,47 @@ unfiltered: no output filter is modelled, so this reading is not a TX's).
           with their clock on the grid, so there was nothing to converge:
           each finer grid was a faster chip (ACLR1 2 - 3 dB better per
           doubling).  Now they sit on the polar chain's plan and 4x clock.
-          Survey coupling, beam 30 deg, noise off and on, no DPD and array
-          DPD; os 4 / 16 / 32, Part A's readings and Part A's tolerances.
-          Written before its first run (cairn/LOG.md 2026-12-24): os 32
-          within TOL of os 16 for ACLR1 / ACLR2 / both EVMs / the visible
-          mask; os 4 conservative by 0.3 - 0.7 dB in ACLR1 and 1.5 - 2.5 dB
-          in ACLR2, as the polar chain; the full-span mask not converged.
-          How that turned out: as written.  os 32 is within TOL of os 16 in
-          4 of 4 cases per topology for every reading but the full-span
-          mask (+0.56 dB, the polar chain's number); os 4 reads 0.42 - 0.70 dB
-          conservative in ACLR1 and 1.75 - 2.46 dB in ACLR2.  Not written
-          beforehand: at os 4 the scalar EVM is up to 0.82 dB optimistic and
-          the outphasing chain's visible mask up to 2.56 dB conservative,
-          against the polar chain's 0.48 / 0.59 -- with no DPD and noise
-          off these chains' floors are 9 dB (EVM) and 23 - 28 dB (ACLR1)
-          lower, so the same droop and the same folded quantisation noise
-          weigh more.
+          Cases: outphasing, outphasing with a branch source impedance
+          rho 0.1 under the array's load, RF-DAC; survey and analytic
+          coupling; noise off and on; no DPD / per-element / array DPD;
+          beam 30 deg; os 4 / 16 / 32; Part A's readings and tolerances.
+          36 cases, 108 runs (checkpointed: _common.resumable).
+          The question it was run for, and the rule, were written before
+          the run (cairn/LOG.md 2026-12-24, twice): if every outphasing
+          reading but the full-span mask is within TOL between os 16 and
+          os 32, the outphasing chain's engine line is cleared as the polar
+          chain's is; the RF-DAC keeps its disclaimer whatever the grid
+          says (its model has mismatch only).
+          How that turned out: 164 of the 168 outphasing readings are within
+          tolerance, 4 are not -- outphasing (rho 0), noise off, per-element
+          DPD, both couplings: ACLR2 -0.35 / -0.36 dB and the visible mask
+          +0.40 / +0.41 dB against 0.3.  So the rule says not cleared, and
+          the engine line still disclaims the outphasing chain.  Everything
+          else is as the first, smaller Part D found: os 4 reads 0.4 - 0.8 dB
+          conservative in ACLR1 and 2.1 - 2.5 dB in ACLR2, scalar EVM up to
+          0.90 dB optimistic, the outphasing visible mask up to 3.09 dB
+          conservative; the rho 0.1 cases (the one I was unsure of) and all
+          12 RF-DAC cases are inside tolerance on every reading.
+  Part D2 what those four readings are.  With noise off and rho 0 the
+          chain's own floor is -61 dBc of quantisation residue, and a
+          per-element DPD fitted to it moves the beam's ACLR1 to -67 dBc.
+          Carry the predistorter trained at os 16 unchanged to os 32 and
+          os 64 (it runs at the clock, whose samples are the same on every
+          grid) and the readings step by <= 0.11 dB and then <= 0.03 dB: the
+          chain is converged.  Retrain it on each grid and they step by up
+          to 0.40 dB and back by 0.20 dB: where the fit lands on a -61 dBc
+          residue is not repeatable to 0.3 dB from one grid to the next.
+          With noise on the same cases are within tolerance (the fit has
+          noise to average over, and the floor is -48 dBc).  Added after
+          Part D's full run; it does not change the rule's verdict.
 """
+import copy
+
 import numpy as np
 
-from _common import banner, done, plt, smoke, spur_probe
+from _common import banner, done, plt, resumable, smoke, spur_probe
 from arraytx import ArraySim, load_config
+from arraytx.dpd import predistort_drives
 from arraytx.lo import ClockProfileLO, list_bundled
 from arraytx.metrics import aclr1_vs_direction, ota_metrics, power_vs_direction_db
 from arraytx.report import table
@@ -92,11 +112,14 @@ REF, CHECK = (8, None) if smoke() else (16, 32)
 OS_B = [4, 8] if smoke() else [4, 8, 16]
 N_SYMBOLS = 2 if smoke() else 8
 SCHEMES = ("none", "per_element") if smoke() else ("none", "per_element", "array")
-# Part D: the two other decompositions of the same plan (polar_tx nr_outphasing / nr_rfdac)
-TOPOLOGIES_D = ("outphasing", "rfdac")
+# Part D: the two other decompositions of the same plan (polar_tx nr_outphasing / nr_rfdac).
+# (label, topology, branch source impedance rho; rho != 0 runs with the array's load switched on)
+CASES_D = (("outphasing", "outphasing", 0.0), ("outphasing rho 0.1", "outphasing", 0.1), ("rfdac", "rfdac", 0.0))
 OS_D = [4, 8] if smoke() else [4, 16, 32]
 NOISE_D = (False,) if smoke() else (False, True)
-SCHEMES_D = ("none",) if smoke() else ("none", "array")
+SCHEMES_D = ("none",) if smoke() else SCHEMES
+# Part D2: the grids the one predistorter is carried across (trained on the first)
+OS_D2 = [4, 8] if smoke() else [16, 32, 64]
 COUPLINGS = ("survey",) if smoke() else ("survey", "analytic")
 THETAS = np.arange(-90.0, 90.0 + 0.5, 6.0 if smoke() else 3.0)
 # ------------------------------------------------- written before the run
@@ -108,9 +131,12 @@ PROBE_BASE, PROBE_DBC = "bench_dartizio23_adpllbb_500m_9p2515g", -40.0
 PROBE_OFFSETS_HZ = (10e6,) if smoke() else (23.04e3, 10e6, 400e6)
 
 
-def sim_for(cfg_path, os_, *, noise, profile=None, spurs=False, topology="polar"):
+def sim_for(cfg_path, os_, *, noise, profile=None, spurs=False, topology="polar", rho=0.0):
     cfg = load_config(cfg_path)
     cfg.element.topology = topology
+    if rho:                               # outphasing: a finite branch source impedance, and the array's load on it
+        cfg.element.outphasing.source_impedance_rel = rho
+        cfg.element.pa.load_pull.enabled = True
     cfg.sim.oversampling = os_
     cfg.sim.noise = noise
     if profile is not None:
@@ -297,40 +323,75 @@ for k in OS:
 print(table(rowsC))
 
 # ------------------------------------------------------------------ Part D
-print(f"\nPart D — outphasing and the RF-DAC on the same 4x clock (polar_tx nr_outphasing / nr_rfdac), survey, "
+print(f"\nPart D — outphasing and the RF-DAC on the same 4x clock (polar_tx nr_outphasing / nr_rfdac), "
       f"beam {THETA0:.0f} deg: reading per grid")
 rowsD = []
-for topo in TOPOLOGIES_D:
-    for noise in NOISE_D:
-        for sch in SCHEMES_D:
-            got = {}
-            for k in OS_D:
-                sim = sim_for("configs/fr2_4el_survey.yaml", k, noise=noise, topology=topo)
-                assert sim.hold == k // 4, (topo, k, sim.hold)          # the clock is held, not following the grid
-                got[k] = beam_numbers(sim, sch)
-                print(f"  {topo:10s} noise {'on ' if noise else 'off'} {sch:6s} os {k:2d}: "
-                      + "  ".join(f"{m} {v:.2f}" for m, v in got[k].items()), flush=True)
-            for m in TOL:
-                row = {"topology": topo, "noise": "on" if noise else "off", "scheme": sch, "metric": m}
-                row.update({f"os {k}": got[k][m] for k in OS_D})
-                row[f"os4-os{REF}"] = got[4][m] - got[REF][m]
-                row["os 4 ok"] = abs(row[f"os4-os{REF}"]) <= TOL[m]
-                if CHECK:
-                    row[f"os{CHECK}-os{REF}"] = got[CHECK][m] - got[REF][m]
-                    row[f"os {REF} ok"] = abs(row[f"os{CHECK}-os{REF}"]) <= TOL[m]
-                rowsD.append(row)
+for label, topo, rho in CASES_D:
+    for cpl in COUPLINGS:
+        for noise in NOISE_D:
+            for sch in SCHEMES_D:
+                got = {}
+                for k in OS_D:
+                    sim = sim_for(f"configs/fr2_4el_{cpl}.yaml", k, noise=noise, topology=topo, rho=rho)
+                    assert sim.hold == k // 4, (topo, k, sim.hold)          # the clock is held, not following the grid
+                    assert sim.load_pull_active == bool(rho), (label, sim.load_pull_active)
+                    got[k] = resumable("ex22_part_d", sim.cfg, (N_SYMBOLS, sch), lambda sim=sim, sch=sch: beam_numbers(sim, sch))
+                    print(f"  {label:18s} {cpl:8s} noise {'on ' if noise else 'off'} {sch:11s} os {k:2d}: "
+                          + "  ".join(f"{m} {v:.2f}" for m, v in got[k].items()), flush=True)
+                for m in TOL:
+                    row = {"case": label, "coupling": cpl, "noise": "on" if noise else "off", "scheme": sch, "metric": m}
+                    row.update({f"os {k}": got[k][m] for k in OS_D})
+                    row[f"os4-os{REF}"] = got[4][m] - got[REF][m]
+                    row["os 4 ok"] = abs(row[f"os4-os{REF}"]) <= TOL[m]
+                    if CHECK:
+                        row[f"os{CHECK}-os{REF}"] = got[CHECK][m] - got[REF][m]
+                        row[f"os {REF} ok"] = abs(row[f"os{CHECK}-os{REF}"]) <= TOL[m]
+                    rowsD.append(row)
 print(table(rowsD))
-print("\n  per topology and metric over every case (difference to os %d):" % REF)
-for topo in TOPOLOGIES_D:
+print("\n  per case and metric over every coupling, noise setting and scheme (difference to os %d):" % REF)
+for label, _, _ in CASES_D:
     for m in TOL:
-        rs_ = [r for r in rowsD if r["metric"] == m and r["topology"] == topo]
+        rs_ = [r for r in rowsD if r["metric"] == m and r["case"] == label]
         d4 = [r[f"os4-os{REF}"] for r in rs_]
-        line = f"    {topo:10s} {m:16s}: os 4 {min(d4):+.2f} .. {max(d4):+.2f} dB, converged at {sum(r['os 4 ok'] for r in rs_)}/{len(rs_)}"
+        line = f"    {label:18s} {m:16s}: os 4 {min(d4):+.2f} .. {max(d4):+.2f} dB, converged at {sum(r['os 4 ok'] for r in rs_)}/{len(rs_)}"
         if CHECK:
             dc = [r[f"os{CHECK}-os{REF}"] for r in rs_]
             line += (f"; os {CHECK} {min(dc):+.2f} .. {max(dc):+.2f} dB, os {REF} converged at "
                      f"{sum(r[f'os {REF} ok'] for r in rs_)}/{len(rs_)}")
         print(line)
+if CHECK:
+    # what decides the outphasing chain's engine line (cairn/LOG.md 2026-12-24): every reading but the
+    # full-span mask, every outphasing case; the RF-DAC is reported and stays disclaimed for its model
+    judged = [r for r in rowsD if r["case"].startswith("outphasing") and r["metric"] != "mask full"]
+    out = [r for r in judged if not r[f"os {REF} ok"]]
+    print(f"\n  outphasing, os {CHECK} against os {REF}, the full-span mask aside: {len(judged) - len(out)} of {len(judged)} readings "
+          f"within tolerance" + "".join(f"\n    OUT: {r['case']} {r['coupling']} noise {r['noise']} {r['scheme']} {r['metric']} "
+                                        f"{r[f'os{CHECK}-os{REF}']:+.2f} dB" for r in out))
+
+# ----------------------------------------------------------------- Part D2
+print(f"\nPart D2 — outphasing, survey, noise off, per-element DPD (where Part D leaves tolerance): the predistorter trained at "
+      f"os {OS_D2[0]} carried to every grid, against one retrained on each grid")
+rowsD2, bank0 = [], None
+for k in OS_D2:
+    sim = sim_for("configs/fr2_4el_survey.yaml", k, noise=False, topology="outphasing")
+    r = sim.run(THETA0, "per_element", conducted_diagnostics=False)
+    if bank0 is None:
+        bank0 = r.dpd
+    # the predistorter runs at the clock, whose samples are the same on every grid: only its hold changes
+    bank = copy.copy(bank0)
+    bank.hold = sim.hold
+    _, _, rs = sim.radiate(predistort_drives(bank, sim.x, sim.geom, THETA0, sim.fs, sim.cfg.beam.steering))
+    fixed = ota_metrics(sim.far_field(rs, THETA0), sim.wf, THETA0, "beam")
+    for how, m in (("retrained", r.beam), (f"os-{OS_D2[0]} bank", fixed)):
+        rowsD2.append({"predistorter": how, "os": k, "ACLR1": m.aclr1_db, "ACLR2": m.aclr2_db, "EVM": m.evm_db, "mask": m.sem["oob_margin_db"]})
+    del r, rs
+for x in rowsD2:             # three decimals: the steps being compared are hundredths of a dB
+    print(f"  {x['predistorter']:11s} os {x['os']:2d}: ACLR1 {x['ACLR1']:8.3f}  ACLR2 {x['ACLR2']:8.3f}  EVM {x['EVM']:8.3f}  mask {x['mask']:7.3f}")
+for how in ("retrained", f"os-{OS_D2[0]} bank"):
+    v = [x for x in rowsD2 if x["predistorter"] == how]
+    for a, b in zip(v, v[1:]):
+        print(f"  {how:11s} os {b['os']:2d} - os {a['os']:2d}: " + "  ".join(
+            f"{m} {b[m] - a[m]:+.3f}" for m in ("ACLR1", "ACLR2", "EVM", "mask")) + " dB")
 
 fig, ax = plt.subplots(1, 2, figsize=(10.5, 3.9))
 for m, mk in (("ACLR1", "o-"), ("ACLR2", "s--"), ("EVM", "x:"), ("mask", "d-."), ("worst lit ACLR1", "v-.")):

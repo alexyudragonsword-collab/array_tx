@@ -21,7 +21,8 @@ ARRAYTX_SMOKE=1 python examples/ex04_aclr_vs_direction.py   # 短突发（CI 用
 ```
 
 每个示例先打印它用的相位调制引擎和采样网格，并写明哪些数为什么不能背书：response 是线性化引擎；rfdac 模型只有失配；outphasing 与 rfdac 的时钟也固定在 4 × FFT 速率（polar_tx 的 `nr_outphasing` / `nr_rfdac`），
-它们的网格收敛只在 ex22 Part D 的一个算例上量过，背书口径未定，任何网格上都挂免责；
+ex22 Part D 量了 36 个工况：outphasing 的 168 项读数里 4 项出容差（噪声关 + 每单元 DPD），按事先定的判据未放行；
+rfdac 的免责是模型的限制、与网格无关——两者任何网格上都挂免责；
 polar 链的 dtc_openloop 时钟固定在 4 × FFT 速率，os < 16（每次更新 < 4 个网格点）时网格没收敛——ex22：os 4 的 ACLR 与模板偏保守（ACLR2 约 2.1 dB），
 scalar EVM 偏乐观，per-tone EVM 已收敛。`sim.oversampling` ≥ 16 时 ACLR / EVM / 可见带模板不挂免责；全幅模板（时钟镜像未滤波）在任何网格上都挂。
 
