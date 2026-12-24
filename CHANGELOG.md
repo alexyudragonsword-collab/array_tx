@@ -16,6 +16,9 @@
 - ex13 Part 1 的 outphasing 三行：截断比例 0.00 / 0.00 / 0.00 → 0.00 / 0.00 / 0.03 %；polar 三行逐字符相同。
 - 四条预测（`outphasing-load-proposal.md`）的结论都不变；README 结果表那一行的两个数仍成立。ex12 打印的 polar 对照数换成同一网格上的 +2.52 / +2.41 dB。
 - 没做的：ex13 Part 2（8 × 8 polar，几个小时）没有重跑——这次改动不碰 polar 的网格。
+- 检查：pytest 239 passed（238 + 新加的 `test_the_examples_grid_is_one_value_for_every_topology`；带 `ARRAYTX_CHROMIUM`，无 skip）；ruff 通过；
+  `vendor_check --strict` 无漂移；指纹 628 项逐位相同。
+- break-check（工作树的临时副本）：让 ex12 重新直接 `load_config` → 新测试变红。
 
 ### E2 余项 1：ex22 Part D 补到 36 个工况；判据没过，outphasing 的免责没有放行（指纹不动）（2026-12-24）
 
