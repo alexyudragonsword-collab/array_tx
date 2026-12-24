@@ -2,6 +2,26 @@
 
 本文件按时间倒序记录实质进展——新条目在顶。每条只写摘要与指针（数字写原值）；结论沉淀到 `cairn/<topic>.md`。
 
+## 2026-12-24 · B16：随包 18 个时钟剖面按 pll_simulator 59c3adf 重导出——换文件、录指纹、跑示例之前写下的预期
+
+- 用户定：做。导出已在仓库外做好（上一条；d13e8d3 上的重导出与随包文件逐字节相同，方法可靠），还没有放进仓库，指纹与示例都没有在新文件上跑过。
+- **指纹预期：358 项动 65 项。** 18 个 `profile.<name>.source`；14 个变了的剖面各 `l_dbc_hz`、`psd_28g`（28 项）；杂散表有变的 6 个剖面
+  （`adpll_bb_100m_10g`、`bench_dartizio23`、`bench_markulic16_sspll_frac`、`bench_wu19`、`spll_frac_52m_6p253g`、`sspll_frac_19p2m_4p806g`）各 `spurs`、`spurs_at_carrier`（12 项）；
+  `fr2_lo_profile.30.none`（用 `adpll_100m_10g`）的 `ys`、`far_beam` 与五个数值指标（7 项）。不动：`f0_hz`、`f_hz`、4 个没变的剖面、`profiles.names`、所有不带剖面的运行。
+- `fr2_lo_profile.30.none`（现 EVM −28.25、ACLR1 −34.61、ACLR2 −43.58 dB）：方向都是变好。按"其余 ⊕ LO"估 EVM 好 0.5–1.5 dB；ACLR1 好 2–4 dB、ACLR2 好 ≥ 3 dB
+  （100–400 MHz 的相噪低 30 dB 以上，回到 PA 主导）。
+- **ex05（全尺寸，os 16）预期**：预设行与 `ilcm_250m_12g` 行逐字符不动。`adpll_100m_10g` / `adpll_bb_100m_10g`：L@300M 低 30 dB 以上，
+  ACLR1 从远端相噪主导（−35.2 / −30.4，DPD 后 −37.6 / −31.1）回到与其余剖面同一档（无 DPD −37…−39，DPD 后 −42…−46）；EVM 变好，`adpll_bb` 更多（≤ 2 dB）。
+  `sspll_19p2m_4p8g`：带内相位方差 +0.8 dB，EVM 变差 ≤ 0.5 dB，ACLR1 |Δ| ≤ 0.1。`spll_100m_8g`、`cppll_frac_38p4m_6g`、`bench_markulic16_sspll`、`bench_dartizio23`：EVM、ACLR1 |Δ| ≤ 0.1 dB。
+  **结论层面会变的一条，事先写明**：笔记里"ACLR 认 300 MHz 处的 L(f)"的三个例子（ILCM、ADPLL-BB、ADPLL）预期只剩 ILCM 一个。"九个 LO 全部达标、余量 ≥ 4.4 dB"预期不变
+  （最差的是预设行）；拟合斜率 0.29 / 0.60 预期各动 ≤ 0.05。
+- **ex07 预期**：Part 1 九个剖面开 − 关仍全是 0.00 dB（最响的仍是 Dartizio'23 的参考杂散 −83.6 dBc；`sspll_frac` 的小数杂散 +3.9 dB 后仍在 −120 dBc 以下），两处 NOT A TEST 照打。
+  Part 3–5（探针用 Dartizio'23 的曲线，200 MHz 内动 ≤ 0.39 dB）：杂散关的底（−29.75 / −34.87）动 ≤ 0.05 dB，"值 0.1 dB 的电平 = EVM_off − 19.2 dB"不变；计分卡边的点可能 ±1。
+- **ex22 预期**：Part A / C 逐字符不动（预设 LO）；Part B 仍是 0 对 0；Part B2 的 ΔEVM / ΔACLR1 动 ≤ 0.05 dB，"6 个工况 5 个在容差内"不变。
+- **命名**：上游把两个 ADPLL 预设改名为 `adpll_100m_10p05g` / `adpll_bb_100m_10p05g`，旧名留作别名；导出文件的 `source:` 行写的是新名。本库的文件名与 `bundled:` 的取值不改
+  （仍是旧名 = 上游的别名），测试里那条"source 行含预设名"对这两个文件按上游的别名表核对。
+- **停下报告的条件**：指纹动的不是这 65 项；ex05 / ex07 / ex22 有一条落在上面写的范围之外；有物理断言的测试变红。
+
 ## 2026-12-24 · 只跟 pin 的实测：指纹 358 项逐位相同（预期成立）；另量到随包 14 / 18 个剖面落后于上游的导出，没有重导出
 
 - **换 pin**：vendor 树按规则重建（规则先在 80a5594 上自证：重建结果与现有的树逐字节相同，除本库嫁接的 `export/`）。bc18640 上取 113 个文件（旧 pin 上 112 个，多一个 `gainspline.py`），
