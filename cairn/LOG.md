@@ -2,6 +2,24 @@
 
 本文件按时间倒序记录实质进展——新条目在顶。每条只写摘要与指针（数字写原值）；结论沉淀到 `cairn/<topic>.md`。
 
+## 2026-12-24 · E2 第 2 步：outphasing / RF-DAC 换到 `nr_outphasing` / `nr_rfdac`（时钟钉在 4×）——改代码、跑任何数之前写下的预期
+
+- 做法：`element.py` 对这两个拓扑改调 polar_tx 的 NR 预设，关键字与 polar 链走同一套（`Standard` 给）；时钟 = FFT 速率 × `update_oversampling`（4），不再随网格。
+  `fr2_lo_like_polartx` 删掉：`nr_dtc` 在 bw > 100 MHz、没给 `lo_pn` 时自己建的 FR2 LO 与它逐参数相同（读代码核对：f0 = fout、−100 dBc/Hz @ 1 MHz、f1/f3 300 kHz、底 −140）。
+  `Standard.clock_hold` / `make_waveform` 的 `tied` 参数与 `sim.py` 里的传参删掉（三个拓扑一个时钟）。
+- **预期 1（os 4，本库记录过的全部数）**：指纹 358 项逐位相同；ex12、ex13 的 outphasing 行（留在 os 4）逐字符相同。依据是上游说的"os 4 上新预设与 `wifi_*` + `update_oversampling=None` 逐位相同"；
+  本库多传了 Rapp DPA、`cfr_papr_db=None`、每单元的 RF-DAC 阵列，上游没量这些，所以这条是待验的预期，不是已知。
+- **预期 2（os > 4，新行为）**：`element.hold` = os / 4（现在恒为 1）；同一条 FR2 链（噪声开、无 DPD、波束 30°）os 16 的 ACLR1 比"时钟随网格"时**差**，量级按上游的数
+  （outphasing −47.2 → −42.5、RF-DAC −50.9 → −47.5 dBc，默认 DPA / CFR）估：outphasing 差 3–6 dB，RF-DAC 差 2–5 dB；EVM 差 ≤ 0.5 dB（保持下垂）。
+- **预期 3（收敛，容差沿用 ex22 的，不是新的）**：时钟钉住后 os 16 对 os 32，ACLR1 / ACLR2 / 可见带模板 ≤ 0.3 dB、scalar 与 per-tone EVM ≤ 0.1 dB，两个拓扑、无 DPD 与阵列 DPD 都算；
+  os 4 对 os 16：ACLR1 偏保守 0.3–0.7 dB、ACLR2 偏保守 1.5–2.5 dB（与极坐标链同类）；全幅模板不收敛。8 符号全尺寸。
+- 不确定的地方，事先写明：(a) outphasing 带分支源阻抗（ρ ≠ 0）且负载按更新时刻取——这条路径在 hold > 1 下从来没跑过；(b) outphasing 的 DPD 观测在时钟上；
+  (c) RF-DAC 每单元阵列的两步构造。这三处先各补一条测试再信数。
+- **口径留给用户**（看数之前不定）：引擎行里 outphasing / rfdac 的"不能背书"在核过收敛之后改不改、AGENTS.md 那条硬规矩的措辞、ex12 / ex13 的 outphasing 行要不要搬到 os 16。
+  在用户定之前：免责只改事实部分（"时钟随网格"不再是事实），仍标不能背书；示例的网格不动。
+- 上游顺带的提醒记进 `dtc-openloop-grid.md`：per-tone EVM"os 4 已收敛"只在 ≥ 8 符号的突发上成立（4 符号差到 0.17 dB）。本库下结论的 ex22 是 8 符号；冒烟尺寸不算收敛的读数。
+- **停下报告的条件**：指纹有一项动；ex12 / ex13 的 os 4 输出有一个字符动；预期 2 的方向反了；预期 3 有一项不收敛。
+
 ## 2026-12-24 · 只跟 pin 到 polar_tx 4b9c079 的实测：指纹 358 项逐位相同（预期成立）
 
 - vendor 树按上一轮的规则重建：文件集不变（115 个，含本库嫁接的 `export/` 两个），42 个有改动——41 个换头注释（其中 `chain.py`、`presets.py`、`selector.py` 正文也变），
