@@ -4,6 +4,22 @@
 
 ## 未发布 / Unreleased
 
+### E2 余项 2：ex12 全部与 ex13 的 outphasing 行搬到 os 16（numbers-move：指纹 628 项动 0 项，示例输出动）（2026-12-24）
+
+- 为什么：这些行原来留在 os 4 是因为 outphasing 的时钟随网格；时钟钉在 4× 之后理由没了，用户 2026-12-24 定搬到示例统一的 os 16。
+- 改了什么：`examples/_common.study_config` 不再按拓扑区分（去掉 `topology` 参数），ex12 改经它加载配置，ex13 少传一个参数。`src/`、配置、测试没有改动。
+- 预期先写（e90de38），全部成立。ex12（os 4 → os 16，全尺寸）：
+  - 单单元 ACLR1 每格好 0.40–0.52 dB（ρ 0.1：−32.35 / −41.42 → −32.75 / −41.89 dBc，无 DPD / DPD），DPD 追回量 9.07 → 9.14 dB；EVM 差 0.03–0.06 dB。
+  - 4 × 1：阵列 − 每单元 +0.090 / +0.078 / −0.032 → +0.089 / +0.111 / −0.028 dB；0° → 60° 损失 +0.002 / −0.019 → −0.003 / −0.021 dB。
+  - 负载牵引对波束 / 旁瓣功率的改变九格相同到两位小数。
+  - `|Γ| max` 变大：0.37 / 0.27 / 0.49 → 0.41 / 0.41 / 0.75（逐样本的最大值，事先标了没把握）。
+- ex13 Part 1 的 outphasing 三行：截断比例 0.00 / 0.00 / 0.00 → 0.00 / 0.00 / 0.03 %；polar 三行逐字符相同。
+- 四条预测（`outphasing-load-proposal.md`）的结论都不变；README 结果表那一行的两个数仍成立。ex12 打印的 polar 对照数换成同一网格上的 +2.52 / +2.41 dB。
+- 没做的：ex13 Part 2（8 × 8 polar，几个小时）没有重跑——这次改动不碰 polar 的网格。
+- 检查：pytest 239 passed（238 + 新加的 `test_the_examples_grid_is_one_value_for_every_topology`；带 `ARRAYTX_CHROMIUM`，无 skip）；ruff 通过；
+  `vendor_check --strict` 无漂移；指纹 628 项逐位相同。
+- break-check（工作树的临时副本）：让 ex12 重新直接 `load_config` → 新测试变红。
+
 ### E2 余项 1：ex22 Part D 补到 36 个工况；判据没过，outphasing 的免责没有放行（指纹不动）（2026-12-24）
 
 - 为什么：用户 2026-12-24 定——在 Part D 补 analytic 互耦、每单元 DPD、ρ = 0.1 带阵列负载的 outphasing，**全部**在容差内才让 outphasing 按 polar 链的规则放行；

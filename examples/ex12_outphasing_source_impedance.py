@@ -24,8 +24,8 @@ predictions, checked here:
 """
 import numpy as np
 
-from _common import SCHEME_COLORS, SCHEME_LABELS, banner, done, plt, smoke
-from arraytx import ArraySim, load_config
+from _common import SCHEME_COLORS, SCHEME_LABELS, banner, done, plt, smoke, study_config
+from arraytx import ArraySim
 from arraytx.dpd import predistort_drives
 from arraytx.metrics import ota_metrics
 from arraytx.report import table
@@ -36,7 +36,7 @@ ANGLES = [0.0, 60.0] if smoke() else [0.0, 30.0, 60.0]
 
 
 def sim_for(*, rho, n=4, load_pull=False, coupling=True):
-    cfg = load_config(CFG)
+    cfg = study_config(CFG)
     cfg.element.topology = "outphasing"
     cfg.element.outphasing.source_impedance_rel = rho
     cfg.array.n_elements = n
@@ -91,7 +91,7 @@ for th in ANGLES:
     ar = next(x for x in rows2 if x["beam deg"] == th and x["scheme"] == SCHEME_LABELS["array"])
     print(f"  {th:.0f} deg: array - per-element ACLR1 = {ar['ACLR1 on'] - pe['ACLR1 on']:+.3f} dB with load pull "
           f"({ar['ACLR1 off'] - pe['ACLR1 off']:+.3f} without); load pull moves per-element ACLR1 by {pe['ACLR1 on'] - pe['ACLR1 off']:+.3f} dB")
-print("\n  DPD trained at 0 deg used at 60 deg, load pull on (polar DPA: +2.87 / +2.51 dB in ex09):")
+print("\n  DPD trained at 0 deg used at 60 deg, load pull on (polar DPA: +2.52 / +2.41 dB in ex09):")
 for sch, bank in banks0.items():
     moved = apply(s_on, bank, 60.0).aclr1_db
     ret = next(x for x in rows2 if x["beam deg"] == 60.0 and x["scheme"] == SCHEME_LABELS[sch])["ACLR1 on"]
