@@ -75,8 +75,8 @@ unfiltered: no output filter is modelled, so this reading is not a TX's).
           How that turned out: 164 of the 168 outphasing readings are within
           tolerance, 4 are not -- outphasing (rho 0), noise off, per-element
           DPD, both couplings: ACLR2 -0.35 / -0.36 dB and the visible mask
-          +0.40 / +0.41 dB against 0.3.  So the rule says not cleared, and
-          the engine line still disclaims the outphasing chain.  Everything
+          +0.40 / +0.41 dB against 0.3.  So that rule says not cleared (the
+          rule the owner then set is under Part D2).  Everything
           else is as the first, smaller Part D found: os 4 reads 0.4 - 0.8 dB
           conservative in ACLR1 and 2.1 - 2.5 dB in ACLR2, scalar EVM up to
           0.90 dB optimistic, the outphasing visible mask up to 3.09 dB
@@ -93,7 +93,16 @@ unfiltered: no output filter is modelled, so this reading is not a TX's).
           residue is not repeatable to 0.3 dB from one grid to the next.
           With noise on the same cases are within tolerance (the fit has
           noise to average over, and the floor is -48 dBc).  Added after
-          Part D's full run; it does not change the rule's verdict.
+          Part D's full run; it does not change that rule's verdict.
+          The rule now in force (project owner, 2026-12-24, on seeing the
+          above): those four readings do not count.  The outphasing chain is
+          cleared as the polar chain is if (a) every noise-on outphasing
+          reading of Part D is within TOL between os 16 and os 32, and (b)
+          in the noise-off per-element-DPD cases the predistorter trained at
+          os 16, carried unchanged to os 32, reads within TOL of os 16 --
+          for both couplings (cairn/LOG.md 2026-12-24, written before D2 was
+          run on the analytic coupling).  Both lines are printed; the RF-DAC
+          stays disclaimed for its model.
 """
 import copy
 
@@ -367,31 +376,50 @@ if CHECK:
     print(f"\n  outphasing, os {CHECK} against os {REF}, the full-span mask aside: {len(judged) - len(out)} of {len(judged)} readings "
           f"within tolerance" + "".join(f"\n    OUT: {r['case']} {r['coupling']} noise {r['noise']} {r['scheme']} {r['metric']} "
                                         f"{r[f'os{CHECK}-os{REF}']:+.2f} dB" for r in out))
+    # the rule in force (project owner, 2026-12-24): the noise-on readings decide, with Part D2's rule (b)
+    on = [r for r in judged if r["noise"] == "on"]
+    rule_a = sum(r[f"os {REF} ok"] for r in on) == len(on)
+    print(f"  rule (a), noise on only: {sum(r[f'os {REF} ok'] for r in on)} of {len(on)} readings within tolerance, largest "
+          f"{max(abs(r[f'os{CHECK}-os{REF}']) for r in on):.2f} dB")
 
 # ----------------------------------------------------------------- Part D2
-print(f"\nPart D2 — outphasing, survey, noise off, per-element DPD (where Part D leaves tolerance): the predistorter trained at "
+print(f"\nPart D2 — outphasing, noise off, per-element DPD (where Part D leaves tolerance): the predistorter trained at "
       f"os {OS_D2[0]} carried to every grid, against one retrained on each grid")
-rowsD2, bank0 = [], None
-for k in OS_D2:
-    sim = sim_for("configs/fr2_4el_survey.yaml", k, noise=False, topology="outphasing")
-    r = sim.run(THETA0, "per_element", conducted_diagnostics=False)
-    if bank0 is None:
-        bank0 = r.dpd
-    # the predistorter runs at the clock, whose samples are the same on every grid: only its hold changes
-    bank = copy.copy(bank0)
-    bank.hold = sim.hold
-    _, _, rs = sim.radiate(predistort_drives(bank, sim.x, sim.geom, THETA0, sim.fs, sim.cfg.beam.steering))
-    fixed = ota_metrics(sim.far_field(rs, THETA0), sim.wf, THETA0, "beam")
-    for how, m in (("retrained", r.beam), (f"os-{OS_D2[0]} bank", fixed)):
-        rowsD2.append({"predistorter": how, "os": k, "ACLR1": m.aclr1_db, "ACLR2": m.aclr2_db, "EVM": m.evm_db, "mask": m.sem["oob_margin_db"]})
-    del r, rs
+METRICS_D2 = ("ACLR1", "ACLR2", "EVM", "mask")
+rowsD2 = []
+for cpl in COUPLINGS:
+    bank0 = None
+    for k in OS_D2:
+        sim = sim_for(f"configs/fr2_4el_{cpl}.yaml", k, noise=False, topology="outphasing")
+        r = sim.run(THETA0, "per_element", conducted_diagnostics=False)
+        if bank0 is None:
+            bank0 = r.dpd
+        # the predistorter runs at the clock, whose samples are the same on every grid: only its hold changes
+        bank = copy.copy(bank0)
+        bank.hold = sim.hold
+        _, _, rs = sim.radiate(predistort_drives(bank, sim.x, sim.geom, THETA0, sim.fs, sim.cfg.beam.steering))
+        fixed = ota_metrics(sim.far_field(rs, THETA0), sim.wf, THETA0, "beam")
+        for how, m in (("retrained", r.beam), (f"os-{OS_D2[0]} bank", fixed)):
+            rowsD2.append({"coupling": cpl, "predistorter": how, "os": k, "ACLR1": m.aclr1_db, "ACLR2": m.aclr2_db,
+                           "EVM": m.evm_db, "mask": m.sem["oob_margin_db"]})
+        del r, rs
 for x in rowsD2:             # three decimals: the steps being compared are hundredths of a dB
-    print(f"  {x['predistorter']:11s} os {x['os']:2d}: ACLR1 {x['ACLR1']:8.3f}  ACLR2 {x['ACLR2']:8.3f}  EVM {x['EVM']:8.3f}  mask {x['mask']:7.3f}")
-for how in ("retrained", f"os-{OS_D2[0]} bank"):
-    v = [x for x in rowsD2 if x["predistorter"] == how]
-    for a, b in zip(v, v[1:]):
-        print(f"  {how:11s} os {b['os']:2d} - os {a['os']:2d}: " + "  ".join(
-            f"{m} {b[m] - a[m]:+.3f}" for m in ("ACLR1", "ACLR2", "EVM", "mask")) + " dB")
+    print(f"  {x['coupling']:8s} {x['predistorter']:11s} os {x['os']:2d}: " + "  ".join(f"{m} {x[m]:8.3f}" for m in METRICS_D2))
+carried_out = []
+for cpl in COUPLINGS:
+    for how in ("retrained", f"os-{OS_D2[0]} bank"):
+        v = [x for x in rowsD2 if x["coupling"] == cpl and x["predistorter"] == how]
+        for n, (a, b) in enumerate(zip(v, v[1:])):
+            print(f"  {cpl:8s} {how:11s} os {b['os']:2d} - os {a['os']:2d}: " + "  ".join(
+                f"{m} {b[m] - a[m]:+.3f}" for m in METRICS_D2) + " dB")
+            if how != "retrained" and n == 0:
+                carried_out += [(cpl, m, b[m] - a[m]) for m in METRICS_D2 if abs(b[m] - a[m]) > TOL[m]]
+if CHECK:
+    n_b = len(COUPLINGS) * len(METRICS_D2)
+    print(f"  rule (b), the os-{OS_D2[0]} predistorter carried to os {OS_D2[1]}: {n_b - len(carried_out)} of {n_b} readings within tolerance"
+          + "".join(f"\n    OUT: {c} {m} {d:+.3f} dB" for c, m, d in carried_out))
+    print(f"  the outphasing chain's engine line (rule of 2026-12-24, (a) and (b)): "
+          f"{'cleared' if rule_a and not carried_out else 'NOT cleared'}; arraytx.report.disclaimer_for carries the verdict")
 
 fig, ax = plt.subplots(1, 2, figsize=(10.5, 3.9))
 for m, mk in (("ACLR1", "o-"), ("ACLR2", "s--"), ("EVM", "x:"), ("mask", "d-."), ("worst lit ACLR1", "v-.")):

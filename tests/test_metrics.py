@@ -4,7 +4,8 @@ import numpy as np
 
 from arraytx.metrics import (aclr1_vs_direction, conducted_metrics, ota_metrics,
                              power_vs_direction_db)
-from arraytx.report import CONVERGED_HOLD, CONVERGED_NOTE, DISCLAIMERS, NOT_EVIDENCE, disclaimer_for, engine_line, table
+from arraytx.report import (CONVERGED_HOLD, CONVERGED_NOTE, CONVERGED_NOTES, DISCLAIMERS, GRID_DISCLAIMER, NOT_EVIDENCE,
+                            disclaimer_for, engine_line, table)
 
 
 def test_domains_are_labelled(fr2_sim):
@@ -73,19 +74,31 @@ def test_evm_equalize_follows_polartx_convention(fr2_sim):
 def test_disclaimer_follows_the_engine_and_the_grid():
     """Break-check (cairn/dtc-openloop-grid.md): the response engine is
     linearised and stays disclaimed on ANY grid -- dropping its disclaimer must
-    turn this red; rfdac likewise.  dtc_openloop is cleared only where ex22
-    (reading P) checked it: the polar chain, its 4x clock held >= 4 grid
-    samples per update.  Below that, on an unknown grid, or on another
-    topology (same 4x clock, but nothing has cleared them: ROADMAP E2), it
-    keeps a disclaimer that says why; the full-span mask is never cleared."""
+    turn this red; rfdac likewise (its model, not its grid).  dtc_openloop is
+    cleared only where ex22 checked it, its 4x clock held >= 4 grid samples
+    per update: the polar chain (Part A) and the outphasing chain (Part D, by
+    the rule the project owner set on 2026-12-24 -- the note says which
+    readings decided and which do not count).  Below that, on an unknown grid,
+    or on a topology ex22 never swept, it keeps a disclaimer that says why;
+    the full-span mask is never cleared."""
     for hold in (None, 1, 4, 16):
         assert disclaimer_for("response", "polar", hold) == DISCLAIMERS["response"]
         assert NOT_EVIDENCE in engine_line(["response"], "polar", None, hold) and "线性化" in engine_line(["response"], "polar", None, hold)
-        assert disclaimer_for("rfdac", "rfdac", hold) is not None
-        # outphasing: disclaimed on every grid, and not for a reason that stopped being true
-        assert disclaimer_for("dtc_openloop", "outphasing", hold) == DISCLAIMERS["dtc_openloop_outphasing"]
+        assert disclaimer_for("rfdac", "rfdac", hold) == DISCLAIMERS["rfdac"]
+        # a dtc_openloop chain nothing has swept is cleared on no grid
+        assert disclaimer_for("dtc_openloop", "rfdac", hold) == DISCLAIMERS["dtc_openloop_unchecked"]
+        assert disclaimer_for("dtc_openloop", "some new topology", hold) == DISCLAIMERS["dtc_openloop_unchecked"]
         for key in ("dtc_openloop_outphasing", "rfdac"):
             assert "不能背书" in DISCLAIMERS[key] and "随网格" not in DISCLAIMERS[key] and "tied" not in DISCLAIMERS[key]
+    # outphasing: the polar chain's rule, with its own words on both sides of the threshold
+    for hold in (None, 1, 2, CONVERGED_HOLD - 1):
+        assert disclaimer_for("dtc_openloop", "outphasing", hold) == DISCLAIMERS["dtc_openloop_outphasing"]
+    assert disclaimer_for("dtc_openloop", "outphasing", CONVERGED_HOLD) is None
+    line = engine_line(["dtc_openloop"], "outphasing", 16, 4)
+    assert CONVERGED_NOTES["outphasing"] in line and DISCLAIMERS["full_span"] in line and CONVERGED_NOTE not in line
+    # the cleared outphasing line names what it rests on and what was set aside, not the polar chain's 0.15 dB
+    assert "Part D" in CONVERGED_NOTES["outphasing"] and "0.41" in CONVERGED_NOTES["outphasing"] and "不计" in CONVERGED_NOTES["outphasing"]
+    assert set(CONVERGED_NOTES) == set(GRID_DISCLAIMER) == {"polar", "outphasing"}
     for hold in (None, 1, 2, CONVERGED_HOLD - 1):
         assert disclaimer_for("dtc_openloop", "polar", hold) == DISCLAIMERS["dtc_openloop"]
     assert disclaimer_for("dtc_openloop", "polar", CONVERGED_HOLD) is None
