@@ -68,4 +68,3 @@ APK 在 CI 上构建过一次（2026-11-03，84.7 MB，两个 ABI），桥与页
 - 引擎行：outphasing 没有放行。用户定的判据是 ex22 Part D 的 168 项读数全在容差内，实测 164 项；出界 4 项是噪声关 + 每单元 DPD（ACLR2 0.36、可见带模板 0.41 dB，容差 0.3），
   Part D2 表明晃的是 DPD 在 −61 dBc 残差上的拟合落点、不是链在网格上的输出。**这 4 项算不算进判据，等用户定**（`cairn/dtc-openloop-grid.md`"E2 余项 1"）。
   RF-DAC 已定：保持免责（模型的限制）。
-- ex12 / ex13 的 outphasing 行搬到 os 16（用户 2026-12-24 定：另开一个 numbers-move 的 PR，先写预期）。

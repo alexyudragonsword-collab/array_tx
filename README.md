@@ -26,8 +26,8 @@ rfdac 的免责是模型的限制、与网格无关——两者任何网格上�
 polar 链的 dtc_openloop 时钟固定在 4 × FFT 速率，os < 16（每次更新 < 4 个网格点）时网格没收敛——ex22：os 4 的 ACLR 与模板偏保守（ACLR2 约 2.1 dB），
 scalar EVM 偏乐观，per-tone EVM 已收敛。`sim.oversampling` ≥ 16 时 ACLR / EVM / 可见带模板不挂免责；全幅模板（时钟镜像未滤波）在任何网格上都挂。
 
-**网格口径**：示例里的 polar 链一律在 os 16 的网格上跑（`examples/_common.py` 的 `STUDY_OS = 16`，只此一处；ex22 自己扫网格，ex00、ex12 和 ex13 的
-outphasing 行不走它），本页与 `cairn/` 主题笔记里的数字都是 os 16 的。配置文件留在制式的 os 4（`sim.oversampling: 0`），GUI、测试和指纹也在 os 4：
+**网格口径**：示例里三个拓扑的链一律在 os 16 的网格上跑（`examples/_common.py` 的 `STUDY_OS = 16`，只此一处；ex22 自己扫网格，ex00 是 polar_tx 的 sub-6 锚点，
+不走它），本页与 `cairn/` 主题笔记里的数字都是 os 16 的。配置文件留在制式的 os 4（`sim.oversampling: 0`），GUI、测试和指纹也在 os 4：
 直接加载配置跑出来的是 os 4 的数，比本页的 ACLR / 可见带模板保守、scalar EVM 乐观（差多少见下表"引擎与网格"一行），引擎行会写明这一点。
 
 ## 结果速览

@@ -25,7 +25,7 @@ N_SYMBOLS_GRID = 2 if smoke() else 4
 
 
 def sim_for(path, gmax, *, topology="polar", rho=0.0, n_symbols=None):
-    cfg = study_config(path, topology)       # outphasing: the grid stays the config's (os 4; _common.study_config)
+    cfg = study_config(path)
     cfg.element.topology = topology
     cfg.element.outphasing.source_impedance_rel = rho
     cfg.element.pa.load_pull.enabled = True
