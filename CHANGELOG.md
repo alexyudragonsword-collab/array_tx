@@ -19,6 +19,10 @@
   - AGENTS.md 硬规矩的括号、README、`cairn/dtc-openloop-grid.md`（"outphasing 放行"一节，含这次放行不靠什么）、ROADMAP（"E2 余项"做完，整节删）。
 - 贴边的一项：(b) 的 EVM +0.078 / +0.084 dB 对 0.1 dB 的容差；与无 DPD 的 EVM 步长相同，不是 DPD 带来的。
 - 没做的：别的扫描角（只有 30°）。
+- 检查：pytest 239 passed（带 `ARRAYTX_CHROMIUM`，无 skip）；ruff 通过；`vendor_check --strict` 无漂移；指纹 628 项逐位相同；
+  ex22 全量重跑（949 s）里 Part A / B / B2 / C / D 与上一次逐字符相同。
+- break-check（工作树的临时副本，各自单独做）：没被扫过的拓扑当成 polar 放行 → `test_disclaimer_follows_the_engine_and_the_grid` 变红；
+  outphasing 放行后借用 polar 的收敛说明 → 同一个测试变红。
 
 ### E2 余项 2：ex12 全部与 ex13 的 outphasing 行搬到 os 16（numbers-move：指纹 628 项动 0 项，示例输出动）（2026-12-24）
 
