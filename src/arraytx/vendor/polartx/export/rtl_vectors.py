@@ -1,4 +1,4 @@
-# Vendored from polar_tx@80a5594: src/polartx/export/rtl_vectors.py
+# Vendored from polar_tx@bc18640: src/polartx/export/rtl_vectors.py
 # Adapted-copy policy: see src/arraytx/vendor/__init__.py
 """Integer golden-vector sets of two RTL blocks, for an external lockstep.
 

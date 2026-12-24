@@ -4,6 +4,25 @@
 
 ## 未发布 / Unreleased
 
+### 换 pin：polar_tx 80a5594 → bc18640，内嵌 pllsim bc64cb2 → 59c3adf（the pin alone, nothing moves；指纹 358 项逐位相同）（2026-12-24）
+
+- 为什么：上游开了 array_tx#17，polar_tx 的 #31–#39（实测 PA 的静态提取与 `PolarDPD.fit` 换成复增益样条、skew 估计的修正与 `cal.estimate_skew_joint`、
+  RX 带噪声改连续时间口径、内嵌 pllsim 换到 59c3adf——ADPLL 的 `analyze()` 给连续时间输出，参考时刻上的记录另给 `pn_sampled`）。
+- 预期写在换树之前（`aedaa49`）：数字不动。本库的链是开环 DTC，不建 ADPLL；`src/arraytx/*.py` 不 import 被改的任何模块。
+- 实测：同一台机器、同一环境先后各录一次，指纹 358 项与 main（5921240）逐位相同（换树后、改完 pin 字符串后各录一次，都相同）。与上游在副本上量到的一致。
+- 做法：vendor 树按规则从上游提交重建。规则先在旧 pin 上自证——从 80a5594 重建出的树与仓库里现有的逐字节相同（除本库嫁接的 `export/`）——再用到 bc18640。
+  vendor 树里 69 个文件有改动（68 改 1 增）：polar_tx 自己的 40 个换头注释（其中 5 个正文有变）、`cal/__init__.py` 与 `vendor/__init__.py` 两个包文件、
+  新增 `gainspline.py`；内嵌 pllsim 23 个；本库自己的 3 个（`vendor/__init__.py` 与嫁接的 `export/` 两个文件）。`vendor_check` 的文件数 91 → 92。
+  本库嫁接的 `vendor/pllsim/export/clock_profile.py`：上游这个文件在 bc64cb2 → 59c3adf 之间没有改动，只换头注释。
+- 跟着改的非数字处：`vendor/__init__.py` 的 pin 说明、`tools/vendor_manifest.json`（pllsim 两项的 sha；`arch/adpll.py` 的 body_sha256，与 polar_tx 自己清单里的值相同）、
+  CI 的两个 ref、四处测试里写死的 pin 字符串。
+- outphasing / RF-DAC：上游写明 E2 这次没有碰；`update_oversampling=None` 照旧，拓扑测试不动。ROADMAP E2 记下对方的说法（结论会回在 polar_tx#22）。
+- **顺带量到、这一轮没有做的**：随包 18 个时钟剖面（数据 pin d13e8d3）在 59c3adf 上重导出有 14 个会变，两个 stock ADPLL 在 100–400 MHz 低 30–35 dB。
+  逐提交归因在 `cairn/fr2-floor-lo.md` 文末；重导出是 numbers-move，留作 ROADMAP B16，等用户定。
+- 检查：`pytest` 229 项全过；`ruff` 通过；`vendor_check.py --strict` 92 文件无漂移（兄弟库检出在各自的 pin 上）。
+- break-check：往 vendor 的 `gainspline.py` 正文加一行 → `vendor_check` 报 DRIFT；把嫁接的 `clock_profile.py` 头注释留在 bc64cb2 → `test_vendor.py` 那条红
+  （`vendor_check` 这时不报：上游这个文件两个提交之间没变，守这一条的是测试）；各自还原 → 绿。
+
 ### B2：示例换到 os 16 的网格，全部重跑，README / cairn 的数字改写（只动示例与文档；`src/` 不动，指纹 358 项逐位相同）（2026-12-22）
 
 - 为什么：ex22 已经量出 os 4 的网格（= 4× 时钟，读的是更新时刻）让 ACLR1 偏保守 0.32–0.49 dB、ACLR2 2.1 dB、scalar EVM 偏乐观 0.09–0.48 dB；

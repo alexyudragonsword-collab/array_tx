@@ -1,4 +1,4 @@
-# Vendored from polar_tx@80a5594: src/polartx/cal/memory_dpd.py
+# Vendored from polar_tx@bc18640: src/polartx/cal/memory_dpd.py
 # Adapted-copy policy: see src/arraytx/vendor/__init__.py
 """Cartesian memory DPD wrapped around the whole polar chain.
 
