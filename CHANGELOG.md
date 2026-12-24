@@ -4,6 +4,31 @@
 
 ## 未发布 / Unreleased
 
+### B16：随包 18 个时钟剖面按 pll_simulator 59c3adf 重导出；两个 stock ADPLL 的"远端相噪"是采样镜像（numbers-move，指纹 65 / 358）（2026-12-24）
+
+- 为什么：随包剖面是 d13e8d3 的导出，上游之后改了三处线性模型——滤波电阻噪声（其 #95）、振荡器对控制电压积分（其 #99）、ADPLL 的 `analyze()` 改给连续时间输出
+  而不是参考时刻上的采样记录（其 #104）。最后一条对本库影响最大：旧导出里两个 stock ADPLL 在 fref / 2 以外带着带内噪声的镜像，ex05 把它读成了定 ACLR 的远端相噪。
+- 做法：用上游自己的导出器在 59c3adf 上重导出全部 18 个文件（方法先自证：d13e8d3 上的重导出与旧文件逐字节相同），导出后不改；14 个变、4 个逐值相同。
+  数据 pin 三处一起换（文件的 `source:` 行、数据目录 README、`test_all_bundled_profiles_are_pllsim_exports_at_the_pin`）。上游把两个 ADPLL 预设改名为
+  `adpll_100m_10p05g` / `adpll_bb_100m_10p05g`（旧名留作别名）；本库的文件名与 `bundled:` 取值不改，测试按别名表核对 `source:` 行。
+- 指纹：事先写下动 65 项（18 个 `source`、14 × {`l_dbc_hz`、`psd_28g`}、6 × {`spurs`、`spurs_at_carrier`}、`fr2_lo_profile.30.none` 的 7 项），实测动 65 项，逐项相同。
+  `fr2_lo_profile.30.none`（`adpll_100m_10g`）：EVM −28.25 → −28.82、ACLR1 −34.61 → −37.34、ACLR2 −43.58 → −50.90 dB。
+- ex05（全尺寸 os 16，同一台机器改前 / 改后）：预设与 ILCM 两行逐字符不动，七行动。`adpll_100m_10g`：L@300M −122.45 → −140.75、EVM −28.42 → −29.00
+  （DPD 后 −31.55 → −32.77）、ACLR1 −35.15 → −38.10（DPD 后 −37.63 → −45.95）；`adpll_bb_100m_10g`：L@300M −112.88 → −140.75、EVM −27.12 → −28.93
+  （DPD 后 −29.25 → −32.63）、ACLR1 −30.40 → −38.10（DPD 后 −31.09 → −45.98）；Dartizio'23：ACLR1 −37.32 → −37.98（DPD 后 −42.51 → −45.31，旧曲线在 500 MHz 有一个参考镜像）；
+  `sspll_19p2m_4p8g`：EVM −28.12 → −27.68（DPD 后 −30.91 → −30.11）；其余三行 |Δ| ≤ 0.05 dB。拟合斜率 0.29 → 0.31 / 0.60 → 0.62。
+- **结论变了一条**："ACLR 由邻道里的 LO 噪声定"的例子原来有三个（ILCM、ADPLL-BB、ADPLL），现在只剩 ILCM；两个 ADPLL 与 Dartizio'23 回到 PA / DPD 残余那一档
+  （DPD 后 ACLR1 −44.9…−46.0）。机理没变。"九个 LO 全部达标、余量 ≥ 4.4 dB"不变。
+- ex07（全尺寸）：九个带杂散的剖面开 − 关仍全是 0.00 dB，最响的仍是 −83.6 dBc，两处 NOT A TEST 照打。合成探针（曲线是 Dartizio'23）：EVM 一侧不变
+  （底 −29.76 / −34.88，值 0.1 dB 的电平 −48.98 / −54.10 dBc，`long_run` / `in_burst` 计分不变）；邻道的底低了（ACLR1 −37.32 / −42.52 → −37.98 / −45.32），
+  400 MHz −30 dBc 的 ΔACLR1 +8.10 / +12.78 → +8.65 / +15.46。**`adjacent` 阵列 DPD 的计分 20 / 20 → 19 / 20**：10 MHz −30 dBc 实测 −0.39 dB（原 −0.20），容差 0.3 dB 没有动；
+  折成功率两次都是 −56.0 dBc（带着杂散重训的 DPD 的效果，不是副本），只是底低了。
+- ex22（全尺寸）：Part A / C 逐字符不动；Part B 仍是 0 对 0；Part B2 的 ΔEVM 不变，400 MHz 的 ΔACLR1 +1.91 → +2.14（无 DPD）、+4.46 → +6.45（阵列 DPD），
+  os 4 − os 16 的最大差 0.11 → 0.27 dB（容差 0.3），仍是 6 个工况 5 个收敛；"杂散自身那一项"现在列 7 项、至多差 0.088 dB（多出的是 −64 dBc 的一项，见 `dtc-openloop-grid.md`）。
+- 事先写的预期里幅度错了的（方向都对；用户定：照实改写，容差与判据不动）：两个 ADPLL 的 L@300M 写"低 30 dB 以上"，实测 18.3 / 27.9 dB（300 MHz 是旧镜像的凹点）；
+  `adpll_bb` DPD 后 EVM 写 ≤ 2 dB，实测 3.38；`sspll_19p2m` DPD 后 EVM 写 ≤ 0.5，实测 0.80；Dartizio'23 的 ACLR1 与 ex22 的 ΔACLR1 写"不动"，实测见上。都追加在主题笔记的更正里。
+- ROADMAP：B16 删除。
+
 ### 换 pin：polar_tx 80a5594 → bc18640，内嵌 pllsim bc64cb2 → 59c3adf（the pin alone, nothing moves；指纹 358 项逐位相同）（2026-12-24）
 
 - 为什么：上游开了 array_tx#17，polar_tx 的 #31–#39（实测 PA 的静态提取与 `PolarDPD.fit` 换成复增益样条、skew 估计的修正与 `cal.estimate_skew_joint`、
