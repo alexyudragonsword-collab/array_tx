@@ -43,6 +43,12 @@ ex20 试了每单元回退（`element.pa.backoff_per_element_db`，同一条按�
 在 os 16 上低估 0.06–0.30 dB（`cairn/squint-and-evm.md`）。带抽头的 9 阶 GMP 在 os 16 − os 4 上出了预登记的带
 （ACLR1 −0.81 / −1.17 dB、ACLR2 −2.56 / −2.53 dB），原因没查（`cairn/fr2-floor-lo.md`）；默认是无记忆，示例不走这个分支。
 
+### B16. 随包 18 个时钟剖面落后于 pll_simulator 现在的导出（数据 pin d13e8d3；numbers-move，等用户定）
+2026-12-24 在 59c3adf（= 上游 main 的导出）上重导出：14 个变、4 个不变。三处来源：滤波电阻噪声（其 #95，≤ 0.24 dB）、振荡器对控制电压积分
+（其 #99，两个 sspll_19p2m 的 L(f) −1.3…+3.7 dB）、ADPLL 的 `analyze()` 改给连续时间输出（其 #104，两个 stock ADPLL 在 100–400 MHz −30…−35 dB，
+1 kHz–200 MHz 的相位方差 −3.0 / −5.3 dB）。逐提交的表在 `cairn/fr2-floor-lo.md` 文末。要做的：重导出 18 个文件、换数据 pin 三处、
+先写预期再录指纹（上次 B12 是 46 / 358）、重跑 ex05 / ex07（全尺寸，os 16）并改写 `fr2-floor-lo.md` 与 README 里 LO 的数。
+
 ### B3. rfdac 拓扑：能跑 FR2，DPD 能跑但没有东西可校；outphasing 的 ρ 没有出处
 rfdac 按 FR2 的载频和 LO 建链并有测试（`tests/test_element.py::test_other_topologies_run_at_fr2`）；polar_tx@008cc90 起 `CartesianTX` 读 `fs_scale_fixed`，
 满刻度钉住、DPD 能跑，但 polar_tx 的 RF-DAC 模型只有失配没有压缩，无可校之处。要给它加压缩模型（属 polar_tx）。
@@ -68,4 +74,5 @@ APK 在 CI 上构建过一次（2026-11-03，84.7 MB，两个 ABI），桥与页
 polar_tx 80a5594（其 #30）让 `wifi_outphasing` / `wifi_rfdac` 默认 4× 时钟，但时钟按 WiFi 计划定（bw × 4）；本库在 NR FFT 网格上用它们，
 每次更新 1.2288 个网格点，链拒绝运行（只用 polar_tx 也能复现：两者跑 `nr_waveform(100e6, 30e3, …)` 在 48b7f41 上正常、在 80a5594 上报错）。
 本库暂让它们的时钟随网格（`update_oversampling=None`，逐位同旧行为），已在 polar_tx#22 上回复问题与复现，NR 上怎么支持由 polar_tx 定。
+2026-12-23 对方在 array_tx#17 里写明：#31–#39 没有碰这一条，bc18640 上行为与 80a5594 相同，怎么支持还没定，定了在 polar_tx#22 回复。
 之后：按对方的结论决定这两个拓扑要不要跟 4× 时钟（会动 os > 4 的数，需要像 ex22 那样核收敛），做完把 E2 删掉、写进 CHANGELOG。

@@ -1,4 +1,4 @@
-# Vendored from polar_tx@80a5594: src/polartx/presets.py
+# Vendored from polar_tx@bc18640: src/polartx/presets.py
 # Adapted-copy policy: see src/arraytx/vendor/__init__.py
 """End-to-end transmitter presets: technology-plausible defaults wired
 into ready-to-run PolarTX chains (pllsim.presets convention)."""
