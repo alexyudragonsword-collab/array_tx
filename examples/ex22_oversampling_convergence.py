@@ -67,6 +67,16 @@ unfiltered: no output filter is modelled, so this reading is not a TX's).
           within TOL of os 16 for ACLR1 / ACLR2 / both EVMs / the visible
           mask; os 4 conservative by 0.3 - 0.7 dB in ACLR1 and 1.5 - 2.5 dB
           in ACLR2, as the polar chain; the full-span mask not converged.
+          How that turned out: as written.  os 32 is within TOL of os 16 in
+          4 of 4 cases per topology for every reading but the full-span
+          mask (+0.56 dB, the polar chain's number); os 4 reads 0.42 - 0.70 dB
+          conservative in ACLR1 and 1.75 - 2.46 dB in ACLR2.  Not written
+          beforehand: at os 4 the scalar EVM is up to 0.82 dB optimistic and
+          the outphasing chain's visible mask up to 2.56 dB conservative,
+          against the polar chain's 0.48 / 0.59 -- with no DPD and noise
+          off these chains' floors are 9 dB (EVM) and 23 - 28 dB (ACLR1)
+          lower, so the same droop and the same folded quantisation noise
+          weigh more.
 """
 import numpy as np
 

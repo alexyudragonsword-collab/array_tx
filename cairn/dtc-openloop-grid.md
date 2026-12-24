@@ -35,6 +35,8 @@ os 4 时这一切都是恒等，指纹逐位不变。outphasing / rfdac 的时�
 > 本库仍让它们随网格，理由换成：这两个预设按 WiFi 计划定时钟（bw × 4，FR2 1.6 GHz），本库喂的是 NR FFT 网格上的突发（os 4 时 1966.08 MS/s），
 > 每次更新 1.2288 个网格点不是整数，链直接拒绝（连 os 4 也跑不起来）。所以 `element.py` 显式传 `update_oversampling=None`，与 80a5594 之前逐位相同。
 > polar_tx 的 `nr_dtc` 按 FFT 网格设时钟，极坐标链不受影响；outphasing / RF-DAC 在 NR 计划上的 4× 时钟报回上游（ROADMAP E2）。
+> 更正 2026-12-24（E2）：上游给了 `nr_outphasing` / `nr_rfdac`（polar_tx 其 #41，本库 pin 4b9c079），建在 `nr_dtc` 上：同一份计划、同一份 FR2 LO、
+> 同一个 4× 时钟。`element.py` 改调它们，**三个拓扑一个时钟**；"仍随网格"与上一条更正里的理由自此是历史。数字见下面"E2"一节。
 
 ## 做法（ex22，读法 P）
 
@@ -104,9 +106,14 @@ os 16 收敛只说明这颗更快的芯片自身稳定，不说明 os 4 的芯�
   （镜像未滤波，os 16 → 32 还动 0.56 dB）。hold < 4 的免责写明方向：ACLR / 模板偏保守可作上界、scalar EVM 偏乐观、per-tone EVM 已收敛。
   outphasing（时钟随网格）任何网格都挂"时钟随网格"；response、rfdac 照旧。用户选项原写"scalar EVM 照旧挂"：实测 os 16 时 scalar EVM
   与 os 32 差 ≤ 0.05 dB（polar_tx 的 grid 也在 hold ≥ 4 时放行两种 EVM），按实测只在 os < 16 挂。
+  > 更正 2026-12-24（E2）：outphasing / rfdac 的时钟不再随网格。两条免责的**理由**改成现在的事实（4× 时钟、ex22 Part D 只量过一个算例），
+  > **仍标不能背书**——放不放行是口径，等用户定（`report.DISCLAIMERS["dtc_openloop_outphasing"]` / `["rfdac"]`）。
 - 守护：`tests/test_metrics.py::test_disclaimer_follows_the_engine_and_the_grid`（去掉 response 的免责、或把阈值降到 2，都变红，已实测）。
 - 守护：`tests/test_clock.py`——每个网格上链读到的样本逐位相同；无 DPD、噪声关时 os 8 的远场经 `to_clock` 等于 os 4 的远场乘保持的带内响应
   （单元输出 1e-12；过互耦后 1e-6，见"坑"）；DPD 在时钟上；负载取更新时刻；outphasing 时钟随网格；网格必须容下整数次更新。
+  > 更正 2026-12-24（E2）：前三条现在对三个拓扑各跑一遍（参数化）；"outphasing 时钟随网格"那条测试换成
+  > `test_every_topology_clocks_at_four_times_the_fft_rate`（`f_clock` = 4 × FFT 速率、hold = os / 4）和
+  > `test_the_outphasing_combiner_takes_the_load_on_the_grid`。
 
 ## B2：示例改在 os 16 上重跑——运行之前写下的预期（2026-12-22）
 
@@ -114,6 +121,8 @@ os 16 收敛只说明这颗更快的芯片自身稳定，不说明 os 4 的芯�
 示例经 `examples/_common.STUDY_OS = 16` 一处设定，横幅打印网格。这是铁律 1 下记的一笔例外：示例的网格不在 YAML 里，README 的数字（os 16）
 与直接加载 config 跑出来的（os 4，偏保守）不同，README 写明。例外：ex22 自己扫网格；ex00 是 polar_tx 锚点；outphasing 的时钟随网格，
 网格变细等于换芯片，ex12 与 ex13 的 outphasing 行留在 os 4（ROADMAP E2 未决）。
+> 更正 2026-12-24（E2）：理由不成立了（时钟已钉在 4×），但这两个示例的 outphasing 行**仍在 os 4**——搬不搬到 os 16 等用户定；
+> 换预设前后这些行逐字符相同（os 4 上新旧预设逐位相同）。
 
 对照做法：同一台机器、同样的 BLAS 线程设置，从 main（68dd8f7）的工作树把同一批示例在 os 4 上也重跑一遍，逐个数字相减。
 只有这样差值才只归因于网格（文档里的旧数字来自不同时期的提交）。
@@ -195,11 +204,62 @@ ex14（加了断点后的第三次运行，16154 s、峰值 4.06 GB；os 4 5448 
 第 3 部分（8 × 8、7.5° 均匀 9 张、网格角与中点）：最坏 +0.87 dB @ 56.25° → +0.79 dB @ 41.25°，平均 +0.17 → +0.12 dB；m(θ) 差 ≤ 0.001。
 "7.5° 网格在 8 × 8 上不够（> 0.5 dB）"不变；最坏点换了位置，和 ex15 在 os 16 上看到的一致（决定 3：52.5–60° 那一段对网格敏感）。
 
+## E2：outphasing / RF-DAC 换到 `nr_outphasing` / `nr_rfdac`，时钟钉在 4×（2026-12-24）
+
+预期写在改代码之前（LOG 同日，a871d2b），三条都成立。算例：`fr2_4el_survey`、波束 30°、8 符号。
+
+**1. os 4 逐位不变。** 指纹原有 358 项逐位相同。原指纹里一个非 polar 的场景都没有，所以这次给 `tools/fingerprint.py` 加了 7 个
+（FR2 outphasing、outphasing ρ = 0.1 + 负载牵引、rfdac、sub-6 outphasing、sub-6 rfdac，各在 os 4；outphasing、rfdac 在 os 8），共 628 项。
+同一份工具分别跑旧代码和新代码：5 个 os 4 场景逐位相同；2 个 os 8 场景动 52 项、多出 6 项（时钟保持后才有的 `sem_full`）。
+ex12 全部与 ex13 Part 1 的 outphasing 行（os 4，全尺寸）逐字符相同，只有引擎行的免责措辞不同。
+
+**2. os > 4：细网格不再是更快的芯片。** 噪声开、无 DPD，ACLR1 / ACLR2 [dBc]，"随网格 → 钉住"：
+
+| | os 4 | os 8 | os 16 | os 32 |
+|---|---|---|---|---|
+| outphasing ACLR1 | −47.50 → −47.50 | −50.43 → −47.92 | −52.96 → −48.02 | −55.06 → −48.05 |
+| outphasing ACLR2 | −47.27 → −47.27 | −50.27 → −49.04 | −52.96 → −49.43 | −55.20 → −49.53 |
+| RF-DAC ACLR1 | −52.77 → −52.77 | −55.00 → −53.12 | −56.64 → −53.19 | −57.72 → −53.21 |
+| RF-DAC ACLR2 | −52.79 → −52.79 | −55.09 → −54.22 | −56.86 → −54.54 | −58.12 → −54.62 |
+
+随网格时每翻一倍好 1–3 dB，永远不停；钉住后 os 16 比随网格时差 4.94 dB（outphasing）/ 3.45 dB（RF-DAC）——预期写的是 3–6 / 2–5 dB，
+上游在默认 DPA / CFR 上量的是 4.7 / 3.4 dB。"随网格"那一列是换预设前的代码（a871d2b 的工作树）跑的，仓库里不再能复现。
+
+**3. 钉住后收敛（ex22 Part D，容差沿用 Part A 的：ACLR / 模板 0.3 dB、EVM 0.1 dB）。** 两个拓扑 × 噪声关 / 开 × 无 DPD / 阵列 DPD，每个拓扑 4 个工况：
+
+| 读数 | outphasing os 4 − os 16 | os 32 − os 16 | RF-DAC os 4 − os 16 | os 32 − os 16 | polar（Part A，6 工况）os 4 − os 16 |
+|---|---|---|---|---|---|
+| ACLR1 | +0.52 … +0.70 | −0.03 … +0.01 | +0.42 … +0.56 | −0.03 … −0.02 | +0.32 … +0.49 |
+| ACLR2 | +2.16 … +2.46 | −0.11 … −0.01 | +1.75 … +2.33 | −0.11 … −0.08 | +2.11 … +2.16 |
+| scalar EVM | −0.82 … −0.18 | +0.02 … +0.08 | −0.82 … −0.17 | +0.02 … +0.08 | −0.48 … −0.09 |
+| per-tone EVM | −0.05 … −0.01 | 0.00 … +0.01 | −0.05 … −0.01 | 0.00 … +0.01 | −0.04 … −0.01 |
+| 可见带模板 | −2.56 … −0.80 | −0.16 … +0.06 | −1.05 … −0.58 | −0.03 … +0.03 | −0.59 … −0.44 |
+| 全幅模板 | +27.4 … +37.0 | +0.56 | +33.2 … +46.6 | +0.56 | +20.0 … +27.6 |
+| 旁瓣 ACLR1 | +0.51 … +0.68 | −0.03 … −0.01 | +0.42 … +0.56 | −0.03 … −0.02 | +0.32 … +0.60 |
+| 最坏亮方向 ACLR1 | +0.51 … +0.70 | −0.03 … −0.01 | +0.42 … +0.58 | −0.03 … −0.02 | +0.32 … +0.47 |
+
+os 16 对 os 32：除全幅模板外 7 个读数在两个拓扑上都 4 / 4 收敛（全幅模板 +0.56 dB，与 polar 链同一个数：镜像未滤波）。
+os 4 的方向与 polar 链相同（ACLR、模板偏保守，scalar EVM 偏乐观），**量比 polar 链大**：这两条链的底更低（噪声关时 EVM −40 dB 对 −30 dB、
+ACLR1 −61 / −67 对 −38 dBc），同样的保持下垂和折回的量化噪声在更低的底上占得更多——scalar EVM 乐观到 0.82 dB（polar 0.48），
+outphasing 的可见带模板保守到 2.56 dB（polar 0.59）。所以 polar 链 os < 16 那条免责里的数（ACLR1 0.3–0.5、模板 0.4–0.6、EVM ≤ 0.5 dB）不能照搬给它们。
+
+**没有覆盖的**（Part D 只有 survey 互耦、30°、ρ = 0）：analytic 互耦、每单元 DPD、带分支源阻抗和阵列负载的 outphasing（ρ ≠ 0）、别的扫描角。
+Part A 给 polar 链量的是 2 种互耦 × 3 种 DPD。
+
+**口径未定（等用户）**：(a) 引擎行对这两个拓扑的免责在 hold ≥ 4 时放不放行——RF-DAC 那条另有一个与网格无关的理由（模型只有失配、没有压缩）；
+(b) ex12 / ex13 的 outphasing 行搬不搬到 os 16。定之前：免责只换了理由，仍标不能背书；示例网格没动。
+
 ## 坑
 
-- polar_tx 的 `wifi_outphasing` / `wifi_rfdac` 按 WiFi 计划定时钟（bw × update_oversampling），本库的 NR 突发在 FFT 网格上（fft × scs × os）：
-  两者之比 491.52 / 400 = 1.2288（sub-6 是 122.88 / 100，同样 1.2288），不是整数，80a5594 起的链会拒绝。用它们时要么 `update_oversampling=None`，
-  要么按 FFT 网格自己设 `f_clock`（`nr_dtc` 对极坐标链就是这么做的）。
+- NR 突发上的 outphasing / RF-DAC 用 polar_tx 的 `nr_outphasing` / `nr_rfdac`，不要用 `wifi_*`：后者按 WiFi 计划定时钟（bw × update_oversampling），
+  NR 突发在 FFT 网格上（fft × scs × os），两者之比 491.52 / 400 = 1.2288（sub-6 同样），不是整数，80a5594 起的链会拒绝。
+  （2026-12-24 之前本库的绕法是 `wifi_*` + `update_oversampling=None`，即时钟随网格。）
+- **outphasing 的合路器是保持之后的模拟块**：polar_tx 先把两条支路各自保持到网格、再在网格上合路。所以阵列负载（ρ ≠ 0 时）给合路器的是**网格上**逐样本的 Γ，
+  polar 的 DPA 取的是更新时刻的 Γ（`Element.set_load`）。时钟随网格时两者是一回事，钉住后第一次跑就报"load has 35072 samples, the branches 70144"。
+- **per-tone EVM"os 4 已收敛"只对够长的突发成立**（上游在 polar_tx#22 提醒，本库实测，噪声关、无 DPD，os 4 − os 16）：polar 链 2 / 4 / 8 符号
+  −0.014 / −0.025 / −0.005 dB，没问题；outphasing 与 RF-DAC −0.19 / −0.26 / −0.05 dB——4 符号超出 0.1 dB 的容差。
+  下结论的 ex22 是 8 符号；冒烟尺寸（2 符号）和 8 × 8 的 4 符号算例不是这两个拓扑的收敛读数。
+- 指纹在 2026-12-24 之前只有 polar 的场景：非 polar 拓扑上的"逐位不变"在那之前没有被指纹守着（靠的是 `test_outphasing_load.py` 等单项测试）。
 
 - "fs ≥ 4.9 BW 才能测 ACLR2" 是能测的下限，不是测准的条件。
 - 网格变细时 Welch 段长要跟着放大（`metrics.NFFT × hold`），否则分辨率带宽变宽、信道边缘抹进邻道（polar_tx：WiFi 80 MHz 仅此一项差 4 dB）。

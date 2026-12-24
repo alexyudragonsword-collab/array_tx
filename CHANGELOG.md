@@ -4,6 +4,23 @@
 
 ## 未发布 / Unreleased
 
+### E2：outphasing / RF-DAC 换到 polar_tx 的 `nr_outphasing` / `nr_rfdac`，时钟钉在 4×（numbers-move：原指纹 358 项动 0 项；os > 4 的数动）（2026-12-24）
+
+- 为什么：这两条链原来只能让时钟随网格（polar_tx 的 WiFi 计划预设时钟 bw × 4，不是 NR FFT 网格的整数分之一），细网格等于更快的芯片，
+  没有"收敛"可言，引擎行因此一律挂"不能背书"。上游在其 #41 给了建在 `nr_dtc` 上的 NR 预设（pin 4b9c079 已带进来），三个拓扑现在一份计划、一份 FR2 LO、一个 4× 时钟。
+- 改了什么：`element.py` 调 `nr_outphasing` / `nr_rfdac`，关键字来自 `Standard.preset_kwargs`（`nr_dtc` 一直在用的那一套）；删 `fr2_lo_like_polartx`
+  （`nr_dtc` 自己建的 FR2 LO 逐参数相同）；`Standard.clock_hold` / `make_waveform` 去掉 `tied=`。outphasing 的合路器在保持之后，阵列负载在**网格上**给它
+  （polar DPA 仍取更新时刻）——这是新测试抓出来的：hold = 2 时负载长度只有支路的一半。
+- 预期先写（a871d2b），三条都成立：
+  1. os 4 逐位不变：原指纹 358 项逐位相同；ex12 全部、ex13 的 outphasing 行逐字符相同（只有引擎行措辞不同）。
+  2. os 16（噪声开、无 DPD、30°、8 符号）ACLR1：outphasing −52.96（随网格）→ −48.02 dBc，RF-DAC −56.64 → −53.19 dBc（预期差 3–6 / 2–5 dB）。
+  3. 钉住后 os 32 对 os 16（ex22 新增 Part D，两个拓扑各 4 个工况，容差沿用 Part A）：ACLR1 ≤ 0.03、ACLR2 ≤ 0.11、scalar EVM ≤ 0.08、per-tone EVM ≤ 0.01、
+     可见带模板 ≤ 0.16 dB，全部在容差内；全幅模板 +0.56 dB 不收敛（与 polar 链同）。os 4 对 os 16：ACLR1 保守 0.42–0.70、ACLR2 保守 1.75–2.46 dB。
+- 预期之外量到的：os 4 的偏差比 polar 链大（scalar EVM 乐观到 0.82 dB 对 0.48，outphasing 可见带模板保守到 2.56 dB 对 0.59）——这两条链的底更低；
+  per-tone EVM 在 4 符号突发上 os 4 − os 16 = −0.26 dB（8 符号 −0.05），"os 4 已收敛"对这两个拓扑只在 ≥ 8 符号成立。
+- 指纹：原来没有非 polar 的场景，加了 7 个（5 个 os 4、2 个 os 8），358 → 628 项。同一份工具跑旧、新代码：os 4 的 5 个场景逐位相同，os 8 的 2 个动 52 项、多 6 项。
+- **没有定的（口径，等用户）**：引擎行对这两个拓扑仍标"不能背书"，只把理由从"时钟随网格"换成现在的事实；ex12 / ex13 的 outphasing 行仍在 os 4。
+
 ### 换 pin：polar_tx bc18640 → 4b9c079（the pin alone, nothing moves；指纹 358 项逐位相同）（2026-12-24）
 
 - 为什么：上游在 polar_tx#22 回了 ROADMAP E2——加了 `nr_outphasing` / `nr_rfdac`（其 #41），时钟在 NR 的 FFT 网格上。用户定分两步：先只跟 pin（本条），
