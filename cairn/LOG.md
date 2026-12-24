@@ -2,6 +2,19 @@
 
 本文件按时间倒序记录实质进展——新条目在顶。每条只写摘要与指针（数字写原值）；结论沉淀到 `cairn/<topic>.md`。
 
+## 2026-12-24 · 只跟 pin（array_tx#17）：polar_tx 80a5594 → bc18640、内嵌 pllsim bc64cb2 → 59c3adf——运行之前写下的预期
+
+- 起因：上游开了 array_tx#17（polar_tx 的 #31–#39）。他们在本库 5921240 的副本上量过：指纹 358 / 358 逐位相同，`pytest -m "not examples"` 204 过 1 败
+  （败的是 `test_vendor.py` 里写死的 `bc64cb2`）。本条是本库自己的预期，写在换树之前；实测另记一条。
+- **预期：数字不动。** 指纹 358 项与 main（5921240）逐位相同，同一台机器、同一环境先后各录一次。理由：上游改的是 `measured.py`、`metrics/rxband.py`、
+  `phasemod/adpll_tp.py`、`cal/polar_dpd.py`、`cal/skew.py`、新增 `gainspline.py` 和内嵌 pllsim 的 ADPLL 预算；本库的链是开环 DTC（不建 ADPLL），
+  `src/arraytx/*.py` 不 import 上面任何一个模块。18 个剖面的 `source` 行属数据 pin（d13e8d3），这一轮不碰。
+- 预期要改的非数字处：vendor 树的头注释（polar_tx 的文件 80a5594 → bc18640，内嵌 pllsim 的 bc64cb2 → 59c3adf，含本库嫁接的 `export/clock_profile.py`）、
+  `vendor/__init__.py` 的 pin 说明、`tools/vendor_manifest.json`（pllsim 两项的 sha 与 body_sha256）、CI 的两个 ref、测试与 GUI 复现行里写死的 pin 字符串。
+  vendor_check 的文件数 91 → 92（多一个 `gainspline.py`）。
+- outphasing / RF-DAC：上游写明 E2 没有碰，`update_oversampling=None` 照旧有效；预期 `test_clock` / `test_element` 的拓扑测试不动。
+- **有一项数字动了就停下报告**（哪些值、上游哪个提交），不改期望输出。
+
 ## 2026-12-22 · B2：用户决定 7（ex06 的斜视写法）；斜视笔记换到 os 16；ROADMAP 的 B2 删除；PR #16
 
 - **用户决定 7**："数字换成 os 16，示例公式不改"。`squint-and-evm.md` 改写：60° n = 32 / 64 / 128 的相移 − 真延时 +0.02 / +0.53 / +4.89 → +0.09 / +0.76 / +5.19 dB，
