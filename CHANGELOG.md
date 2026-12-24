@@ -16,6 +16,9 @@
 - 改了什么：`examples/ex22` Part D 扩到 36 个工况（带断点）、新增 Part D2；`report.DISCLAIMERS` 两条只换理由（outphasing：4 / 168 出容差、未放行；
   rfdac：模型的限制、与网格无关）；`AGENTS.md` 硬规矩括号、README、`cairn/dtc-openloop-grid.md` 同步。`src/` 里除这两段文字外没有改动。
 - 留给用户的口径：这 4 项（噪声关 + 每单元 DPD 的拟合落点）算不算进放行的判据。ROADMAP"E2 余项"。
+- 检查：pytest 238 passed（带 `ARRAYTX_CHROMIUM`，无 skip）；ruff 通过；`vendor_check --strict` 无漂移；指纹 628 项与 PR #21 的记录逐位相同；
+  带 Part D2 的 ex22 重跑（Part D 取断点）里 Part A / B / B2 / C / D 与前一次逐字符相同。
+- break-check（工作树的临时副本）：让 outphasing 的免责在 hold ≥ 4 时放行（即判据过了才会做的那一行改动）→ `test_disclaimer_follows_the_engine_and_the_grid` 变红。
 
 ### E2：outphasing / RF-DAC 换到 polar_tx 的 `nr_outphasing` / `nr_rfdac`，时钟钉在 4×（numbers-move：原指纹 358 项动 0 项；os > 4 的数动）（2026-12-24）
 
