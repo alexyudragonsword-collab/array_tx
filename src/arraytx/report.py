@@ -24,17 +24,17 @@ DISCLAIMERS = {
                      "(grid not converged, < 4 grid samples per update: ACLR and mask read pessimistic, scalar EVM "
                      "optimistic, per-tone EVM converged; spur / mask conclusions are trend-only, not evidence)"),
     # outphasing / RF-DAC: on the polar chain's plan and 4x clock since polar_tx's nr_outphasing /
-    # nr_rfdac (ROADMAP E2).  ex22 Part D measured their grid convergence on ONE case; whether that
-    # clears them as it cleared the polar chain is a convention the project owner sets -- until then
-    # they stay disclaimed, with the reason that is true now
-    "dtc_openloop_outphasing": ("outphasing 链：4× 时钟、细网格上保持（polar_tx nr_outphasing）；网格收敛只在 ex22 Part D 的一个算例上量过，"
-                                "背书口径未定，不能背书：杂散 / 模板结论只做趋势比较 "
-                                "(outphasing chain on the 4x clock: grid convergence measured on one case only, ex22 Part D; "
-                                "not cleared: spur / mask conclusions are trend-only, not evidence)"),
-    "rfdac": ("RF-DAC 模型只有失配、没有压缩；4× 时钟、细网格上保持（polar_tx nr_rfdac），网格收敛只在 ex22 Part D 的一个算例上量过，"
-              "背书口径未定，不能背书：杂散 / 互调结论只做趋势比较 "
-              "(RF-DAC model has mismatch only; on the 4x clock, grid convergence measured on one case only, ex22 Part D; "
-              "not cleared: spur / IM conclusions are trend-only, not evidence)"),
+    # nr_rfdac.  The rule the project owner set (2026-12-24): the outphasing chain is cleared as the
+    # polar chain is only if EVERY reading of ex22 Part D is within tolerance between os 16 and
+    # os 32 -- 4 of 168 are not, so it stays disclaimed; the RF-DAC stays disclaimed for its model,
+    # whatever the grid says (cairn/dtc-openloop-grid.md)
+    "dtc_openloop_outphasing": ("outphasing 链（4× 时钟、细网格上保持）：ex22 Part D 的 168 项读数里 4 项出容差（噪声关 + 每单元 DPD：ACLR2 0.36、"
+                                "可见带模板 0.41 dB，容差 0.3），按事先定的判据未放行，不能背书：杂散 / 模板结论只做趋势比较 "
+                                "(outphasing chain on the 4x clock: 4 of ex22 Part D's 168 readings leave tolerance, "
+                                "so it is not cleared: spur / mask conclusions are trend-only, not evidence)"),
+    "rfdac": ("RF-DAC 模型只有失配、没有压缩（模型的限制，与网格无关；4× 时钟上的网格收敛见 ex22 Part D），不能背书：杂散 / 互调结论只做趋势比较 "
+              "(RF-DAC model has mismatch only -- a limit of the model, not of the grid: spur / IM conclusions are "
+              "trend-only, not evidence)"),
     "full_span": ("全幅模板（sem_full）：时钟镜像未滤波（没有输出滤波器模型），镜像电平 os 16 → 32 还动 0.56 dB，不能背书 "
                   "(full-span mask: the clock images are unfiltered and still move 0.56 dB from os 16 to 32, not evidence)"),
 }
@@ -52,10 +52,11 @@ def disclaimer_for(mode: str, topology: str, hold: int | None) -> str | None:
     unknown, treated as not converged).  Only what ex22 checked is cleared:
     dtc_openloop on the polar chain, the clock held >= CONVERGED_HOLD
     samples (os >= 16).  The outphasing chain and the RF-DAC run on the same
-    plan and clock (polar_tx's nr_outphasing / nr_rfdac), and ex22 Part D
-    measured their convergence on one case, but nothing has cleared them:
-    they are disclaimed on every grid.  The full-span mask is not cleared on
-    any grid (``engine_line`` says so)."""
+    plan and clock (polar_tx's nr_outphasing / nr_rfdac).  ex22 Part D
+    measured them on 36 cases: the outphasing chain misses the rule set for
+    clearing it by 4 readings of 168, and the RF-DAC is disclaimed for its
+    model, not its grid -- both are disclaimed on every grid.  The full-span
+    mask is not cleared on any grid (``engine_line`` says so)."""
     if mode == "dtc_openloop":
         if topology != "polar":
             return DISCLAIMERS["dtc_openloop_outphasing"]

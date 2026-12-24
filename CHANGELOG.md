@@ -4,6 +4,19 @@
 
 ## 未发布 / Unreleased
 
+### E2 余项 1：ex22 Part D 补到 36 个工况；判据没过，outphasing 的免责没有放行（指纹不动）（2026-12-24）
+
+- 为什么：用户 2026-12-24 定——在 Part D 补 analytic 互耦、每单元 DPD、ρ = 0.1 带阵列负载的 outphasing，**全部**在容差内才让 outphasing 按 polar 链的规则放行；
+  RF-DAC 保持免责（模型只有失配，与网格无关）。判据与预期写在跑之前（bfe2203）。
+- 结果：outphasing 24 个工况 × 7 个读数，os 32 − os 16 在容差内的 **164 / 168**。出界 4 项同属一类（ρ = 0、噪声关、每单元 DPD，两种互耦）：
+  ACLR2 −0.35 / −0.36 dB、可见带模板 +0.40 / +0.41 dB，容差 0.3。**所以没有放行**，`disclaimer_for` 的行为不变。
+- 预期错了一处："ρ = 0 的工况全过"；事先没把握的 ρ = 0.1 + 负载 12 个工况反而全过；RF-DAC 12 个工况全过。
+- 那 4 项是什么（Part D2，结果出来后加的）：同一个预失真器搬到 os 16 / 32 / 64，读数逐级只变 ≤ 0.11、≤ 0.03 dB——链收敛；每个网格各自重训则来回晃
+  0.2–0.4 dB——晃的是 DPD 在 −61 dBc 量化残差上的拟合落点。噪声开时同工况在容差内。
+- 改了什么：`examples/ex22` Part D 扩到 36 个工况（带断点）、新增 Part D2；`report.DISCLAIMERS` 两条只换理由（outphasing：4 / 168 出容差、未放行；
+  rfdac：模型的限制、与网格无关）；`AGENTS.md` 硬规矩括号、README、`cairn/dtc-openloop-grid.md` 同步。`src/` 里除这两段文字外没有改动。
+- 留给用户的口径：这 4 项（噪声关 + 每单元 DPD 的拟合落点）算不算进放行的判据。ROADMAP"E2 余项"。
+
 ### E2：outphasing / RF-DAC 换到 polar_tx 的 `nr_outphasing` / `nr_rfdac`，时钟钉在 4×（numbers-move：原指纹 358 项动 0 项；os > 4 的数动）（2026-12-24）
 
 - 为什么：这两条链原来只能让时钟随网格（polar_tx 的 WiFi 计划预设时钟 bw × 4，不是 NR FFT 网格的整数分之一），细网格等于更快的芯片，
