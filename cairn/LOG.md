@@ -2,6 +2,29 @@
 
 本文件按时间倒序记录实质进展——新条目在顶。每条只写摘要与指针（数字写原值）；结论沉淀到 `cairn/<topic>.md`。
 
+## 2026-12-24 · 只跟 pin 到 polar_tx 4b9c079 的实测：指纹 358 项逐位相同（预期成立）
+
+- vendor 树按上一轮的规则重建：文件集不变（115 个，含本库嫁接的 `export/` 两个），42 个有改动——41 个换头注释（其中 `chain.py`、`presets.py`、`selector.py` 正文也变），
+  `__init__.py`（没有头注释）正文变。内嵌 pllsim、PA_DPD 的 pin 与清单都没动。
+- 指纹：main（9dd00dc）在本机重录，与 B16 合并前最后一次录的逐位相同；换树并改完 pin 字符串后再录，358 项逐位相同。没有要报告的数字。
+- `vendor_check.py --strict` 92 文件无漂移；`ruff` 通过；`pytest` 229 项全过（`ARRAYTX_CHROMIUM=/opt/pw-browsers/chromium`，容器重启后 Playwright 自带的浏览器版本对不上）。
+- break-check：vendor 正文加一行 → DRIFT；`chain.py` 头注释留在旧提交 → DRIFT，且 `test_guiutil` / `test_webhost` 各一条红。还原后绿。
+  （先试过把 `vendor/__init__.py` 里写的 pin 改回去——没有东西变红：界面报的 pin 读的是文件头，那段文字没有测试守着。记下，没有在这一轮改。）
+- 第 2 步要用的事实（只读核对，没有改代码）：`nr_dtc` 在 bw > 100 MHz 且没给 `lo_pn` 时自己建 FR2 的 LO；`nr_outphasing` / `nr_rfdac` 把关键字原样转给 `nr_dtc`。
+- 下一步：E2 第 2 步（numbers-move），另一个 PR。ROADMAP E2 已补上对方的结论，没有删。
+
+## 2026-12-24 · 只跟 pin（polar_tx#22 的回复，E2 第 1 步）：polar_tx bc18640 → 4b9c079——运行之前写下的预期
+
+- 上游在 polar_tx#22 回了 E2：加了 `nr_outphasing` / `nr_rfdac`（其 #41，main 4b9c079cc972f70917cf71a0dafc03a63b4ed5d6），时钟在 NR 的 FFT 网格上，默认 4×。
+  用户定：按两步做——先只跟 pin（本条），再换到新预设（numbers-move，另一个 PR）。
+- 上游 bc18640 → 4b9c079 的 `src/polartx` 只动 4 个文件：`presets.py`（两个新预设；`wifi_outphasing` / `wifi_rfdac` 的正文挪进 `_outphasing_on` / `_rfdac_on`）、
+  `chain.py`（`clock_hold` 的报错文字变长）、`selector.py`（NR 时推荐新预设）、`__init__.py`（导出两个新名字）。内嵌 pllsim 的 pin 不变（59c3adf），PA_DPD 不变。
+- **预期：指纹 358 项与 main（9dd00dc）逐位相同。** 理由：本库这一步仍调 `wifi_outphasing` / `wifi_rfdac` 并传 `update_oversampling=None`；上游说这两个预设"行为不变"，
+  改的是把正文挪进一个被两处调用的函数。`chain.py` 只改了异常的文字，本库没有地方匹配那段文字（查过 src / tests / examples）。`selector.py` 本库不 import。
+- `vendor_check.py --strict` 预期：文件数不变（92），头注释换 sha 的是 polar_tx 自己的文件；清单里的三项都在内嵌 pllsim 里，不该动。
+- 测试里写死的 pin 字符串（`bc18640` 四处）跟着换；除此之外不该有测试要改。
+- **有一项指纹动了就停下来报告**（哪些值、上游哪个提交），不改期望输出。
+
 ## 2026-12-24 · B16 实测：指纹 65 / 358 与预期逐项相同；示例四处幅度超出预期，都出在旧导出的采样镜像上
 
 - 18 个文件换成 59c3adf 的导出（14 变 4 不变），数据 pin 三处同换。指纹：改前在本机重录与 main 逐位相同；改后动 65 项，正是事先列的那 65 项。

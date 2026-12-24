@@ -1,4 +1,4 @@
-# Vendored from polar_tx@bc18640: src/polartx/phasemod/adpll_tp.py
+# Vendored from polar_tx@4b9c079: src/polartx/phasemod/adpll_tp.py
 # Adapted-copy policy: see src/arraytx/vendor/__init__.py
 """Narrowband phase modulator: ADPLL with two-point injection.
 

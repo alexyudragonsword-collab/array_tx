@@ -1,4 +1,4 @@
-# Vendored from polar_tx@bc18640: src/polartx/waveforms/ofdm.py
+# Vendored from polar_tx@4b9c079: src/polartx/waveforms/ofdm.py
 # Adapted-copy policy: see src/arraytx/vendor/__init__.py
 """Generalized OFDM: the vendored padpd 802.11-engine with configurable
 subcarrier spacing (adapted from PA_DPD src/padpd/waveform/ofdm.py).

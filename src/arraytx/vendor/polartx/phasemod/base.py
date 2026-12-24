@@ -1,4 +1,4 @@
-# Vendored from polar_tx@bc18640: src/polartx/phasemod/base.py
+# Vendored from polar_tx@4b9c079: src/polartx/phasemod/base.py
 # Adapted-copy policy: see src/arraytx/vendor/__init__.py
 """Phase-modulator interface: the block the two TX flavors swap."""
 from __future__ import annotations

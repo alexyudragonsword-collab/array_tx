@@ -1,4 +1,4 @@
-# Vendored from polar_tx@bc18640: src/polartx/metrics/rxband.py
+# Vendored from polar_tx@4b9c079: src/polartx/metrics/rxband.py
 # Adapted-copy policy: see src/arraytx/vendor/__init__.py
 """RX-band noise at the duplex offset — the classic FDD polar-TX budget.
 

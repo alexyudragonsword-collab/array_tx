@@ -1,4 +1,4 @@
-# Vendored from polar_tx@bc18640: src/polartx/cal/polar_dpd.py
+# Vendored from polar_tx@4b9c079: src/polartx/cal/polar_dpd.py
 # Adapted-copy policy: see src/arraytx/vendor/__init__.py
 """Polar DPD: the two-LUT predistorter of every digital polar TX.
 
