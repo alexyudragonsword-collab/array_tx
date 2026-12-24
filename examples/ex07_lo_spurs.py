@@ -18,9 +18,9 @@ subcarrier spacing (a slow phase wobble) and one far outside it (ICI) both
 land there, because neither equaliser tracks a phase that moves within a
 symbol.
 
-With the profiles as exported from pll_simulator d13e8d3 the loudest table
+With the profiles as exported from pll_simulator 59c3adf the loudest table
 is -84 dBc at 28 GHz and no profile moves the EVM or the ACLR1 by more
-than 0.01 dB: the tables are there, they do not matter.  Part 2 then
+than 0.02 dB: the tables are there, they do not matter.  Part 2 then
 compares zero with zero and says so -- it does not test the estimate.  The
 exports before 2026-12-16 had fractional spurs at -37 ... -43 dBc and an
 EVM cost of 0.25 - 0.54 dB; that was a 1 % DTC gain-error allowance
@@ -65,10 +65,17 @@ Written down BEFORE the first run of Parts 3 - 5 (and committed before it):
               curve's EVM_off of -29.84 / -35.17 dB (ex07 Part 1) that is
               about -49.1 dBc without DPD and -54.4 dBc with it.  (Written
               on the os 4 grid; on the examples' os 16 grid EVM_off is
-              -29.75 / -34.87 dB and the levels are -49.0 / -54.1 dBc.)
+              -29.76 / -34.88 dB and the levels are -49.0 / -54.1 dBc.)
 
 How that turned out (full size; numbers in cairn/fr2-floor-lo.md):
-long_run, adjacent and the 0.1 dB level did what was expected.  in_burst
+long_run and the 0.1 dB level did what was expected.  adjacent did for
+every copy; since the curve was re-exported at 59c3adf (2026-12-24) it
+misses one point with the array DPD, 10 MHz at -30 dBc, by 0.39 dB --
+not a copy (none reaches the adjacent channel from 10 MHz) but what the
+DPD, retrained with the spur present, does to ACLR1.  That was 0.20 dB on
+the d13e8d3 curve, the same -56 dBc in power: the old curve carried an
+image of the sampled output near its 500 MHz reference, inside the
+adjacent channel, which held the spurs-off ACLR1 2.8 dB higher.  in_burst
 did NOT hold everywhere without DPD: it misses the 23 kHz spur by 0.13 dB
 at -30 dBc.  What it leaves over there goes as the spur's peak phase, not
 as its square -- the slow spur adds in amplitude with the slow LO phase

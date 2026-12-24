@@ -6,6 +6,9 @@ from arraytx import ArraySim, config_from_dict, default_config, load_config
 from arraytx.lo import ClockProfileLO, list_bundled, resolve_profile
 
 LO_CFG = default_config().element.lo
+#: two bundled files keep the names pll_simulator has since made aliases (its ALIASES table at
+#: 59c3adf: the presets are tuned to 10.05 GHz and now say so); their ``source:`` line carries the new name
+PRESET_OF = {"adpll_100m_10g": "adpll_100m_10p05g", "adpll_bb_100m_10g": "adpll_bb_100m_10p05g"}
 
 
 def at28(spec):
@@ -18,7 +21,7 @@ def test_all_bundled_profiles_are_pllsim_exports_at_the_pin():
     assert len(names) == 18
     for n in names:
         lo = at28(f"bundled:{n}")
-        assert "commit d13e8d33bf1f" in lo.source and f"preset {n}" in lo.source
+        assert "commit 59c3adfd917b" in lo.source and f"preset {PRESET_OF.get(n, n)}," in lo.source
         assert lo.f_grid[0] == 100.0 and abs(lo.f_grid[-1] - lo.f0_hz / 2) < 1.0
         f = np.geomspace(1e2, lo.f0_hz / 2 * 0.99, 50)     # inside the profile
         s = lo.psd(f)
