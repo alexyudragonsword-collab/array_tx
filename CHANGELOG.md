@@ -13,6 +13,9 @@
 - 上游 `src/polartx` 动 4 个文件的正文：`presets.py`（两个新预设）、`chain.py`（`clock_hold` 的报错写明网格、时钟和该用哪个预设）、`selector.py`、`__init__.py`。
   vendor 树按规则重建：42 个文件有改动（41 个换头注释，其中 3 个正文有变；`__init__.py` 没有头注释，只有正文）。内嵌 pllsim（59c3adf）与 PA_DPD 的 pin 不变，清单不动。
 - CI 的 polar_tx ref、四处测试里写死的 pin 字符串跟上。
+- 检查：`pytest` 229 项全过（浏览器测试用预装的 Chromium）；`ruff` 通过；`vendor_check.py --strict` 92 文件无漂移。
+- break-check：往 vendor 的 `presets.py` 正文加一行 → `vendor_check` 报 DRIFT；把 `chain.py` 的头注释留在 bc18640 → `vendor_check` 报 DRIFT，
+  `test_guiutil.py` / `test_webhost.py` 各一条红（界面报的 pin 读自这个头）；各自还原 → 绿。
 - ROADMAP：E2 补上对方的结论与下一步，没有删（第 2 步做完再删）。
 
 ### B16：随包 18 个时钟剖面按 pll_simulator 59c3adf 重导出；两个 stock ADPLL 的"远端相噪"是采样镜像（numbers-move，指纹 65 / 358）（2026-12-24）

@@ -2,6 +2,17 @@
 
 本文件按时间倒序记录实质进展——新条目在顶。每条只写摘要与指针（数字写原值）；结论沉淀到 `cairn/<topic>.md`。
 
+## 2026-12-24 · 只跟 pin 到 polar_tx 4b9c079 的实测：指纹 358 项逐位相同（预期成立）
+
+- vendor 树按上一轮的规则重建：文件集不变（115 个，含本库嫁接的 `export/` 两个），42 个有改动——41 个换头注释（其中 `chain.py`、`presets.py`、`selector.py` 正文也变），
+  `__init__.py`（没有头注释）正文变。内嵌 pllsim、PA_DPD 的 pin 与清单都没动。
+- 指纹：main（9dd00dc）在本机重录，与 B16 合并前最后一次录的逐位相同；换树并改完 pin 字符串后再录，358 项逐位相同。没有要报告的数字。
+- `vendor_check.py --strict` 92 文件无漂移；`ruff` 通过；`pytest` 229 项全过（`ARRAYTX_CHROMIUM=/opt/pw-browsers/chromium`，容器重启后 Playwright 自带的浏览器版本对不上）。
+- break-check：vendor 正文加一行 → DRIFT；`chain.py` 头注释留在旧提交 → DRIFT，且 `test_guiutil` / `test_webhost` 各一条红。还原后绿。
+  （先试过把 `vendor/__init__.py` 里写的 pin 改回去——没有东西变红：界面报的 pin 读的是文件头，那段文字没有测试守着。记下，没有在这一轮改。）
+- 第 2 步要用的事实（只读核对，没有改代码）：`nr_dtc` 在 bw > 100 MHz 且没给 `lo_pn` 时自己建 FR2 的 LO；`nr_outphasing` / `nr_rfdac` 把关键字原样转给 `nr_dtc`。
+- 下一步：E2 第 2 步（numbers-move），另一个 PR。ROADMAP E2 已补上对方的结论，没有删。
+
 ## 2026-12-24 · 只跟 pin（polar_tx#22 的回复，E2 第 1 步）：polar_tx bc18640 → 4b9c079——运行之前写下的预期
 
 - 上游在 polar_tx#22 回了 E2：加了 `nr_outphasing` / `nr_rfdac`（其 #41，main 4b9c079cc972f70917cf71a0dafc03a63b4ed5d6），时钟在 NR 的 FFT 网格上，默认 4×。
