@@ -20,6 +20,12 @@
   per-tone EVM 在 4 符号突发上 os 4 − os 16 = −0.26 dB（8 符号 −0.05），"os 4 已收敛"对这两个拓扑只在 ≥ 8 符号成立。
 - 指纹：原来没有非 polar 的场景，加了 7 个（5 个 os 4、2 个 os 8），358 → 628 项。同一份工具跑旧、新代码：os 4 的 5 个场景逐位相同，os 8 的 2 个动 52 项、多 6 项。
 - **没有定的（口径，等用户）**：引擎行对这两个拓扑仍标"不能背书"，只把理由从"时钟随网格"换成现在的事实；ex12 / ex13 的 outphasing 行仍在 os 4。
+- 检查：pytest 238 passed（原 229 + 时钟测试参数化到三个拓扑的 9 个；带 `ARRAYTX_CHROMIUM`，无 skip）；ruff 通过；`vendor_check --strict` 92 个文件无漂移；
+  指纹 628 项连录两次逐位相同，其中原有 358 项与 PR #20 的记录逐位相同。
+- break-check（在工作树的临时副本里做）：给这两个拓扑重新传 `update_oversampling=None`（时钟绑回网格）→ `test_clock.py` 4 个测试变红，
+  os 8 的指纹场景在 `build_elements` 就抛"the element clock holds 1 grid samples per update, the waveform was built for 2"；
+  让 outphasing 的免责在 hold ≥ 4 时放行 → `test_disclaimer_follows_the_engine_and_the_grid` 变红；
+  `set_load` 给合路器按更新时刻取样（修之前的状态）→ `test_the_outphasing_combiner_takes_the_load_on_the_grid` 报"load has 35072 samples, the branches 70144"。
 
 ### 换 pin：polar_tx bc18640 → 4b9c079（the pin alone, nothing moves；指纹 358 项逐位相同）（2026-12-24）
 
