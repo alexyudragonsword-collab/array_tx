@@ -4,6 +4,22 @@
 
 ## 未发布 / Unreleased
 
+### outphasing 的引擎行放行：os ≥ 16 时不再挂网格免责（用户 2026-12-24 的口径；指纹不动）（2026-12-24）
+
+- 为什么：用户看过 ex22 Part D 的结果后定——出容差的 4 项读数（outphasing ρ 0、噪声关、每单元 DPD：ACLR2 0.35 / 0.36、可见带模板 0.40 / 0.41 dB）不算进判据，
+  outphasing 按 polar 链的规则放行。此前"168 项全过才放行"的判据和它没过的记录保留。
+- 生效的判据两条，量之前写下（c3052b9）：
+  - (a) 噪声开的 outphasing 读数全在容差内：84 / 84，os 32 − os 16 最大 0.20 dB。
+  - (b) 出界的工况在同一个预失真器下收敛：os 16 的每单元预失真器搬到 os 32，survey −0.032 / −0.109 / +0.078 / +0.093 dB、
+    analytic −0.032 / −0.109 / +0.084 / +0.093 dB（ACLR1 / ACLR2 / EVM / 可见带模板），8 / 8 在容差内。analytic 是这次补量的。
+- 改了什么：
+  - `report.disclaimer_for`：outphasing 的 dtc_openloop 在每次更新 ≥ 4 个网格点时返回 None；引擎行打 `CONVERGED_NOTES["outphasing"]`，写明依据和不计的那 4 项。
+  - os < 16 时 outphasing 挂它自己的未收敛免责（数字取自 Part D）；没被 ex22 扫过的拓扑的 dtc_openloop 永不放行；RF-DAC、全幅模板照旧免责。
+  - ex22：Part D2 对两种互耦都做，并打印 (a)、(b) 和结论。
+  - AGENTS.md 硬规矩的括号、README、`cairn/dtc-openloop-grid.md`（"outphasing 放行"一节，含这次放行不靠什么）、ROADMAP（"E2 余项"做完，整节删）。
+- 贴边的一项：(b) 的 EVM +0.078 / +0.084 dB 对 0.1 dB 的容差；与无 DPD 的 EVM 步长相同，不是 DPD 带来的。
+- 没做的：别的扫描角（只有 30°）。
+
 ### E2 余项 2：ex12 全部与 ex13 的 outphasing 行搬到 os 16（numbers-move：指纹 628 项动 0 项，示例输出动）（2026-12-24）
 
 - 为什么：这些行原来留在 os 4 是因为 outphasing 的时钟随网格；时钟钉在 4× 之后理由没了，用户 2026-12-24 定搬到示例统一的 os 16。

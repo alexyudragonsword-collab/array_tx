@@ -2,6 +2,20 @@
 
 本文件按时间倒序记录实质进展——新条目在顶。每条只写摘要与指针（数字写原值）；结论沉淀到 `cairn/<topic>.md`。
 
+## 2026-12-24 · outphasing 放行了：两条判据都成立，引擎行的规则改了（指纹不动）
+
+- (b) 补量的结果（ex22 全量 949 s，Part D 取断点，Part A–D 与上一次逐字符相同）：os 16 的每单元预失真器搬到 os 32，ACLR1 / ACLR2 / EVM / 可见带模板
+  survey −0.032 / −0.109 / +0.078 / +0.093 dB，analytic −0.032 / −0.109 / +0.084 / +0.093 dB：8 / 8 在容差内（预期 −0.03 / −0.11 / +0.08 / +0.09 ± 0.03，成立）。
+  再到 os 64：两者都 −0.008 / −0.027 / +0.02 / +0.023 dB。重训的对照 analytic −0.287 / −0.356 / +0.085 / +0.411 dB，重现 Part D 的出界。
+- (a) 由 ex22 自己打印：噪声开 84 / 84，最大 0.20 dB。
+- 改了：`report.disclaimer_for` 对 outphasing 用 polar 的门槛（hold ≥ 4 → None）；引擎行打 `CONVERGED_NOTES["outphasing"]`，写明依据与不计的 4 项；
+  hold < 4 挂 outphasing 自己的未收敛免责（Part D 的 os 4 − os 16：ACLR1 0.4–0.7、ACLR2 2.1–2.5、模板 0.3–3.1 dB 偏保守，scalar EVM 至多 0.9 dB 偏乐观）；
+  没被 ex22 扫过的拓扑永不放行（`dtc_openloop_unchecked`）。RF-DAC、全幅模板照旧。
+- 贴边的一项，照写：(b) 的 EVM +0.078 / +0.084 dB 对 0.1 dB 的容差——与无 DPD 的 EVM 步长相同（保持的下垂），不是 DPD 带来的。
+- 没做的：别的扫描角（只有 30°）；(b) 只对每单元 DPD（出界的那一类）。
+- ROADMAP 的"E. 报回上游 / E2 余项"整节删了（两件都做完）。指纹 628 项逐位相同。
+- 指针：`cairn/dtc-openloop-grid.md`"outphasing 放行"；`src/arraytx/report.py`；`tests/test_metrics.py::test_disclaimer_follows_the_engine_and_the_grid`。
+
 ## 2026-12-24 · outphasing 放行的口径（用户定）与放行前还要量的一项——跑之前写下
 
 - **用户 2026-12-24 定**：ex22 Part D 里出容差的 4 项读数（outphasing ρ 0、噪声关、每单元 DPD：ACLR2 −0.35 / −0.36、可见带模板 +0.40 / +0.41 dB）**不算进判据**，
