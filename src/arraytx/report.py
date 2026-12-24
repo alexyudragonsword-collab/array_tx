@@ -23,13 +23,18 @@ DISCLAIMERS = {
                      "看不到时钟镜像；per-tone EVM 已收敛），不能背书：杂散 / 模板结论只做趋势比较 "
                      "(grid not converged, < 4 grid samples per update: ACLR and mask read pessimistic, scalar EVM "
                      "optimistic, per-tone EVM converged; spur / mask conclusions are trend-only, not evidence)"),
-    "dtc_openloop_tied": ("更新时钟随网格（polar_tx 的 outphasing / RF-DAC 预设按 WiFi 时钟 bw × 4，不是本库 NR 网格的整数分之一）：提高 os 换的是更快的硬件，网格收敛未验证，"
-                          "不能背书：杂散 / 模板结论只做趋势比较 "
-                          "(update clock tied to the grid, raising os clocks the hardware faster; grid convergence "
-                          "unverified: spur / mask conclusions are trend-only, not evidence)"),
-    "rfdac": ("RF-DAC 模型只有失配、没有压缩，时钟随网格、网格收敛未验证，不能背书：杂散 / 互调结论只做趋势比较 "
-              "(RF-DAC model has mismatch only, its clock tied to the grid: spur / IM conclusions are trend-only, "
-              "not evidence)"),
+    # outphasing / RF-DAC: on the polar chain's plan and 4x clock since polar_tx's nr_outphasing /
+    # nr_rfdac (ROADMAP E2).  ex22 Part D measured their grid convergence on ONE case; whether that
+    # clears them as it cleared the polar chain is a convention the project owner sets -- until then
+    # they stay disclaimed, with the reason that is true now
+    "dtc_openloop_outphasing": ("outphasing 链：4× 时钟、细网格上保持（polar_tx nr_outphasing）；网格收敛只在 ex22 Part D 的一个算例上量过，"
+                                "背书口径未定，不能背书：杂散 / 模板结论只做趋势比较 "
+                                "(outphasing chain on the 4x clock: grid convergence measured on one case only, ex22 Part D; "
+                                "not cleared: spur / mask conclusions are trend-only, not evidence)"),
+    "rfdac": ("RF-DAC 模型只有失配、没有压缩；4× 时钟、细网格上保持（polar_tx nr_rfdac），网格收敛只在 ex22 Part D 的一个算例上量过，"
+              "背书口径未定，不能背书：杂散 / 互调结论只做趋势比较 "
+              "(RF-DAC model has mismatch only; on the 4x clock, grid convergence measured on one case only, ex22 Part D; "
+              "not cleared: spur / IM conclusions are trend-only, not evidence)"),
     "full_span": ("全幅模板（sem_full）：时钟镜像未滤波（没有输出滤波器模型），镜像电平 os 16 → 32 还动 0.56 dB，不能背书 "
                   "(full-span mask: the clock images are unfiltered and still move 0.56 dB from os 16 to 32, not evidence)"),
 }
@@ -46,14 +51,14 @@ def disclaimer_for(mode: str, topology: str, hold: int | None) -> str | None:
     samples per update of the element clock (``ArraySim.hold``; None =
     unknown, treated as not converged).  Only what ex22 checked is cleared:
     dtc_openloop on the polar chain, the clock held >= CONVERGED_HOLD
-    samples (os >= 16).  The other topologies keep their clock on the grid
-    (polar_tx's presets for them clock at the WiFi plan, bw x 4, which is
-    no whole fraction of the NR FFT grid arraytx runs them on), so a finer
-    grid is a faster chip there, never a converged reading.  The full-span mask
-    is not cleared on any grid (``engine_line`` says so)."""
+    samples (os >= 16).  The outphasing chain and the RF-DAC run on the same
+    plan and clock (polar_tx's nr_outphasing / nr_rfdac), and ex22 Part D
+    measured their convergence on one case, but nothing has cleared them:
+    they are disclaimed on every grid.  The full-span mask is not cleared on
+    any grid (``engine_line`` says so)."""
     if mode == "dtc_openloop":
         if topology != "polar":
-            return DISCLAIMERS["dtc_openloop_tied"]
+            return DISCLAIMERS["dtc_openloop_outphasing"]
         if hold is None or hold < CONVERGED_HOLD:
             return DISCLAIMERS["dtc_openloop"]
         return None

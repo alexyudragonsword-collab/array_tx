@@ -75,15 +75,17 @@ def test_disclaimer_follows_the_engine_and_the_grid():
     linearised and stays disclaimed on ANY grid -- dropping its disclaimer must
     turn this red; rfdac likewise.  dtc_openloop is cleared only where ex22
     (reading P) checked it: the polar chain, its 4x clock held >= 4 grid
-    samples per update.  Below that, on an unknown grid, or on a topology
-    whose clock follows the grid, it keeps a disclaimer that says why; the
-    full-span mask is never cleared."""
+    samples per update.  Below that, on an unknown grid, or on another
+    topology (same 4x clock, but nothing has cleared them: ROADMAP E2), it
+    keeps a disclaimer that says why; the full-span mask is never cleared."""
     for hold in (None, 1, 4, 16):
         assert disclaimer_for("response", "polar", hold) == DISCLAIMERS["response"]
         assert NOT_EVIDENCE in engine_line(["response"], "polar", None, hold) and "线性化" in engine_line(["response"], "polar", None, hold)
         assert disclaimer_for("rfdac", "rfdac", hold) is not None
-        # outphasing's clock follows the grid (polar_tx's WiFi-plan clock is no whole fraction of the NR grid)
-        assert disclaimer_for("dtc_openloop", "outphasing", hold) == DISCLAIMERS["dtc_openloop_tied"]
+        # outphasing: disclaimed on every grid, and not for a reason that stopped being true
+        assert disclaimer_for("dtc_openloop", "outphasing", hold) == DISCLAIMERS["dtc_openloop_outphasing"]
+        for key in ("dtc_openloop_outphasing", "rfdac"):
+            assert "不能背书" in DISCLAIMERS[key] and "随网格" not in DISCLAIMERS[key] and "tied" not in DISCLAIMERS[key]
     for hold in (None, 1, 2, CONVERGED_HOLD - 1):
         assert disclaimer_for("dtc_openloop", "polar", hold) == DISCLAIMERS["dtc_openloop"]
     assert disclaimer_for("dtc_openloop", "polar", CONVERGED_HOLD) is None

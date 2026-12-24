@@ -42,6 +42,31 @@ SCENARIOS = [
     ("fr2_os8", "configs/fr2_4el_survey.yaml", 30.0, ("none", "per_element")),
 ]
 
+#: per-scenario config settings (dotted paths), applied after load_config
+OVERRIDES = {
+    "fr2_ttd": {"beam.steering": "ttd"},
+    "fr2_os8": {"sim.oversampling": 8},
+    # the two topologies beside the polar chain (polar_tx nr_outphasing / nr_rfdac): at os 4, where the
+    # grid is their clock, and at os 8, where the clock is held -- a re-pin that moves either shows here
+    "fr2_outphasing": {"element.topology": "outphasing"},
+    "fr2_outphasing_rho": {"element.topology": "outphasing", "element.outphasing.source_impedance_rel": 0.1,
+                           "element.pa.load_pull.enabled": True},
+    "fr2_rfdac": {"element.topology": "rfdac"},
+    "sub6_outphasing": {"element.topology": "outphasing"},
+    "sub6_rfdac": {"element.topology": "rfdac"},
+    "fr2_outphasing_os8": {"element.topology": "outphasing", "sim.oversampling": 8},
+    "fr2_rfdac_os8": {"element.topology": "rfdac", "sim.oversampling": 8},
+}
+SCENARIOS += [
+    ("fr2_outphasing", "configs/fr2_4el_survey.yaml", 30.0, ("none", "array")),
+    ("fr2_outphasing_rho", "configs/fr2_4el_survey.yaml", 30.0, ("none", "array")),
+    ("fr2_rfdac", "configs/fr2_4el_survey.yaml", 30.0, ("none", "array")),
+    ("sub6_outphasing", "configs/sub6_1el_anchor.yaml", 0.0, ("none",)),
+    ("sub6_rfdac", "configs/sub6_1el_anchor.yaml", 0.0, ("none",)),
+    ("fr2_outphasing_os8", "configs/fr2_4el_survey.yaml", 30.0, ("none", "array")),
+    ("fr2_rfdac_os8", "configs/fr2_4el_survey.yaml", 30.0, ("none",)),
+]
+
 
 def digest(a) -> str:
     a = np.ascontiguousarray(np.asarray(a))
@@ -64,10 +89,14 @@ def record() -> dict:
     out: dict = {"_smoke": os.environ.get("ARRAYTX_SMOKE", "")}
     for name, path, theta, schemes in SCENARIOS:
         cfg = load_config(path)
-        if name == "fr2_ttd":
-            cfg.beam.steering = "ttd"
-        if name == "fr2_os8":
-            cfg.sim.oversampling = 8
+        for dotted, value in OVERRIDES.get(name, {}).items():
+            obj, *rest = dotted.split(".")
+            target = cfg
+            for part in [obj, *rest][:-1]:
+                target = getattr(target, part)
+            if not hasattr(target, dotted.rsplit(".", 1)[-1]):
+                raise AttributeError(f"{name}: no config field {dotted}")
+            setattr(target, dotted.rsplit(".", 1)[-1], value)
         sim = ArraySim(cfg)
         out[f"{name}.x"] = digest(sim.x)
         out[f"{name}.coupling.s"] = digest(sim.coupling.s)

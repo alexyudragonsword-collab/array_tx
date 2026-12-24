@@ -71,11 +71,10 @@ class Standard:
                 ("carrier_hz", "bandwidth_hz", "scs_hz", "fft_size", "n_rb",
                  "qam", "oversampling", "update_oversampling", "evm_limit_pct")}
 
-    def clock_hold(self, *, tied: bool = False) -> int:
-        """Grid samples per update of the polar element's clock; 1 when the
-        clock is ``tied`` to the grid (outphasing / RF-DAC: polar_tx's presets for
-        them clock at the WiFi plan, bw x 4, no whole fraction of this NR grid)."""
-        return 1 if tied else int(self.oversampling.value) // int(self.update_oversampling.value)
+    def clock_hold(self) -> int:
+        """Grid samples per update of the element's clock (every topology:
+        polar_tx's NR presets all clock at ``update_oversampling`` x the FFT rate)."""
+        return int(self.oversampling.value) // int(self.update_oversampling.value)
 
     def with_oversampling(self, k: int) -> "Standard":
         """This standard on a k-times oversampled grid (config ``sim.oversampling``):
@@ -96,14 +95,16 @@ class Standard:
                        oversampling_overridden=True)
 
     # ------------------------------------------------------- construction
-    def preset(self, **overrides) -> TxPreset:
-        """polar_tx's ``nr_dtc`` preset for this standard.
+    def preset_kwargs(self, **overrides) -> dict[str, Any]:
+        """The keywords this standard hands a polar_tx NR preset -- ``nr_dtc``
+        and, on the same plan, ``nr_outphasing`` / ``nr_rfdac`` (which forward
+        them to ``nr_dtc`` unchanged).
 
         ``overrides`` are forwarded (``cfr_papr_db``, ``dpa``, ``lo_pn`` ...).
         For the native sub-6 anchor the defaults are polar_tx's own.  The
-        DTC / DPA clock is ``update_oversampling`` x the FFT rate on any grid
-        (polar_tx's ``ChainConfig.f_clock``): a finer grid holds its output,
-        it does not clock the chain faster.
+        update clock is ``update_oversampling`` x the FFT rate on any grid
+        (polar_tx's ``ChainConfig.f_clock``): a finer grid holds the chain's
+        output, it does not clock the chain faster.
         """
         kw: dict[str, Any] = dict(bw=float(self.bandwidth_hz.value))
         if not self.polartx_native:
@@ -112,16 +113,19 @@ class Standard:
                       oversampling=int(self.oversampling.value),
                       update_oversampling=int(self.update_oversampling.value))
         kw.update(overrides)
-        return nr_dtc(**kw)
+        return kw
 
-    def make_waveform(self, n_symbols: int, seed: int, *, tied: bool = False) -> Waveform:
+    def preset(self, **overrides) -> TxPreset:
+        """polar_tx's ``nr_dtc`` preset for this standard (``preset_kwargs``)."""
+        return nr_dtc(**self.preset_kwargs(**overrides))
+
+    def make_waveform(self, n_symbols: int, seed: int) -> Waveform:
         """The burst on the simulation grid, generated at the element clock and
         interpolated onto the grid (polar_tx ``burst_on_grid``: the chain reads
         the update-rate burst bit for bit at any grid, so a grid study compares
-        one input).  ``tied``: the clock is the grid (outphasing / RF-DAC), the
-        burst is generated on the grid.  ``meta["clock_hold"]`` carries the
-        grid samples per update (arraytx.clock)."""
-        m = self.clock_hold(tied=tied)
+        one input).  ``meta["clock_hold"]`` carries the grid samples per update
+        (arraytx.clock)."""
+        m = self.clock_hold()
         if self.polartx_native:
             wf = self.preset().make_waveform(n_symbols=n_symbols, seed=seed)
             return replace(wf, meta={**wf.meta, "clock_hold": m})
