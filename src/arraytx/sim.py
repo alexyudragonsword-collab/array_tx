@@ -82,10 +82,7 @@ class ArraySim:
         if n_symbols is None:
             n_symbols = cfg.sim.smoke_n_symbols if smoke() else cfg.sim.n_symbols
         self.n_symbols = int(n_symbols)
-        # outphasing / RF-DAC keep their clock on the grid: polar_tx's presets for them
-        # clock at the WiFi plan, no whole fraction of this NR grid (element.py)
-        self.wf: Waveform = self.standard.make_waveform(self.n_symbols, self.tree.int_seed("waveform"),
-                                                        tied=cfg.element.topology != "polar")
+        self.wf: Waveform = self.standard.make_waveform(self.n_symbols, self.tree.int_seed("waveform"))
         #: grid samples per update of the element clock (1: the grid is the clock)
         self.hold = clock_hold(self.wf)
         x = self.wf.x

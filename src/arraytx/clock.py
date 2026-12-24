@@ -1,7 +1,8 @@
 """The element's update clock and the simulation grid (polar_tx@0e7b7ac).
 
-A polar element's DTC and DPA update at a clock -- 4 x the FFT rate,
-polar_tx ``nr_dtc``'s ``update_oversampling`` -- and the simulation grid may
+An element's DTC and DPA update at a clock -- 4 x the FFT rate, polar_tx
+``nr_dtc``'s ``update_oversampling``, the same for the outphasing chain and
+the RF-DAC (``nr_outphasing`` / ``nr_rfdac``) -- and the simulation grid may
 be finer: ``sim.oversampling = 4 m`` holds each update for ``m`` grid
 samples.  What is digital runs at the clock: the waveform (polar_tx
 ``burst_on_grid``), CFR, DPD, and inside polar_tx the polar split,
@@ -12,11 +13,10 @@ before 0e7b7ac, and every function here is then the identity.
 
 The waveform carries ``m`` as ``wf.meta["clock_hold"]`` (set by
 ``Standard.make_waveform``), so a function that receives the waveform knows
-the clock without another argument.  Outphasing and the RF-DAC keep the
-clock on the grid (m = 1 at any grid, ``update_oversampling=None``): polar_tx
-holds them at a 4x clock too since 80a5594, but on the WiFi plan (bw x 4),
-which is not a whole fraction of arraytx's NR FFT grid -- 491.52 MHz / 400 MHz
-= 1.2288 per update at FR2 (element.py).
+the clock without another argument.  One analog block sits inside a chain:
+the outphasing combiner works on the two held branches, on the grid, so a
+load it is given (``Element.set_load``) is taken sample for sample, where the
+polar DPA takes the load of its update instant.
 """
 from __future__ import annotations
 

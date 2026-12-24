@@ -3,8 +3,8 @@
 What this module adds on top of polar_tx:
 
 * the chain is built from the config's standard and PA block through
-  polar_tx's own preset factories (``nr_dtc``, ``wifi_outphasing``,
-  ``wifi_rfdac``), never re-implemented;
+  polar_tx's own preset factories (``nr_dtc``, ``nr_outphasing``,
+  ``nr_rfdac``), never re-implemented;
 * the CFR is taken OUT of the chain (``cfr_papr_db=None``) and applied once
   to the common signal in ``sim.py``, so a DPD can sit between CFR and the
   element — same function, same arguments, same order as polar_tx, hence
@@ -46,9 +46,8 @@ from .vendor.polartx import DPAConfig
 from .vendor.polartx.chain import clock_hold as chain_clock_hold
 from .vendor.polartx.impairments import fractional_delay
 from .vendor.polartx.polar.split import polar_split
-from .vendor.polartx.presets import wifi_outphasing, wifi_rfdac
+from .vendor.polartx.presets import nr_outphasing, nr_rfdac
 from .vendor.polartx.rfdac import RFDACConfig
-from .vendor.polartx.vendor.pllsim.blocks.oscillator import OscConfig
 from .vendor.polartx.waveforms.base import Waveform
 
 TOPOLOGIES = ("polar", "outphasing", "rfdac")
@@ -96,13 +95,6 @@ def dpa_config(cfg: ArrayConfig, err: ElementErrors, mismatch_seed: int) -> DPAC
     return DPAConfig(n_bits=pa.n_bits, n_thermo=pa.n_thermo,
                      sigma_cell=pa.sigma_cell, amam=amam,
                      ampm_deg_poly=ampm, seed=int(mismatch_seed))
-
-
-def fr2_lo_like_polartx(fout: float) -> OscConfig:
-    """polar_tx nr_dtc's FR2 LO (its presets.py), for the topologies whose
-    factories do not know about FR2 (outphasing / rfdac go via wifi_dtc)."""
-    return OscConfig(f0=fout, gain=1.0, pn_dbchz=-100.0, pn_foffset=1e6,
-                     pn_f1f3=300e3, pn_floor_dbchz=-140.0)
 
 
 def reference_full_scale(tx: Any, topology: str, x: np.ndarray, wf: Waveform) -> float:
@@ -174,19 +166,14 @@ class ElementChain:
             self.preset = standard.preset(**kw)
             self.tx = self.preset.tx
         else:
-            fout = float(standard.carrier_hz.value)
-            # update_oversampling=None: the clock on the grid.  polar_tx's outphasing /
-            # RF-DAC presets clock at the WiFi plan, bw x 4 (1.6 GHz at 400 MHz), but the
-            # burst they are handed is on the NR FFT grid (1966.08 MS/s at os 4): the
-            # ratio 1.2288 is no whole hold, and the chain refuses it (polar_tx 80a5594).
-            # Tied, they run as before that commit, bit for bit (cairn/dtc-openloop-grid.md).
-            kw2 = dict(kw, bw=float(standard.bandwidth_hz.value), qam=int(standard.qam.value),
-                       fout=fout, oversampling=int(standard.oversampling.value),
-                       update_oversampling=None)
-            if lo_obj is None and not standard.polartx_native:
-                kw2["lo_pn"] = fr2_lo_like_polartx(fout)
+            # polar_tx's NR presets for these chains (its #41): built on nr_dtc, so the
+            # plan, the FR2 LO and the update clock (4 x the FFT rate, held on a finer
+            # grid) are the polar chain's -- one description, three decompositions.
+            # At os 4 this is, bit for bit, what the WiFi-plan presets gave with their
+            # clock tied to the grid (the fingerprint; cairn/dtc-openloop-grid.md).
+            kw2 = standard.preset_kwargs(**kw)
             if self.topology == "outphasing":
-                self.preset = wifi_outphasing(**kw2)
+                self.preset = nr_outphasing(**kw2)
                 rho = float(cfg.element.outphasing.source_impedance_rel)
                 if rho != 0.0:
                     # B3 option A: polar_tx's own combiner, with a finite branch source
@@ -196,16 +183,16 @@ class ElementChain:
             else:
                 # the RF-DAC is the element's array: the config's PA block
                 # (bits, thermometer MSBs, mismatch) and THIS element's
-                # mismatch seed, on the plan's LO.  wifi_rfdac's own default
+                # mismatch seed, on the plan's LO.  nr_rfdac's own default
                 # would give every element the same seed-0 array.
-                probe = wifi_rfdac(**kw2)
+                probe = nr_rfdac(**kw2)
                 pm_cfg = probe.polar_tx.phasemod.cfg
                 pa = cfg.element.pa
                 kw2["rfdac"] = RFDACConfig(
                     n_bits=pa.n_bits, n_thermo=pa.n_thermo, sigma_cell=pa.sigma_cell,
                     seed=int(mismatch_seed), jitter_rms_s=pm_cfg.jitter_rms_s,
                     fout=pm_cfg.fout, lo_pn=pm_cfg.lo_pn, lo_loop_bw=pm_cfg.lo_loop_bw)
-                self.preset = wifi_rfdac(**kw2)
+                self.preset = nr_rfdac(**kw2)
             self.tx = self.preset.tx
         self._pin()
         base = self.tx.tx if self.topology == "outphasing" else self.tx
@@ -242,8 +229,10 @@ class ElementChain:
             return
         self._load_grid = None if gamma is None else np.asarray(gamma, dtype=complex)
         g = self._load_grid
-        if g is not None and self.hold > 1:
-            # the DPA is set at each update and held: it takes the load of the update instant
+        if g is not None and self.hold > 1 and isinstance(t, LoadPulledDPA):
+            # the DPA is set at each update and held: it takes the load of the update instant.
+            # The outphasing combiner is the analog network AFTER the hold (polar_tx holds the
+            # two branches and combines them on the grid), so it takes the load on the grid.
             g = g[::self.hold]
         t.set_load(g)
 

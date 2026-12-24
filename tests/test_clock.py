@@ -48,13 +48,18 @@ def test_to_clock_drops_the_images_and_keeps_the_band():
     assert np.allclose(y, np.exp(2j * np.pi * 10 * np.arange(n) / n), atol=1e-12)
 
 
-def test_the_chain_reads_the_same_samples_on_every_grid():
+TOPOLOGIES = ("polar", "outphasing", "rfdac")
+
+
+@pytest.mark.parametrize("topology", TOPOLOGIES)
+def test_the_chain_reads_the_same_samples_on_every_grid(topology):
     """burst_on_grid and CFR at the clock: the update-instant samples of the
     common drive are the os-4 drive bit for bit, at os 8 and os 16; so is the
-    pinned full scale (read at the clock)."""
-    s4 = _sim(4)
+    pinned full scale (read at the clock).  Every topology: polar_tx's NR
+    presets put all three on the one 4x clock."""
+    s4 = _sim(4, **{"element.topology": topology})
     for k in (8, 16):
-        s = _sim(k)
+        s = _sim(k, **{"element.topology": topology})
         m = k // 4
         assert s.hold == m == clock_hold(s.wf) and all(el.hold == m for el in s.elements)
         assert np.array_equal(s.wf.x[::m], s4.wf.x) and np.array_equal(s.x[::m], s4.x)
@@ -62,12 +67,16 @@ def test_the_chain_reads_the_same_samples_on_every_grid():
         assert s.standard.update_oversampling.source == "survey"
 
 
-def test_a_finer_grid_adds_only_the_hold_in_the_far_field():
+@pytest.mark.parametrize("topology", TOPOLOGIES)
+def test_a_finer_grid_adds_only_the_hold_in_the_far_field(topology):
     """No DPD, noise off: the far field at os 8, observed at the clock, is the
     os-4 far field through the centred hold's in-band response
     sin(pi k / n) / (m sin(pi k / N)) -- coupling, steering, the elements'
-    analog errors and the far-field synthesis on the grid change nothing else."""
-    s4, s8 = _sim(4), _sim(8)
+    analog errors and the far-field synthesis on the grid change nothing else.
+    The same for the outphasing chain and the RF-DAC: a finer grid is not a
+    faster chip for them either (they ran with their clock on the grid until
+    polar_tx gave them NR presets, cairn/dtc-openloop-grid.md)."""
+    s4, s8 = _sim(4, **{"element.topology": topology}), _sim(8, **{"element.topology": topology})
     r4, r8 = s4.run(30.0, "none", conducted_diagnostics=False), s8.run(30.0, "none", conducted_diagnostics=False)
     e4, e8 = r4.far["beam"][1], r8.far["beam"][1]
     n, m = e4.size, 2
@@ -97,10 +106,13 @@ def test_a_finer_grid_adds_only_the_hold_in_the_far_field():
     assert "sem_full_margin_db" in r8.beam.row() and "sem_full_margin_db" not in r4.beam.row()
 
 
-def test_dpd_runs_at_the_clock():
+@pytest.mark.parametrize("topology", TOPOLOGIES)
+def test_dpd_runs_at_the_clock(topology):
     """The bank remembers its clock; every drive is a clock-rate predistorter
-    output on the grid (its update-instant samples are the GMP's output)."""
-    s8 = _sim(8)
+    output on the grid (its update-instant samples are the GMP's output).
+    The DPD is topology-agnostic (it sees drives and far fields), so the
+    same holds in front of an outphasing chain or an RF-DAC."""
+    s8 = _sim(8, **{"element.topology": topology})
     for scheme in ("per_element", "array"):
         r = s8.run(30.0, scheme, conducted_diagnostics=False)
         assert r.dpd.hold == 2
@@ -120,19 +132,35 @@ def test_load_pull_takes_the_load_at_the_update_instants():
     assert np.array_equal(el.tx.dpa.gamma, el.load[::2])
 
 
-def test_topologies_without_the_split_keep_their_clock_on_the_grid():
-    """outphasing and the RF-DAC run with their clock tied to the grid, at
-    os 4 and on a finer grid: polar_tx's presets for them (80a5594) clock at
-    the WiFi plan, bw x 4, which the NR FFT grid holds 1.2288 times -- the
-    chain refuses that unless the clock is tied (element.py)."""
-    for topology in ("outphasing", "rfdac"):
-        for os_ in (4, 8):
-            s = _sim(os_, **{"element.topology": topology})
-            assert s.hold == 1 and all(el.hold == 1 for el in s.elements)
-            for el in s.elements:
-                chain = el.tx.tx if topology == "outphasing" else el.tx
-                assert chain.cfg.f_clock is None, (topology, os_)
-            s.run(0.0, "none", conducted_diagnostics=False)
+@pytest.mark.parametrize("topology", TOPOLOGIES)
+def test_every_topology_clocks_at_four_times_the_fft_rate(topology):
+    """The chain's own clock is 4 x the FFT rate on every grid, for every
+    topology (polar_tx nr_dtc / nr_outphasing / nr_rfdac): the grid does not
+    set it.  Break-check: tying a topology's clock to the grid again makes
+    ``hold`` 1 at os 8 and turns this red."""
+    for os_ in (4, 8, 16):
+        s = _sim(os_, **{"element.topology": topology})
+        clock = 4 * int(s.standard.fft_size.value) * float(s.standard.scs_hz.value)
+        assert s.hold == os_ // 4 and all(el.hold == os_ // 4 for el in s.elements)
+        for el in s.elements:
+            chain = el.tx.tx if topology == "outphasing" else el.tx
+            assert chain.cfg.f_clock == clock, (topology, os_)
+
+
+def test_the_outphasing_combiner_takes_the_load_on_the_grid():
+    """Outphasing with a branch source impedance is the one other place the
+    array's load enters a chain.  Unlike the polar DPA (set at each update:
+    the load of the update instant), the combiner is the analog network
+    after the hold -- polar_tx holds the two branches and combines them on
+    the grid -- so it takes the load sample for sample."""
+    s8 = _sim(8, **{"element.topology": "outphasing", "element.outphasing.source_impedance_rel": 0.1,
+                    "element.pa.load_pull.enabled": True})
+    assert s8.load_pull_active
+    s8.run(30.0, "none", conducted_diagnostics=False)
+    el = s8.elements[0]
+    comb = el.tx.combiner
+    assert el.load.size == s8.wf.n == comb.gamma.size and np.array_equal(comb.gamma, el.load)
+    assert np.ptp(np.abs(comb.gamma)) > 0                      # a load that moves, not a constant
 
 
 def test_the_grid_must_hold_whole_updates():

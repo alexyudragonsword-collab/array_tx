@@ -39,15 +39,17 @@ plt.rcParams.update({
 #: examples print, and the README and cairn/ quote, are taken at 16, and every
 #: banner says so.  This is the ONE place that says 16; an example that needs
 #: another grid sets it itself and says why (ex22 sweeps it; ex00 is the
-#: polar_tx anchor; outphasing runs its clock on the grid, so a finer grid
-#: there is another chip -- ex12, ex13).
+#: polar_tx anchor; the outphasing rows of ex12 and ex13 were taken at os 4
+#: while that chain's clock followed the grid, and stay there until the
+#: project owner moves them -- ROADMAP E2).
 STUDY_OS = 16
 
 
 def study_config(path, topology: str = "polar"):
-    """``load_config(path)`` on the examples' grid (``STUDY_OS``).  Only the
-    polar element keeps its clock at 4 x the FFT rate on a finer grid; for any
-    other topology the grid is left at the config's (the clock follows it)."""
+    """``load_config(path)`` on the examples' grid (``STUDY_OS``) for the polar
+    element; for any other topology the grid is left at the config's, where
+    those examples' numbers were taken (their clock followed the grid until
+    polar_tx's nr_outphasing / nr_rfdac; moving them to os 16 is ROADMAP E2)."""
     from arraytx import load_config
     cfg = load_config(path)
     if topology == "polar":

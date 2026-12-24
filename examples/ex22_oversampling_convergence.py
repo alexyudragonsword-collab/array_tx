@@ -56,6 +56,27 @@ unfiltered: no output filter is modelled, so this reading is not a TX's).
   Part C  noise on, no DPD, survey: the random floor.  The DTC jitter is
           drawn per update (it times an edge) and the LO on the grid (the
           band above the clock's Nyquist drawn fresh, the rest carried over).
+  Part D  the outphasing chain and the RF-DAC.  Until polar_tx gave them NR
+          presets (nr_outphasing / nr_rfdac, its #41; arraytx's E2) they ran
+          with their clock on the grid, so there was nothing to converge:
+          each finer grid was a faster chip (ACLR1 2 - 3 dB better per
+          doubling).  Now they sit on the polar chain's plan and 4x clock.
+          Survey coupling, beam 30 deg, noise off and on, no DPD and array
+          DPD; os 4 / 16 / 32, Part A's readings and Part A's tolerances.
+          Written before its first run (cairn/LOG.md 2026-12-24): os 32
+          within TOL of os 16 for ACLR1 / ACLR2 / both EVMs / the visible
+          mask; os 4 conservative by 0.3 - 0.7 dB in ACLR1 and 1.5 - 2.5 dB
+          in ACLR2, as the polar chain; the full-span mask not converged.
+          How that turned out: as written.  os 32 is within TOL of os 16 in
+          4 of 4 cases per topology for every reading but the full-span
+          mask (+0.56 dB, the polar chain's number); os 4 reads 0.42 - 0.70 dB
+          conservative in ACLR1 and 1.75 - 2.46 dB in ACLR2.  Not written
+          beforehand: at os 4 the scalar EVM is up to 0.82 dB optimistic and
+          the outphasing chain's visible mask up to 2.56 dB conservative,
+          against the polar chain's 0.48 / 0.59 -- with no DPD and noise
+          off these chains' floors are 9 dB (EVM) and 23 - 28 dB (ACLR1)
+          lower, so the same droop and the same folded quantisation noise
+          weigh more.
 """
 import numpy as np
 
@@ -71,6 +92,11 @@ REF, CHECK = (8, None) if smoke() else (16, 32)
 OS_B = [4, 8] if smoke() else [4, 8, 16]
 N_SYMBOLS = 2 if smoke() else 8
 SCHEMES = ("none", "per_element") if smoke() else ("none", "per_element", "array")
+# Part D: the two other decompositions of the same plan (polar_tx nr_outphasing / nr_rfdac)
+TOPOLOGIES_D = ("outphasing", "rfdac")
+OS_D = [4, 8] if smoke() else [4, 16, 32]
+NOISE_D = (False,) if smoke() else (False, True)
+SCHEMES_D = ("none",) if smoke() else ("none", "array")
 COUPLINGS = ("survey",) if smoke() else ("survey", "analytic")
 THETAS = np.arange(-90.0, 90.0 + 0.5, 6.0 if smoke() else 3.0)
 # ------------------------------------------------- written before the run
@@ -82,8 +108,9 @@ PROBE_BASE, PROBE_DBC = "bench_dartizio23_adpllbb_500m_9p2515g", -40.0
 PROBE_OFFSETS_HZ = (10e6,) if smoke() else (23.04e3, 10e6, 400e6)
 
 
-def sim_for(cfg_path, os_, *, noise, profile=None, spurs=False):
+def sim_for(cfg_path, os_, *, noise, profile=None, spurs=False, topology="polar"):
     cfg = load_config(cfg_path)
+    cfg.element.topology = topology
     cfg.sim.oversampling = os_
     cfg.sim.noise = noise
     if profile is not None:
@@ -268,6 +295,42 @@ for k in OS:
                   "ACLR1 noise on": r.beam.aclr1_db, "ACLR1 noise off": q.beam.aclr1_db,
                   "ACLR2 noise on": r.beam.aclr2_db, "ACLR2 noise off": q.beam.aclr2_db})
 print(table(rowsC))
+
+# ------------------------------------------------------------------ Part D
+print(f"\nPart D — outphasing and the RF-DAC on the same 4x clock (polar_tx nr_outphasing / nr_rfdac), survey, "
+      f"beam {THETA0:.0f} deg: reading per grid")
+rowsD = []
+for topo in TOPOLOGIES_D:
+    for noise in NOISE_D:
+        for sch in SCHEMES_D:
+            got = {}
+            for k in OS_D:
+                sim = sim_for("configs/fr2_4el_survey.yaml", k, noise=noise, topology=topo)
+                assert sim.hold == k // 4, (topo, k, sim.hold)          # the clock is held, not following the grid
+                got[k] = beam_numbers(sim, sch)
+                print(f"  {topo:10s} noise {'on ' if noise else 'off'} {sch:6s} os {k:2d}: "
+                      + "  ".join(f"{m} {v:.2f}" for m, v in got[k].items()), flush=True)
+            for m in TOL:
+                row = {"topology": topo, "noise": "on" if noise else "off", "scheme": sch, "metric": m}
+                row.update({f"os {k}": got[k][m] for k in OS_D})
+                row[f"os4-os{REF}"] = got[4][m] - got[REF][m]
+                row["os 4 ok"] = abs(row[f"os4-os{REF}"]) <= TOL[m]
+                if CHECK:
+                    row[f"os{CHECK}-os{REF}"] = got[CHECK][m] - got[REF][m]
+                    row[f"os {REF} ok"] = abs(row[f"os{CHECK}-os{REF}"]) <= TOL[m]
+                rowsD.append(row)
+print(table(rowsD))
+print("\n  per topology and metric over every case (difference to os %d):" % REF)
+for topo in TOPOLOGIES_D:
+    for m in TOL:
+        rs_ = [r for r in rowsD if r["metric"] == m and r["topology"] == topo]
+        d4 = [r[f"os4-os{REF}"] for r in rs_]
+        line = f"    {topo:10s} {m:16s}: os 4 {min(d4):+.2f} .. {max(d4):+.2f} dB, converged at {sum(r['os 4 ok'] for r in rs_)}/{len(rs_)}"
+        if CHECK:
+            dc = [r[f"os{CHECK}-os{REF}"] for r in rs_]
+            line += (f"; os {CHECK} {min(dc):+.2f} .. {max(dc):+.2f} dB, os {REF} converged at "
+                     f"{sum(r[f'os {REF} ok'] for r in rs_)}/{len(rs_)}")
+        print(line)
 
 fig, ax = plt.subplots(1, 2, figsize=(10.5, 3.9))
 for m, mk in (("ACLR1", "o-"), ("ACLR2", "s--"), ("EVM", "x:"), ("mask", "d-."), ("worst lit ACLR1", "v-.")):
