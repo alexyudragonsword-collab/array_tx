@@ -1,4 +1,4 @@
-# Vendored from polar_tx@bc18640: src/polartx/impairments.py
+# Vendored from polar_tx@4b9c079: src/polartx/impairments.py
 # Adapted-copy policy: see src/arraytx/vendor/__init__.py
 """Path impairments injected by the chain."""
 from __future__ import annotations

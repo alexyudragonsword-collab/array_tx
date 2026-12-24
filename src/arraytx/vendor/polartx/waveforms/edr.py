@@ -1,4 +1,4 @@
-# Vendored from polar_tx@bc18640: src/polartx/waveforms/edr.py
+# Vendored from polar_tx@4b9c079: src/polartx/waveforms/edr.py
 # Adapted-copy policy: see src/arraytx/vendor/__init__.py
 """Bluetooth EDR DPSK payload waveforms (stylized: payload symbols only).
 

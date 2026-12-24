@@ -8,8 +8,8 @@ every CI run.  Code outside this tree imports only through
 
 Pins
 ----
-* ``polartx/`` — polar_tx @ ``bc186403bb78fcb0ee46eaf85e550927ec1abb3d`` (polar_tx
-  ``main``, its #39), ``src/polartx`` minus its GUI surface (``guiutil.py``,
+* ``polartx/`` — polar_tx @ ``4b9c079cc972f70917cf71a0dafc03a63b4ed5d6`` (polar_tx
+  ``main``, its #41), ``src/polartx`` minus its GUI surface (``guiutil.py``,
   ``appbridge.py``, ``guispec.py``, ``webhost.py``, ``webui/``) and the
   ``py.typed`` packaging marker (meaningful only at the root of polar_tx's own
   distribution).  No non-GUI module imports the GUI surface (only two comments

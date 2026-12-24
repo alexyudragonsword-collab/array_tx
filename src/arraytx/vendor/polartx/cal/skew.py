@@ -1,4 +1,4 @@
-# Vendored from polar_tx@bc18640: src/polartx/cal/skew.py
+# Vendored from polar_tx@4b9c079: src/polartx/cal/skew.py
 # Adapted-copy policy: see src/arraytx/vendor/__init__.py
 """AM/PM path delay-skew estimation and correction.
 

@@ -1,4 +1,4 @@
-# Vendored from polar_tx@bc18640: src/polartx/chain.py
+# Vendored from polar_tx@4b9c079: src/polartx/chain.py
 # Adapted-copy policy: see src/arraytx/vendor/__init__.py
 """The composable polar TX chain shared by both flavors.
 
@@ -389,7 +389,13 @@ def clock_hold(fs: float, f_clock: float) -> int:
     ratio = fs / f_clock
     hold = int(round(ratio))
     if hold < 1 or abs(ratio - hold) > 1e-9:
-        raise ValueError(f"fs/f_clock must be a whole number >= 1, got {ratio:g}")
+        raise ValueError(
+            f"fs/f_clock must be a whole number >= 1, got {ratio:g} "
+            f"(grid {fs / 1e6:g} MS/s, update clock {f_clock / 1e6:g} MHz): "
+            "the burst is not on this chain's frequency plan.  A WiFi "
+            "preset's clock is bw x update_oversampling; an NR burst is on "
+            "the FFT grid -- use nr_dtc / nr_outphasing / nr_rfdac, or tie "
+            "the clock to the grid (update_oversampling=None)")
     return hold
 
 

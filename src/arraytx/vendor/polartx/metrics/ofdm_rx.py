@@ -1,4 +1,4 @@
-# Vendored from polar_tx@bc18640: src/polartx/metrics/ofdm_rx.py
+# Vendored from polar_tx@4b9c079: src/polartx/metrics/ofdm_rx.py
 # Adapted-copy policy: see src/arraytx/vendor/__init__.py
 """Standard-receiver-style OFDM EVM: pilot CPE tracking and
 preamble-based channel estimation.

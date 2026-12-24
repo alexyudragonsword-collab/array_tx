@@ -1,4 +1,4 @@
-# Vendored from polar_tx@bc18640: src/polartx/selector.py
+# Vendored from polar_tx@4b9c079: src/polartx/selector.py
 # Adapted-copy policy: see src/arraytx/vendor/__init__.py
 """Architecture selector: four transmitter topologies scored against one requirement.
 
@@ -524,12 +524,15 @@ class SelectorReport:
                 rate = 2e6 if self.req.bw_hz > 1.5e6 else 1e6
                 return f"ble_adpll(rate={rate:.0g})"
             return "lte20_adpll(...)"
-        if b.arch == "outphasing":
-            return f"wifi_outphasing(bw={self.req.bw_hz:.0g})"
-        if b.arch == "rfdac_cartesian":
-            return f"wifi_rfdac(bw={self.req.bw_hz:.0g}, n_bits={self.req.dac_bits})"
         std = self.req.standard.lower()
-        if "nr" in std or "5g" in std:
+        # the NR presets put the update clock on the FFT grid; a WiFi
+        # preset handed an NR burst refuses it (chain.clock_hold)
+        plan = "nr" if ("nr" in std or "5g" in std) else "wifi"
+        if b.arch == "outphasing":
+            return f"{plan}_outphasing(bw={self.req.bw_hz:.0g})"
+        if b.arch == "rfdac_cartesian":
+            return f"{plan}_rfdac(bw={self.req.bw_hz:.0g}, n_bits={self.req.dac_bits})"
+        if plan == "nr":
             return f"nr_dtc(bw={self.req.bw_hz:.0g})"
         return f"wifi_dtc(bw={self.req.bw_hz:.0g}, n_bits={self.req.dtc_bits})"
 

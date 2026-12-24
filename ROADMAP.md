@@ -69,4 +69,7 @@ polar_tx 80a5594（其 #30）让 `wifi_outphasing` / `wifi_rfdac` 默认 4× 时
 每次更新 1.2288 个网格点，链拒绝运行（只用 polar_tx 也能复现：两者跑 `nr_waveform(100e6, 30e3, …)` 在 48b7f41 上正常、在 80a5594 上报错）。
 本库暂让它们的时钟随网格（`update_oversampling=None`，逐位同旧行为），已在 polar_tx#22 上回复问题与复现，NR 上怎么支持由 polar_tx 定。
 2026-12-23 对方在 array_tx#17 里写明：#31–#39 没有碰这一条，bc18640 上行为与 80a5594 相同，怎么支持还没定，定了在 polar_tx#22 回复。
-之后：按对方的结论决定这两个拓扑要不要跟 4× 时钟（会动 os > 4 的数，需要像 ex22 那样核收敛），做完把 E2 删掉、写进 CHANGELOG。
+2026-12-24 对方在 polar_tx#22 回了结论：加了 `nr_outphasing` / `nr_rfdac`（其 #41，4b9c079），时钟在 FFT 网格上、默认 4×；os 4 与本库现在的绕法逐位相同，os > 4 会动
+（对方量的 os 16 ACLR1：outphasing FR2 −47.2 → −42.5 dBc，RF-DAC −50.9 → −47.5；默认 DPA / CFR，本库的 Rapp PA 与无 CFR 没有量）。本库已把 pin 跟到 4b9c079（数字不动），仍用绕法。
+之后（用户 2026-12-24 定：做，另一个 PR）：`element.py` 改调新预设；先写预期，在本库的配置上像 ex22 那样核收敛，核对 `nr_rfdac` 的 FR2 LO 与 `fr2_lo_like_polartx` 是否同一份；
+引擎行"不能背书"的口径拿收敛的数问用户。做完把 E2 删掉、写进 CHANGELOG。

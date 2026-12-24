@@ -1,4 +1,4 @@
-# Vendored from polar_tx@bc18640: src/polartx/metrics/ble_metrics.py
+# Vendored from polar_tx@4b9c079: src/polartx/metrics/ble_metrics.py
 # Adapted-copy policy: see src/arraytx/vendor/__init__.py
 """BLE modulation-quality metrics (stylized RF-PHY test-suite versions).
 

@@ -1,4 +1,4 @@
-# Vendored from polar_tx@bc18640: src/polartx/measured.py
+# Vendored from polar_tx@4b9c079: src/polartx/measured.py
 # Adapted-copy policy: see src/arraytx/vendor/__init__.py
 """Measured-data DPA modeling via the OpenDPD data path.
 
