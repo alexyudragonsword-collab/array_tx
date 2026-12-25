@@ -49,6 +49,15 @@ rfdac 按 FR2 的载频和 LO 建链并有测试（`tests/test_element.py::test_
 outphasing 已有分支源阻抗 ρ × Chireix 电纳的 AM-AM（`cairn/outphasing-load-proposal.md`，ex12），DPD 在 ρ = 0.1 时追回 9 dB；
 但 ρ 是 assumed，没有 28 GHz 分支 R_on / Z0 的出处。非线性源阻抗（R_on 随电流）没建，那是负载能够到 outphasing 非线性的唯一一阶路径。
 
+### B17. 固定 2 轮的 ILA 在压缩更深时没有发散保护——本库的链上没量过
+`dpd.n_iterations = 2`、留最后一轮，是在默认工作点（`rapp_drive` 1.0、回退 0 dB）上量出来的（ex23：第 2 轮不差于第 1 轮，第 3 轮起发散）。
+PA_DPD 处理 #5 时在**单个 ReferencePA** 上量到（PA_DPD 的实测，`scripts/run_keep_best_study.py`@a64d1ab，带噪声；本库没有复算）：固定跑 2 轮时，
+交出去的第 2 轮比两轮里较好的一轮差 > 1 dB（EVM 或 ACLR）的比例随 drive 是 0.12 / 0.14：3 % / 3 %，0.16 / 0.17 / 0.18 / 0.20：83 / 90 / 94 / 98 %——
+回退足够时没有代价，靠近饱和时会把发散的那一轮交出去。那个 drive 的刻度与本库的 `rapp_drive` / `backoff_db` 怎么对应没有查；联合多角度的 ILA 上游也没测。
+要做的：扫压缩深度（`element.pa.rapp_drive` 往上、`backoff_db` 往下已到 0），噪声关 / 开，每单元与阵列 DPD，读第 1、2 轮的波束 ACLR1 / ACLR2 / EVM，
+找第 2 轮开始输给第 1 轮的位置；预期与容差先写。量出来以后"留哪一轮"的判据是口径，由用户定（`cairn/ila-pass-choice.md`）。
+GUI 的轮数滑块到 5（`guispec.py`）：带噪声时第 3 轮起发散是已知的，滑块上没有提示。
+
 ## C. 工程维护
 
 ### C1. Android APK 没有真机数字
